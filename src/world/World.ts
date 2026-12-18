@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import type { Water } from 'three/addons/objects/Water.js';
 import { buildCity, type CityResult } from './City';
 import { Colliders } from './Colliders';
+import { FilSaati } from './FilSaati';
 import { Fire, Sparks } from './Fire';
-import { buildNature, type NatureResult } from './Nature';
+import { buildNature, heightAt, type NatureResult } from './Nature';
 import { createMaterials, type Materials } from './materials';
 import { SkySystem, type Lighting } from './SkySystem';
 import { buildWalls, type WallsResult } from './Walls';
@@ -21,6 +22,8 @@ export class World {
   walls!: WallsResult;
   city!: CityResult;
   nature!: NatureResult;
+  /** El-Cezerî'nin Fil Saati (İçkale). */
+  filSaati!: FilSaati;
   readonly sparks = new Sparks();
   /** Newroz'da sırayla yakılacak ateşler (ilk ikisi Keçi Burcu ve dört yol). */
   readonly newrozFires: Fire[] = [];
@@ -55,6 +58,9 @@ export class World {
     this.walls = buildWalls(this.root, this.M, this.colliders);
     yield 'Sur İçi';
     this.city = buildCity(this.root, this.M, this.colliders);
+    const fs = P.filSaati;
+    this.filSaati = new FilSaati(this.M, this.colliders, fs.clone().setY(heightAt(fs.x, fs.z)), 0);
+    this.root.add(this.filSaati.group);
     yield 'Hevsel ve Dicle';
     this.nature = buildNature(this.root, this.M, this.sky.sunDir, this.colliders);
     this.root.add(this.sparks.points);
@@ -100,6 +106,7 @@ export class World {
     wu.sunDirection.value.copy(this.sky.sunDir.y > 0 ? this.sky.sunDir : new THREE.Vector3(0.3, 0.6, -0.7).normalize());
 
     for (const f of this.allFires) f.update(dt);
+    this.filSaati.update(dt, focus);
     this.sparks.update(dt);
 
     // Fenerler, pencereler, ocak

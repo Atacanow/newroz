@@ -38,6 +38,11 @@ cast.all.forEach((a) => {
   if (a !== cast.sahmaran) a.ground = heightAt;
 });
 const audio = new AudioSys();
+// El-Cezerî'nin Fil Saati çaldığında yakındaysan zil sesi duyulur
+world.filSaati.onChime = (vol) => {
+  audio.chime(659.25, 0.08 * vol);
+  setTimeout(() => audio.chime(987.77, 0.05 * vol), 180);
+};
 const panel = new StoryPanel(CHAPTERS.length);
 const ctx: StoryContext = { world, cast, audio, battle: null, t: 0, vars: {}, shake: () => {} };
 const director = new StoryDirector(game.camera, ctx, CHAPTERS, panel);

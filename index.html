@@ -78,7 +78,7 @@
     </div>
     <div id="keybinds" class="explore-only">
       <div><b>WASD</b> Yürü</div><div><b>Shift</b> Koş</div><div><b>Boşluk</b> Zıpla</div><div><b>Q</b> Yuvarlan</div>
-      <div><b>E</b> Etkileşim</div><div><b>M</b> Harita</div><div><b>G</b> Hikâye</div><div><b>Esc</b> Menü</div><div><b>Sürükle</b> Kamera</div>
+      <div><b>E</b> Etkileşim</div><div><b>M</b> Harita</div><div><b>J</b> Günlük</div><div><b>G</b> Hikâye</div><div><b>Esc</b> Menü</div><div><b>Sürükle</b> Kamera</div>
     </div>
     <div id="dpad" class="explore-only">
       <span></span><button data-k="w" type="button">▲</button><span></span>
@@ -91,6 +91,12 @@
           <div class="map-head"><h3>Sur İçi Haritası</h3><button id="btn-map-close" class="nav-btn" type="button">Kapat [M]</button></div>
           <div id="map-list"></div>
         </div>
+      </div>
+    </div>
+    <div id="journal-modal" role="dialog" aria-modal="true" aria-labelledby="journal-title">
+      <div class="journal-card">
+        <div class="map-head"><h3 id="journal-title">Görev Günlüğü</h3><button id="btn-journal-close" class="nav-btn" type="button">Kapat [J]</button></div>
+        <div id="journal-list"></div>
       </div>
     </div>
     <!-- Duraklatma menüsü (Esc) -->

@@ -238,7 +238,12 @@ addEventListener('keydown', (e) => {
   if (splashOpen) return;
   if (e.code === 'Escape') {
     if (e.repeat) return;
-    if (!paused && explore.active && explore.isMapOpen) return explore.setMap(false);
+    // Önce açık pencere (harita ya da görev günlüğü) kapanır, menü sonraki Esc'te açılır
+    if (!paused && explore.active && (explore.isMapOpen || explore.isJournalOpen)) {
+      explore.setMap(false);
+      explore.setJournal(false);
+      return;
+    }
     if (paused && !$('pause-settings').hidden) return showSettings(false);
     return setPaused(!paused);
   }
@@ -271,6 +276,8 @@ addEventListener('contextmenu', () => explore.releaseAll());
 
 // --- Fare: sürükle = kamerayı çevir, tekerlek = yakınlaştır ---
 $('scene').addEventListener('pointerdown', () => (dragging = true));
+// Görev yazısı tıklanabilir olduğu için oradan başlayan sürükleme de kamerayı çevirsin
+$('mission-hud').addEventListener('pointerdown', () => (dragging = true));
 addEventListener('pointerup', () => (dragging = false));
 addEventListener('pointermove', (e) => {
   if (!dragging || splashOpen || paused) return;

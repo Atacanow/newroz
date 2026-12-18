@@ -2,7 +2,7 @@
 
 **Newroz**, [Happy Hacking Space](https://github.com/HappyHackingSpace) topluluğunun açık kaynak 3D tarayıcı oyunudur.
 Oyun Mezopotamya'da, **Diyarbakır Sur İçi**'nde, kara bazalt surların içinde geçer ve **Demirci Kawa ile zalim Dehak** efsanesini anlatır.
-Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) · Nasıl yapıldı: [docs/GELISTIRME_SURECI.md](docs/GELISTIRME_SURECI.md) · Katkı için görevler: [docs/GOREVLER.md](docs/GOREVLER.md)
+Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) ([yaşayan belge #70](https://github.com/HappyHackingSpace/newroz/issues/70)) · Nasıl yapıldı: [docs/GELISTIRME_SURECI.md](docs/GELISTIRME_SURECI.md) · Katkı için görevler: [docs/GOREVLER.md](docs/GOREVLER.md)
 
 > 🚧 Erken prototip. Karakterler kodla üretilmiş yer tutucu modellerdir; gerçek modeller (`.glb`) geldikçe değiştirilecek.
 

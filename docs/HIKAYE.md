@@ -1,5 +1,7 @@
 # Newroz: Hikâye, Mekân ve Karakterler
 
+> 📖 **Yaşayan belge:** Hikâye üzerine tartışma ve öneriler [#70](https://github.com/HappyHackingSpace/newroz/issues/70) numaralı issue'da. Kabul edilen değişiklikler hem orada hem bu dosyada güncellenir.
+
 > Bu belge oyunun hikâye taslağıdır; ekip tartıştıkça değişebilir.
 > Oyundaki "Hikâyeyi İzle" modu bu sekiz bölümü yer tutucu modellerle canlandırır.
 

@@ -1,0 +1,45 @@
+name: ✨ Yeni özellik / görev öner
+description: Oyuna eklenmesini istediğin bir şey
+title: "[Alan] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Önerin için teşekkürler! Önce [görev panosuna](https://github.com/orgs/HappyHackingSpace/projects/21) ve [docs/GOREVLER.md](https://github.com/HappyHackingSpace/newroz/blob/main/docs/GOREVLER.md) dosyasına bak; belki aynı fikir zaten vardır.
+        Başlıktaki `[Alan]` yerine Oynanış, Dünya, Görsel, Hikâye, Arayüz, Ses, Teknik ya da Topluluk yaz.
+  - type: dropdown
+    id: alan
+    attributes:
+      label: Alan
+      options: [Oynanış, Dünya, Görsel, Hikâye, Arayüz, Ses, Teknik, Topluluk]
+    validations:
+      required: true
+  - type: textarea
+    id: neden
+    attributes:
+      label: Neden önemli?
+      description: Bu öneri oyuna ne katar?
+    validations:
+      required: true
+  - type: textarea
+    id: ne
+    attributes:
+      label: Ne yapılmalı?
+      description: Mümkünse adım adım anlat.
+    validations:
+      required: true
+  - type: textarea
+    id: dosyalar
+    attributes:
+      label: İlgili dosyalar (biliyorsan)
+      placeholder: src/world/City.ts, src/story/missions.ts
+  - type: dropdown
+    id: zorluk
+    attributes:
+      label: Tahmini zorluk
+      options:
+        - 🟢 Kolay (birkaç saat)
+        - 🟡 Orta (1–3 gün)
+        - 🔴 Zor (araştırma ya da ekip işi)
+        - Bilmiyorum

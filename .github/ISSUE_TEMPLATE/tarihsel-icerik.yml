@@ -1,0 +1,53 @@
+name: 📜 Tarihsel / mitolojik içerik
+description: Bir yapı, karakter, efsane ya da olay öner veya düzelt
+title: "[Hikâye] "
+labels: ["alan: hikâye"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Oyun gerçek bir şehri ve yaşayan bir kültürü anlatıyor; bu yüzden **kaynak** bizim için çok önemli.
+        Hikâyenin genel tartışması [yaşayan belge #70](https://github.com/HappyHackingSpace/newroz/issues/70)'te.
+  - type: dropdown
+    id: tur
+    attributes:
+      label: Ne hakkında?
+      options:
+        - Yapı / mekân
+        - Karakter / mitolojik varlık
+        - Efsane / destan
+        - Tarihsel olay
+        - Kıyafet / gündelik hayat
+        - Dil / çeviri (Kurmancî, Türkçe, İngilizce)
+    validations:
+      required: true
+  - type: textarea
+    id: oneri
+    attributes:
+      label: Önerin ya da düzeltmen
+    validations:
+      required: true
+  - type: textarea
+    id: kaynak
+    attributes:
+      label: Kaynak
+      description: Kitap, makale, müze kaydı, derleme... Link ya da künye.
+    validations:
+      required: true
+  - type: dropdown
+    id: uyarlama
+    attributes:
+      label: Özgün anlatı mı, oyun için uyarlama mı?
+      options:
+        - Özgün anlatıya / tarihe sadık
+        - Oyun için uyarlama (bunu docs/HIKAYE.md'de belirteceğiz)
+        - Emin değilim
+    validations:
+      required: true
+  - type: checkboxes
+    id: hassasiyet
+    attributes:
+      label: Hassasiyet
+      options:
+        - label: Önerim kutsal sayılan bir figürü canavar ya da kötü karakter olarak göstermiyor.
+          required: true

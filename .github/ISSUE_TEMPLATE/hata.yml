@@ -1,0 +1,55 @@
+name: 🐞 Hata bildir
+description: Oyunda bir şey çalışmıyor ya da yanlış görünüyor
+title: "[Hata] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hata bildirdiğin için teşekkürler! Ne kadar ayrıntı verirsen o kadar hızlı düzeltiriz.
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu?
+      description: Gördüğün hatayı kısaca anlat.
+      placeholder: Gezme modunda Ulu Cami avlusuna girince karakter duvarın içinden geçiyor.
+    validations:
+      required: true
+  - type: textarea
+    id: beklenen
+    attributes:
+      label: Ne olmasını bekliyordun?
+    validations:
+      required: true
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Hatayı nasıl tekrar ederiz?
+      description: Adım adım yaz.
+      placeholder: |
+        1. "Gezme Modu"na gir
+        2. M ile haritayı aç, Ulu Cami'ye ışınlan
+        3. Kuzey kapısından avluya yürü
+    validations:
+      required: true
+  - type: dropdown
+    id: mod
+    attributes:
+      label: Hangi modda?
+      options:
+        - Hikâye modu
+        - Gezme modu
+        - Açılış ekranı / menüler
+        - Diğer
+    validations:
+      required: true
+  - type: input
+    id: tarayici
+    attributes:
+      label: Tarayıcı ve cihaz
+      placeholder: Chrome 131, Windows 11, masaüstü
+  - type: textarea
+    id: ekran
+    attributes:
+      label: Ekran görüntüsü / konsol hatası
+      description: Varsa ekran görüntüsünü buraya sürükle. Tarayıcı konsolunda (F12) kırmızı hata varsa onu da yapıştır.

@@ -114,7 +114,9 @@ newroz/
 
 **Görevler kimseye atanmadı. İsteyen istediğini alabilir.**
 
-👉 **[Görev Panosu (#69)](https://github.com/HappyHackingSpace/newroz/issues/69)**: 66 görev, alanlarına ve zorluklarına göre listeli.
+👉 **[Proje panosu](https://github.com/orgs/HappyHackingSpace/projects/21)**: Yapılacak · Yapılıyor · İncelemede · Bitti. Kim neyi almış tek bakışta görünür.
+
+👉 **[Görev Panosu (#69)](https://github.com/HappyHackingSpace/newroz/issues/69)**: 100 görev, alanlarına ve zorluklarına göre listeli.
 
 1. Bir görev seç. İlk katkınsa [`good first issue`](https://github.com/HappyHackingSpace/newroz/labels/good%20first%20issue) etiketlilerden başla.
 2. Issue'ya **"Bunu alıyorum"** yaz.

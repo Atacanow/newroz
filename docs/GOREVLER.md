@@ -1,5 +1,7 @@
 # Görev Listesi
 
+> 🗂️ Görevlerin durumu (Yapılacak / Yapılıyor / İncelemede / Bitti): **[Proje panosu](https://github.com/orgs/HappyHackingSpace/projects/21)**
+>
 > 📌 Kısa liste ve görev alma kuralları: **[Görev Panosu (#69)](https://github.com/HappyHackingSpace/newroz/issues/69)**. Görevler kimseye atanmadı; isteyen istediğini alır.
 
 Newroz'u birlikte geliştirmek için hazırlanmış **100 görev**. Her görevin GitHub'da ayrıntılı bir issue'su var. Oyunun vizyonu ve görevlerin nereden çıktığı: [NOTLAR.md](NOTLAR.md). Issue'larda şunlar yazıyor:

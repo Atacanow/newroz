@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { damp } from '../util';
+import { updateAtmosphere } from './Atmosphere';
 import { Clouds } from './Clouds';
 import { glowTexture } from './textures';
 
@@ -173,6 +174,8 @@ export class SkySystem {
     this.hemi.color.setHex(c.hemiSky);
     this.hemi.groundColor.setHex(c.hemiGround);
     this.hemi.intensity = c.hemiIntensity;
+    // Moonlight scatters far less light into the fog than the sun
+    updateAtmosphere(lightDir, this.key.color, night ? 0.12 : 0.55);
 
     // Gölge kamerası odak noktasını izler (dev haritada keskin gölge)
     const snap = 4;

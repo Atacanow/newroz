@@ -15,6 +15,7 @@ import { StoryPanel } from './ui/StoryPanel';
 import { WorldLabels } from './ui/WorldLabels';
 import { P } from './world/layout';
 import { heightAt } from './world/Nature';
+import { applyAtmosphere } from './world/Atmosphere';
 import { World } from './world/World';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -37,6 +38,7 @@ world.sky.key.shadow.camera.layers.enable(1);
 cast.all.forEach((a) => {
   if (a !== cast.sahmaran) a.ground = heightAt;
 });
+applyAtmosphere(game.scene);
 const audio = new AudioSys();
 // El-Cezerî'nin Fil Saati çaldığında yakındaysan zil sesi duyulur
 world.filSaati.onChime = (vol) => {
@@ -283,6 +285,7 @@ $('btn-pause').addEventListener('click', () => setPaused(true));
   const url = URL.createObjectURL(file);
   new GLTFLoader().load(url, (gltf) => {
     cast.kawa.useGLTF(gltf.scene, gltf.animations);
+    applyAtmosphere(cast.kawa.root);
     URL.revokeObjectURL(url);
   });
 });

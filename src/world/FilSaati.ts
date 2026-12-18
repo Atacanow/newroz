@@ -201,10 +201,8 @@ export class FilSaati {
     this.ball.visible = false;
     this.group.add(this.ball);
 
+    // Sabit gövde tek mesh'te birleşir ve gölge atar; küçük hareketli parçalar gölge hesabına girmez
     b.build(this.group);
-    this.group.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) o.castShadow = true;
-    });
     this.group.position.copy(at);
     this.group.rotation.y = rotY;
     // Kaide ekseni dünya eksenlerine paralel olduğunda kutu çarpışması yeterli

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { damp } from '../util';
+import { Clouds } from './Clouds';
 import { glowTexture } from './textures';
 
 /** Bir bölümün ışık/atmosfer ayarı. */
@@ -70,6 +71,7 @@ export class SkySystem {
   private envRT: THREE.WebGLRenderTarget | null = null;
   private readonly stars: THREE.Points;
   private readonly moon: THREE.Mesh;
+  private readonly clouds = new Clouds();
   private readonly fog: THREE.FogExp2;
   private cur!: Lighting;
   private target!: Lighting;
@@ -120,6 +122,7 @@ export class SkySystem {
     halo.scale.setScalar(260);
     this.moon.add(halo);
     scene.add(this.moon);
+    scene.add(this.clouds.group);
 
     this.set(initial, true);
   }
@@ -158,6 +161,7 @@ export class SkySystem {
     this.fog.color.setHex(c.fogColor);
     this.fog.density = c.fogDensity;
     (this.stars.material as THREE.PointsMaterial).opacity = c.stars;
+    this.clouds.update(dt, c.sunElevation, c.keyColor);
 
     // Ana ışık: gündüz güneş, gece ay
     const night = c.sunElevation < 0;

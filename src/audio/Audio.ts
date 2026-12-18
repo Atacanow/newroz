@@ -63,11 +63,21 @@ export class AudioSys {
     this.syncState();
   }
 
+  /**
+   * suspend()/resume() eşzamansızdır: state değişmeden önce tersi istenebilir
+   * (hızlı Esc-Esc). Bu yüzden durum okunmadan istenen hedef her seferinde
+   * yeniden istenir ve iş bitince hâlâ doğru mu diye bir kez daha bakılır.
+   */
   private syncState(): void {
-    if (!this.ctx) return;
-    if (this.paused) {
-      if (this.ctx.state === 'running') void this.ctx.suspend();
-    } else if (this.ctx.state === 'suspended') void this.ctx.resume();
+    const ctx = this.ctx;
+    if (!ctx || ctx.state === 'closed') return;
+    const want = this.paused;
+    const op = want ? ctx.suspend() : ctx.resume();
+    void op
+      .then(() => {
+        if (this.paused !== want) this.syncState();
+      })
+      .catch(() => {});
   }
 
   /** Ateş sesinin gücü (0..1). */

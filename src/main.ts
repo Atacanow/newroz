@@ -60,7 +60,8 @@ let splashOpen = true;
 game.onUpdate((dt) => {
   if (explore.active) {
     explore.update(dt);
-    wander(ctx, dt);
+    // 3. görevden sonra halk Mardin Kapı'da toplu kalsın (wander onları evlerine geri yürütmesin)
+    if (explore.completed < 3) wander(ctx, dt);
   } else director.update(dt);
   world.update(dt, explore.active ? explore.focus : director.focus);
   cast.update(dt, game.camera);
@@ -80,12 +81,14 @@ function setExplore(on: boolean): void {
     director.setAuto(false);
     stageExplore(ctx);
     explore.enter();
-    // Hangi yoldan girilirse girilsin (düğme, üst çubuk, G) kayıt varsa oradan sürülür;
-    // böylece yeni açılan oturum eski ilerlemenin üstüne yazmaz
-    const save = loadSave();
+    // Hangi yoldan girilirse girilsin (düğme, üst çubuk, G) ilerleme geri yüklenir; böylece yeni
+    // oturum eski kaydın üstüne yazmaz. Aynı oturumda dönülüyorsa bellekteki (en güncel) durum esas
+    // alınır: kayıt yazılamamışsa bile ilerleme geri gitmez.
+    const save = explore.lastState ?? loadSave();
     if (save) explore.restore(save);
   } else {
     explore.exit();
+    updateContinueButton();
     director.goTo(Math.max(0, director.index));
   }
   $('btn-mode').textContent = on ? '📖 Hikâye' : '🧭 Gezme';
@@ -102,12 +105,22 @@ $('btn-story').addEventListener('click', () => {
   director.goTo(0);
   director.setAuto(true);
 });
+let confirmReset = 0;
 $('btn-roam').addEventListener('click', () => {
-  // Kayıt varken bu düğme "Baştan Başla" olur: eski kaydı silip ilk görevden başlar
+  // Kayıt varken bu düğme "Baştan Başla" olur: ikinci tıkta eski kaydı silip ilk görevden başlar
   if (loadSave()) {
+    if (performance.now() - confirmReset > 4000) {
+      confirmReset = performance.now();
+      $('btn-roam').textContent = '⚠ Kayıt silinsin mi? Tekrar tıkla';
+      setTimeout(() => {
+        if (performance.now() - confirmReset >= 4000) updateContinueButton();
+      }, 4000);
+      return;
+    }
     clearSave();
     explore.resetProgress();
   }
+  confirmReset = 0;
   closeSplash();
   setExplore(true);
   updateContinueButton();
@@ -142,6 +155,7 @@ explore.onMissionDone = (i, restoring) => {
     s.faceTowards(cast.kawa.position);
     world.mystic = 1;
     setTimeout(() => {
+      if (!explore.active) return; // bu arada hikâyeye geçildiyse sahneyi bozma
       s.root.visible = false;
       world.mystic = 0;
     }, 9000);
@@ -156,7 +170,10 @@ explore.onMissionDone = (i, restoring) => {
   }
   if (i === 4) {
     world.sky.set(CHAPTERS[CHAPTERS.length - 1].lighting);
-    world.newrozFires.forEach((f, k) => setTimeout(() => f.setLit(true), k * 150));
+    // Kayıttan dönülünce ateşler hemen yanar; canlı efektte sırayla yanarken hikâyeye geçilirse durur
+    world.newrozFires.forEach((f, k) =>
+      restoring ? f.setLit(true, true) : setTimeout(() => explore.active && f.setLit(true), k * 150),
+    );
     cast.people.forEach((p) => (p.cheer = 0.5));
     if (!restoring) audio.newroz();
     audio.setFire(1);

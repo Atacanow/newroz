@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { AudioSys } from '../audio/Audio';
 import type { Cast } from '../characters/Cast';
-import { SAVE_VERSION, writeSave, type ExploreSave } from '../game/save';
+import { SAVE_VERSION, loadSave, writeSave, type ExploreSave } from '../game/save';
 import { LANDMARKS, landmark, type Landmark } from '../story/landmarks';
 import { MISSIONS } from '../story/missions';
 import { damp } from '../util';
@@ -33,7 +33,10 @@ export class ExploreMode {
   private readonly beacon = new THREE.Group();
   private readonly ticks: { el: HTMLDivElement; deg: number }[] = [];
   private t = 0;
-  private saveTimer = 0;
+  /** Son kaydın zamanı (gerçek saat; düşük FPS'te de 10 sn'de bir kaydedilsin). */
+  private lastSaveAt = 0;
+  /** Gezme modundan çıkarkenki durum; aynı oturumda geri dönülünce buradan sürülür. */
+  private snapshot: ExploreSave | null = null;
   /** Görev tamamlanınca dünyayı değiştirir. restoring: kayıttan yüklenirken (ses/efekt yok). */
   onMissionDone: (index: number, restoring: boolean) => void = () => {};
 
@@ -115,14 +118,28 @@ export class ExploreMode {
   resetProgress(): void {
     this.missionIdx = 0;
     this.manual = null;
+    this.snapshot = null;
     this.updateMissionText();
+  }
+
+  /** Bu oturumda gezme modundan çıkarken kalınan durum (yoksa null). */
+  get lastState(): ExploreSave | null {
+    return this.snapshot;
+  }
+
+  /** Tamamlanan görev sayısı. */
+  get completed(): number {
+    return this.missionIdx;
   }
 
   /** Durumu localStorage'a yazar. */
   save(): void {
     if (!this.active) return;
+    this.lastSaveAt = performance.now();
+    // Başka bir sekme daha ileri bir kayıt yazdıysa onu geri almayalım
+    const cur = loadSave();
+    if (cur && cur.mission > this.missionIdx) return;
     writeSave(this.serialize());
-    this.saveTimer = 0;
   }
 
   get target(): Landmark {
@@ -132,6 +149,7 @@ export class ExploreMode {
 
   enter(): void {
     this.active = true;
+    this.lastSaveAt = performance.now();
     this.releaseAll();
     document.body.classList.add('explore');
     const k = this.cast.kawa;
@@ -147,6 +165,7 @@ export class ExploreMode {
   }
 
   exit(): void {
+    this.snapshot = this.serialize();
     this.save();
     this.active = false;
     this.releaseAll();
@@ -206,8 +225,7 @@ export class ExploreMode {
     if (!this.active) return;
     this.t += dt;
     // 10 saniyede bir otomatik kayıt
-    this.saveTimer += dt;
-    if (this.saveTimer >= 10) this.save();
+    if (performance.now() - this.lastSaveAt >= 10000) this.save();
     const k = this.cast.kawa;
     let speed = 0;
     const prev = this.pos.clone();

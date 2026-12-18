@@ -21,6 +21,8 @@ export class Game {
   private readonly updaters: UpdateFn[] = [];
   private readonly afterRender: (() => void)[] = [];
   quality: Quality = 'yuksek';
+  /** Duraklatılınca güncellemeler durur, çizim sürer. */
+  paused = false;
 
   constructor(container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -73,8 +75,9 @@ export class Game {
 
   start(): void {
     this.renderer.setAnimationLoop(() => {
+      // Saat duraklatmada da okunur; devam edince zaman sıçramaz
       const dt = Math.min(this.clock.getDelta(), 0.1);
-      for (const fn of this.updaters) fn(dt);
+      if (!this.paused) for (const fn of this.updaters) fn(dt);
       this.render();
     });
   }

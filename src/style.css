@@ -151,3 +151,18 @@ body.splash #characters, body.splash #story-panel, body.splash #top-controls, bo
 #characters, #story-panel, #top-controls, #labels { transition: opacity 0.6s; }
 /* Gezme modunda karakter kartları gizli (görev ve harita öne çıksın) */
 body.explore #characters { display: none; }
+
+/* Duraklatma menüsü */
+#pause-menu { position: fixed; inset: 0; z-index: 55; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(8, 6, 5, 0.62); backdrop-filter: blur(6px); }
+#pause-menu.active { display: flex; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; } }
+.pause-card { width: min(340px, 100%); background: linear-gradient(180deg, rgba(23, 18, 14, 0.96), rgba(12, 9, 7, 0.98)); border: 1px solid rgba(237, 185, 97, 0.55); border-radius: 14px; padding: 22px 22px 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); text-align: center; }
+.pause-title { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 500; font-size: 34px; color: #faf4e8; margin-bottom: 16px; }
+.pause-list { display: flex; flex-direction: column; gap: 8px; }
+.pause-list[hidden] { display: none; }
+.pause-list .btn { width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.pause-list kbd { font: inherit; font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; opacity: 0.6; }
+.pause-row { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 14px; border-radius: 8px; cursor: pointer; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(237, 185, 97, 0.28); color: #f3e8d8; font-size: 13px; font-weight: 600; }
+.pause-row:hover { background: rgba(237, 185, 97, 0.14); }
+.pause-row b { color: var(--gold); font-size: 12px; }
+.pause-card button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

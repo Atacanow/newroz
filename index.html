@@ -39,6 +39,7 @@
       <button id="btn-mode" class="ctrl" type="button">🧭 Gezme</button>
       <button id="btn-auto" class="ctrl" type="button">▶ Otomatik</button>
       <button id="btn-cam" class="ctrl" type="button">⟲ Kamera</button>
+      <button id="btn-pause" class="ctrl" type="button" title="Duraklat [Esc]">⏸ Durdur</button>
     </div>
 
     <!-- Karakterler -->
@@ -77,7 +78,7 @@
     </div>
     <div id="keybinds" class="explore-only">
       <div><b>WASD</b> Yürü</div><div><b>Shift</b> Koş</div><div><b>Boşluk</b> Zıpla</div><div><b>Q</b> Yuvarlan</div>
-      <div><b>E</b> Etkileşim</div><div><b>M</b> Harita</div><div><b>G</b> Hikâye</div><div><b>Sürükle</b> Kamera</div>
+      <div><b>E</b> Etkileşim</div><div><b>M</b> Harita</div><div><b>G</b> Hikâye</div><div><b>Esc</b> Menü</div><div><b>Sürükle</b> Kamera</div>
     </div>
     <div id="dpad" class="explore-only">
       <span></span><button data-k="w" type="button">▲</button><span></span>
@@ -89,6 +90,23 @@
         <div class="map-right">
           <div class="map-head"><h3>Sur İçi Haritası</h3><button id="btn-map-close" class="nav-btn" type="button">Kapat [M]</button></div>
           <div id="map-list"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Duraklatma menüsü (Esc) -->
+    <div id="pause-menu" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="pause-card">
+        <div class="overline">DURAKLATILDI</div>
+        <h2 id="pause-title" class="pause-title">Newroz</h2>
+        <div id="pause-main" class="pause-list">
+          <button id="btn-resume" class="btn primary" type="button">▶ Devam <kbd>Esc</kbd></button>
+          <button id="btn-settings" class="btn secondary" type="button">⚙ Ayarlar</button>
+          <button id="btn-main-menu" class="btn secondary" type="button">⌂ Ana Menü</button>
+        </div>
+        <div id="pause-settings" class="pause-list" hidden>
+          <button id="set-audio" class="pause-row" type="button"><span>Ses</span><b id="set-audio-val">Kapalı</b></button>
+          <button id="set-quality" class="pause-row" type="button"><span>Grafik</span><b id="set-quality-val">Yüksek</b></button>
+          <button id="btn-settings-back" class="btn secondary" type="button">← Geri <kbd>Esc</kbd></button>
         </div>
       </div>
     </div>

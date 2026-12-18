@@ -65,6 +65,20 @@ for (const [a, name, cls] of [
 
 // --- Döngü ---
 let splashOpen = true;
+let dragging = false;
+// Oyun saatine bağlı gecikmeli işler: duraklatınca setTimeout gibi akmaya devam etmez
+const timers: { t: number; fn: () => void }[] = [];
+function later(seconds: number, fn: () => void): void {
+  timers.push({ t: seconds, fn });
+}
+game.onUpdate((dt) => {
+  for (let i = timers.length - 1; i >= 0; i--) {
+    if ((timers[i].t -= dt) > 0) continue;
+    const { fn } = timers[i];
+    timers.splice(i, 1);
+    fn();
+  }
+});
 game.onUpdate((dt) => {
   if (explore.active) {
     explore.update(dt);
@@ -104,6 +118,59 @@ function closeSplash(): void {
   $('splash').classList.add('hidden');
   document.body.classList.remove('splash');
 }
+// Ses ve grafik: üst düğmeler ile duraklatma menüsündeki ayarlar aynı durumu gösterir
+function toggleAudio(): void {
+  const on = audio.toggle();
+  $('btn-audio').textContent = on ? '🔊 Ses' : '🔇 Ses';
+  $('btn-audio').classList.toggle('active', on);
+  $('set-audio-val').textContent = on ? 'Açık' : 'Kapalı';
+}
+function toggleQuality(): void {
+  const q = game.quality === 'yuksek' ? 'orta' : 'yuksek';
+  game.setQuality(q);
+  world.water.visible = true;
+  $('btn-quality').textContent = q === 'yuksek' ? '✨ Yüksek' : '⚡ Orta';
+  $('set-quality-val').textContent = q === 'yuksek' ? 'Yüksek' : 'Orta';
+}
+
+// --- Duraklatma (Esc) ---
+// Duraklatınca Game döngüsü güncellemeyi keser (çizim sürer), sesler askıya alınır.
+let paused = false;
+function setPaused(on: boolean): void {
+  if (on === paused || (on && splashOpen)) return;
+  paused = on;
+  game.paused = on;
+  audio.setPaused(on);
+  explore.releaseAll();
+  dragging = false;
+  showSettings(false);
+  $('pause-menu').classList.toggle('active', on);
+  // Menü açıkken arkadaki düğmelere Tab ile gidilip basılamasın
+  document.querySelectorAll<HTMLElement>('body > *:not(#pause-menu):not(script)').forEach((el) => (el.inert = on));
+  $('btn-pause').classList.toggle('active', on);
+  if (on) ($('btn-resume') as HTMLButtonElement).focus();
+}
+function showSettings(on: boolean): void {
+  $('pause-main').hidden = on;
+  $('pause-settings').hidden = !on;
+  if (paused) ($(on ? 'set-audio' : 'btn-settings') as HTMLButtonElement).focus();
+}
+function openMainMenu(): void {
+  setPaused(false);
+  setExplore(false);
+  director.setAuto(false);
+  director.goTo(0);
+  splashOpen = true;
+  $('splash').classList.remove('hidden');
+  document.body.classList.add('splash');
+}
+$('btn-resume').addEventListener('click', () => setPaused(false));
+$('btn-settings').addEventListener('click', () => showSettings(true));
+$('btn-settings-back').addEventListener('click', () => showSettings(false));
+$('btn-main-menu').addEventListener('click', openMainMenu);
+$('set-audio').addEventListener('click', toggleAudio);
+$('set-quality').addEventListener('click', toggleQuality);
+
 $('btn-story').addEventListener('click', () => {
   closeSplash();
   director.goTo(0);
@@ -122,10 +189,10 @@ explore.onMissionDone = (i) => {
     s.reset(P.kuyu.clone().setY(0.55), 0);
     s.faceTowards(cast.kawa.position);
     world.mystic = 1;
-    setTimeout(() => {
+    later(9, () => {
       s.root.visible = false;
       world.mystic = 0;
-    }, 9000);
+    });
   }
   if (i === 2) {
     const g = landmark('mardinKapi').pos;
@@ -137,7 +204,7 @@ explore.onMissionDone = (i) => {
   }
   if (i === 4) {
     world.sky.set(CHAPTERS[CHAPTERS.length - 1].lighting);
-    world.newrozFires.forEach((f, k) => setTimeout(() => f.setLit(true), k * 150));
+    world.newrozFires.forEach((f, k) => later(k * 0.15, () => f.setLit(true)));
     cast.people.forEach((p) => (p.cheer = 0.5));
     audio.newroz();
     audio.setFire(1);
@@ -153,17 +220,9 @@ $('btn-mode').addEventListener('click', () => {
   closeSplash();
   setExplore(!explore.active);
 });
-$('btn-audio').addEventListener('click', () => {
-  const on = audio.toggle();
-  $('btn-audio').textContent = on ? '🔊 Ses' : '🔇 Ses';
-  $('btn-audio').classList.toggle('active', on);
-});
-$('btn-quality').addEventListener('click', () => {
-  const q = game.quality === 'yuksek' ? 'orta' : 'yuksek';
-  game.setQuality(q);
-  world.water.visible = true;
-  $('btn-quality').textContent = q === 'yuksek' ? '✨ Yüksek' : '⚡ Orta';
-});
+$('btn-audio').addEventListener('click', toggleAudio);
+$('btn-quality').addEventListener('click', toggleQuality);
+$('btn-pause').addEventListener('click', () => setPaused(true));
 ($('glb-upload') as HTMLInputElement).addEventListener('change', (e) => {
   const file = (e.target as HTMLInputElement).files?.[0];
   if (!file) return;
@@ -177,6 +236,14 @@ $('btn-quality').addEventListener('click', () => {
 // --- Klavye ---
 addEventListener('keydown', (e) => {
   if (splashOpen) return;
+  if (e.code === 'Escape') {
+    if (e.repeat) return;
+    if (!paused && explore.active && explore.isMapOpen) return explore.setMap(false);
+    if (paused && !$('pause-settings').hidden) return showSettings(false);
+    return setPaused(!paused);
+  }
+  // Duraklatmada oyun tuşları yok sayılır (menüde Enter/Boşluk düğmeleri çalıştırır)
+  if (paused) return;
   if (e.code === 'KeyG' && !e.repeat) return setExplore(!explore.active);
   if (explore.active) return explore.key(e, true);
   if (e.repeat) return;
@@ -190,16 +257,23 @@ addEventListener('keydown', (e) => {
 // Bırakma her zaman işlenir (mod değişse, harita açık olsa bile)
 addEventListener('keyup', (e) => explore.key(e, false));
 // Pencere odağı kaybolursa (Alt+Tab, sekme değişimi, sağ tık menüsü) tuşlar takılı kalmasın
-addEventListener('blur', () => explore.releaseAll());
-document.addEventListener('visibilitychange', () => explore.releaseAll());
+addEventListener('blur', () => {
+  explore.releaseAll();
+  // Başka pencereye geçilince (sekme görünür kalsa bile) oyun kendi kendine sürmesin
+  setPaused(true);
+});
+document.addEventListener('visibilitychange', () => {
+  explore.releaseAll();
+  // Sekme gizlenince oyunu duraklat; dönünce menü açık bekler
+  if (document.hidden) setPaused(true);
+});
 addEventListener('contextmenu', () => explore.releaseAll());
 
 // --- Fare: sürükle = kamerayı çevir, tekerlek = yakınlaştır ---
-let dragging = false;
 $('scene').addEventListener('pointerdown', () => (dragging = true));
 addEventListener('pointerup', () => (dragging = false));
 addEventListener('pointermove', (e) => {
-  if (!dragging || splashOpen) return;
+  if (!dragging || splashOpen || paused) return;
   if (explore.active) explore.drag(e.movementX, e.movementY);
   else director.userOrbit(e.movementX, e.movementY);
 });
@@ -207,6 +281,7 @@ $('scene').addEventListener(
   'wheel',
   (e) => {
     e.preventDefault();
+    if (paused) return;
     if (explore.active) explore.zoom(e.deltaY);
     else director.userZoom(e.deltaY);
   },

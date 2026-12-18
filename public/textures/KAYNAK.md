@@ -1,14 +1,12 @@
-# Doku Kaynakları
+# Texture sources
 
-Bu klasördeki fotoğraf dokuları, ekibin hazırladığı ilk prototipte gömülü olarak geldi.
-Prototipteki nota göre **Poly Haven** kaynaklı ve **CC0** (kamu malı) lisanslıdır.
-Yayına çıkmadan önce asıl kaynak sayfaları doğrulanmalıdır.
+All photo textures here are from [Poly Haven](https://polyhaven.com) and licensed [CC0](https://polyhaven.com/license) (public domain). They are the 1K sets, re-encoded to WebP.
 
-| Dosya | Prototipteki adı | Kullanım |
-| --- | --- | --- |
-| `tas_duvar_diff.jpg`, `tas_duvar_rough.jpg` | phSlateDiff / phSlateRough | Bazalt surlar ve evler (karartılıp gri tona çevrilir), kireçtaşı |
-| `arnavut_kaldirimi_diff.jpg`, `arnavut_kaldirimi_rough.jpg` | phFloor08Diff / phFloor08Rough | Sokak kaldırımı, caddeler |
-| `cakil_diff.jpg` | phCobble02 | Arazi zemini |
+| Files | Poly Haven asset | Author | Used for |
+| --- | --- | --- | --- |
+| `tas_duvar_diff/nor/arm.webp` | [castle_wall_slates](https://polyhaven.com/a/castle_wall_slates) | Rob Tuytel | Basalt walls and houses (recoloured to grey), limestone |
+| `arnavut_kaldirimi_diff/nor/arm.webp` | [cobblestone_floor_08](https://polyhaven.com/a/cobblestone_floor_08) | Rob Tuytel | Street paving, avenues |
+| `cakil_diff/nor/arm.webp` | [cobblestone_02](https://polyhaven.com/a/cobblestone_02) | Amal Kumar | Terrain ground |
 
-Normal haritaları ve renk varyantları oyun açılırken bu fotoğraflardan hesaplanır (`src/world/textures.ts`).
-Kumaş, ablak taş, ahşap, kilim gibi diğer dokular kodla üretilir.
+`diff` is the colour map, `nor` the OpenGL normal map, and `arm` packs ambient occlusion (red), roughness (green) and metalness (blue). Colour variants are made at load time with a CSS filter (`src/world/textures.ts`).
+Fabric, ablak stone, wood, kilim and the other textures are generated in code.

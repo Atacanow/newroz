@@ -3,27 +3,11 @@ import * as T from './textures';
 
 /** Dünyada kullanılan ortak malzemeler (her biri bir kez oluşturulur). */
 export function createMaterials() {
-  const tas = T.photoTexture('tas_duvar_diff.jpg', {
-    filter: 'grayscale(0.85) brightness(0.62) contrast(1.15)',
-    rough: 'tas_duvar_rough.jpg',
-    normalStrength: 1.6,
-  });
-  const kirec = T.photoTexture('tas_duvar_diff.jpg', {
-    filter: 'sepia(0.35) saturate(0.55) brightness(1.25) contrast(0.9)',
-    rough: 'tas_duvar_rough.jpg',
-    normalStrength: 2,
-  });
-  const kaldirim = T.photoTexture('arnavut_kaldirimi_diff.jpg', {
-    filter: 'grayscale(0.7) brightness(0.62) contrast(1.15)',
-    rough: 'arnavut_kaldirimi_rough.jpg',
-    normalStrength: 3,
-  });
-  const cadde = T.photoTexture('arnavut_kaldirimi_diff.jpg', {
-    filter: 'sepia(0.25) brightness(0.95)',
-    rough: 'arnavut_kaldirimi_rough.jpg',
-    normalStrength: 2.5,
-  });
-  const cakil = T.photoTexture('cakil_diff.jpg', { filter: 'grayscale(0.9) brightness(1.5) contrast(0.8)', normalStrength: 2 });
+  const tas = T.photoTexture('tas_duvar', { filter: 'grayscale(0.85) brightness(0.62) contrast(1.15)' });
+  const kirec = T.photoTexture('tas_duvar', { filter: 'sepia(0.35) saturate(0.55) brightness(1.25) contrast(0.9)' });
+  const kaldirim = T.photoTexture('arnavut_kaldirimi', { filter: 'grayscale(0.7) brightness(0.62) contrast(1.15)' });
+  const cadde = T.photoTexture('arnavut_kaldirimi', { filter: 'sepia(0.25) brightness(0.95)' });
+  const cakil = T.photoTexture('cakil', { filter: 'grayscale(0.9) brightness(1.5) contrast(0.8)' });
 
   const std = (p: THREE.MeshStandardMaterialParameters) =>
     new THREE.MeshStandardMaterial(Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)));

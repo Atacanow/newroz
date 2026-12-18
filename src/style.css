@@ -186,6 +186,7 @@ body.explore #characters { display: none; }
 .pause-row:hover { background: rgba(237, 185, 97, 0.14); }
 .pause-row b { color: var(--gold); font-size: 12px; }
 .pause-card button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn[hidden] { display: none; }
 
 /* Ayarlar (#51) */
 .pause-card { max-height: 92vh; overflow-y: auto; }

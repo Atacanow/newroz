@@ -1,5 +1,7 @@
 # Görev Listesi
 
+> 🗂️ Görevlerin durumu (Yapılacak / Yapılıyor / İncelemede / Bitti): **[Proje panosu](https://github.com/orgs/HappyHackingSpace/projects/21)**
+>
 > 📌 Kısa liste ve görev alma kuralları: **[Görev Panosu (#69)](https://github.com/HappyHackingSpace/newroz/issues/69)**. Görevler kimseye atanmadı; isteyen istediğini alır.
 
 Newroz'u birlikte geliştirmek için hazırlanmış **100 görev**. Her görevin GitHub'da ayrıntılı bir issue'su var. Oyunun vizyonu ve görevlerin nereden çıktığı: [NOTLAR.md](NOTLAR.md). Issue'larda şunlar yazıyor:
@@ -203,7 +205,7 @@ Projenin düzeni ve tanıtımı: şablonlar, README, içerik doğrulama.
 
 ## Nasıl çalışıyoruz?
 
-1. **Görevi al:** Issue'ya "Bunu alıyorum" yaz ki iki kişi aynı işi yapmasın.
+1. **Görevi al:** Issue'ya "Bunu alıyorum" yaz. Görev otomatik olarak sana atanır ve panoda adın görünür. Başkasında olan bir görevi almaya çalışırsan sana haber verilir. Vazgeçersen "Bunu bırakıyorum" yaz.
 2. **Fork'la ve dal aç:** `git switch -c ozellik/kisa-aciklama`. Dal isimleri için bkz. [CONTRIBUTING.md](../CONTRIBUTING.md).
 3. **Çalıştır:** `npm install` ve `npm run dev`. Konsolda `newroz.bolum(n)`, `newroz.gez()`, `newroz.step(s)` kısayolları var.
 4. **Küçük tut:** Bir PR bir görev. Büyük görevleri parçalara böl.

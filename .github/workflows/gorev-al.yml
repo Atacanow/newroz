@@ -1,0 +1,50 @@
+# Biri issue'ya "Bunu alıyorum" yazınca görevi ona atar; "Bunu bırakıyorum" yazınca boşa çıkarır.
+# NEWROZ_PROJE_TOKEN adlı bir sır (secret) tanımlıysa proje panosundaki kartı da
+# Yapılıyor / Yapılacak sütununa taşır. Sır yoksa bu adım atlanır, atama yine çalışır.
+name: Görev al / bırak
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: gorev-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  gorev:
+    if: ${{ !github.event.issue.pull_request }}
+    runs-on: ubuntu-latest
+    env:
+      PROJE_TOKEN: ${{ secrets.NEWROZ_PROJE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - id: atama
+        uses: actions/github-script@v7
+        with:
+          result-encoding: string
+          script: |
+            const run = require('./.github/scripts/gorev-al.cjs');
+            return await run({ github, context });
+
+      - name: Panoda kartı taşı
+        if: ${{ env.PROJE_TOKEN != '' && (steps.atama.outputs.result == 'atandi' || steps.atama.outputs.result == 'birakildi') }}
+        env:
+          GH_TOKEN: ${{ secrets.NEWROZ_PROJE_TOKEN }}
+          SONUC: ${{ steps.atama.outputs.result }}
+          NUMARA: ${{ github.event.issue.number }}
+        run: |
+          PROJE=PVT_kwDOBtiz684BwW3X
+          ALAN=PVTSSF_lADOBtiz684BwW3XzhuTgOc
+          if [ "$SONUC" = "atandi" ]; then SECENEK=47fc9ee4; else SECENEK=f75ad846; fi
+          ITEM=$(gh api graphql -f query='query($n:Int!){repository(owner:"HappyHackingSpace",name:"newroz"){issue(number:$n){projectItems(first:20){nodes{id project{id}}}}}}' -F n="$NUMARA" \
+            --jq ".data.repository.issue.projectItems.nodes[] | select(.project.id==\"$PROJE\") | .id")
+          if [ -z "$ITEM" ]; then echo "Kart panoda yok, atlanıyor"; exit 0; fi
+          gh project item-edit --id "$ITEM" --project-id "$PROJE" --field-id "$ALAN" --single-select-option-id "$SECENEK"

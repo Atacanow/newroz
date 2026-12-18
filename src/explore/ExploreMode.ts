@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AudioSys } from '../audio/Audio';
 import type { Cast } from '../characters/Cast';
+import { SAVE_VERSION, loadSave, writeSave, type ExploreSave } from '../game/save';
 import { LANDMARKS, landmark, type Landmark } from '../story/landmarks';
 import { MISSIONS } from '../story/missions';
 import { DEFAULT_KEYS, keyName, type Action } from '../game/settings';
@@ -36,7 +37,12 @@ export class ExploreMode {
   private readonly beacon = new THREE.Group();
   private readonly ticks: { el: HTMLDivElement; deg: number }[] = [];
   private t = 0;
-  onMissionDone: (index: number) => void = () => {};
+  /** Son kaydın zamanı (gerçek saat; düşük FPS'te de 10 sn'de bir kaydedilsin). */
+  private lastSaveAt = 0;
+  /** Gezme modundan çıkarkenki durum; aynı oturumda geri dönülünce buradan sürülür. */
+  private snapshot: ExploreSave | null = null;
+  /** Görev tamamlanınca dünyayı değiştirir. restoring: kayıttan yüklenirken (ses/efekt yok). */
+  onMissionDone: (index: number, restoring: boolean) => void = () => {};
 
   constructor(
     private readonly world: World,
@@ -91,6 +97,68 @@ export class ExploreMode {
     });
   }
 
+  // --- Kaydet / yükle ---
+
+  /** Kaydedilecek durum: görev sırası, konum, yön, kamera. */
+  serialize(): ExploreSave {
+    return {
+      v: SAVE_VERSION,
+      mission: this.missionIdx,
+      manual: this.manual,
+      pos: [this.pos.x, this.pos.y, this.pos.z],
+      yaw: this.yaw,
+      camAz: this.cam.az,
+      time: Date.now(),
+    };
+  }
+
+  /** Kayıttaki durumu uygular. enter() sonrasında çağrılır. */
+  restore(d: ExploreSave): void {
+    this.missionIdx = THREE.MathUtils.clamp(d.mission, 0, MISSIONS.length);
+    this.manual = d.manual && LANDMARKS.some((l) => l.id === d.manual) ? d.manual : null;
+    this.pos.set(THREE.MathUtils.clamp(d.pos[0], -2400, 2400), d.pos[1], THREE.MathUtils.clamp(d.pos[2], -2400, 2400));
+    this.world.colliders.resolve(this.pos, 0.4);
+    this.pos.y = heightAt(this.pos.x, this.pos.z);
+    this.yaw = d.yaw;
+    this.cam.az = d.camAz;
+    const k = this.cast.kawa;
+    k.reset(this.pos.clone(), this.yaw);
+    k.drive = 0;
+    // Kalıcı etkiler (sancak vb.) Kawa sıfırlandıktan sonra kurulmalı, yoksa reset onları siler
+    for (let i = 0; i < this.missionIdx; i++) this.onMissionDone(i, true);
+    this.camPos.copy(this.pos).add(new THREE.Vector3(Math.sin(this.cam.az) * 8, 3, Math.cos(this.cam.az) * 8));
+    this.lastPlace = null;
+    this.updateMissionText();
+  }
+
+  /** Görev ilerlemesini sıfırlar (baştan başlarken). */
+  resetProgress(): void {
+    this.missionIdx = 0;
+    this.manual = null;
+    this.snapshot = null;
+    this.updateMissionText();
+  }
+
+  /** Bu oturumda gezme modundan çıkarken kalınan durum (yoksa null). */
+  get lastState(): ExploreSave | null {
+    return this.snapshot;
+  }
+
+  /** Tamamlanan görev sayısı. */
+  get completed(): number {
+    return this.missionIdx;
+  }
+
+  /** Durumu localStorage'a yazar. */
+  save(): void {
+    if (!this.active) return;
+    this.lastSaveAt = performance.now();
+    // Başka bir sekme daha ileri bir kayıt yazdıysa onu geri almayalım
+    const cur = loadSave();
+    if (cur && cur.mission > this.missionIdx) return;
+    writeSave(this.serialize());
+  }
+
   get isMapOpen(): boolean {
     return this.mapOpen;
   }
@@ -106,6 +174,7 @@ export class ExploreMode {
 
   enter(): void {
     this.active = true;
+    this.lastSaveAt = performance.now();
     this.releaseAll();
     document.body.classList.add('explore');
     const k = this.cast.kawa;
@@ -121,6 +190,8 @@ export class ExploreMode {
   }
 
   exit(): void {
+    this.snapshot = this.serialize();
+    this.save();
     this.active = false;
     this.releaseAll();
     document.body.classList.remove('explore');
@@ -187,6 +258,8 @@ export class ExploreMode {
   update(dt: number): void {
     if (!this.active) return;
     this.t += dt;
+    // 10 saniyede bir otomatik kayıt
+    if (performance.now() - this.lastSaveAt >= 10000) this.save();
     const k = this.cast.kawa;
     let speed = 0;
     const prev = this.pos.clone();
@@ -275,10 +348,11 @@ export class ExploreMode {
     const m = MISSIONS[this.missionIdx];
     if (m && hit.id === m.landmarkId) {
       this.toast('✓ Görev tamamlandı', m.doneMsg);
-      this.onMissionDone(this.missionIdx);
+      this.onMissionDone(this.missionIdx, false);
       this.missionIdx++;
       this.manual = null;
       this.updateMissionText();
+      this.save();
       this.audio.chime(523, 0.1);
     } else {
       this.toast(`📍 ${hit.name}`, hit.desc);

@@ -1,7 +1,7 @@
 # Newroz
 
 **Newroz**, [Happy Hacking Space](https://github.com/HappyHackingSpace) topluluğunun açık kaynak 3D tarayıcı oyunudur.
-Oyun Mezopotamya'da, **Diyarbakır Sur İçi**'nin kalkan balığı biçimli kara bazalt surları içinde geçer ve **Demirci Kawa ile zalim Dehak** efsanesini anlatır.
+Oyun Mezopotamya'da, **Diyarbakır Sur İçi**'nde, kara bazalt surların içinde geçer ve **Demirci Kawa ile zalim Dehak** efsanesini anlatır.
 Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) · Nasıl yapıldı: [docs/GELISTIRME_SURECI.md](docs/GELISTIRME_SURECI.md) · Katkı için görevler: [docs/GOREVLER.md](docs/GOREVLER.md)
 
 > 🚧 Erken prototip. Karakterler kodla üretilmiş yer tutucu modellerdir; gerçek modeller (`.glb`) geldikçe değiştirilecek.
@@ -10,7 +10,7 @@ Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) · Nasıl yapı
 
 - **Hikâye modu:** Sekiz bölüm. Her bölümün kendi ışığı, kamerası ve sahnesi var; karakterler yürür, savaşır, ateş yakar. Bölümler arasında ileri ve geri gidilebilir, otomatik oynatılabilir.
 - **Gezme modu:** Kawa'yı üçüncü şahıs kamerayla yönet. Yürü, koş, zıpla, yuvarlan. Sur ve binalarla çarpışma var. Pusula, mini harita, ışınlanmalı tam harita ve beş görevlik zincir.
-- **Sur İçi:** Kalkan balığı surları, dört kapı, burçlar. İçkale'de Hz. Süleyman Camii, Artuklu Sarayı, Aziz Giorgis Kilisesi. Ulu Cami, hanlar, medreseler, kiliseler, Osmanlı camileri, Dört Ayaklı Minare ve yüzlerce avlulu ev. Hevsel, yansımalı Dicle, Gazi Köşkü, On Gözlü Köprü, Toroslar ve Karacadağ.
+- **Sur İçi:** Kara bazalt surlar, dört kapı, burçlar. İçkale'de Hz. Süleyman Camii, Artuklu Sarayı, Aziz Giorgis Kilisesi. Ulu Cami, hanlar, medreseler, kiliseler, Osmanlı camileri, Dört Ayaklı Minare ve yüzlerce avlulu ev. Hevsel, yansımalı Dicle, Gazi Köşkü, On Gözlü Köprü, Toroslar ve Karacadağ.
 - **Görüntü:** Fiziksel gökyüzü, gökyüzünden ortam yansıması, ışık parlaması (bloom), yumuşak gölgeler, gürültü tabanlı ateş ve duman, foto dokular.
 - **Ses:** Dosyasız, kodla üretilen ortam sesi, çekiç, darbe ve Newroz akoru.
 

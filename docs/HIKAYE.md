@@ -5,7 +5,7 @@
 
 ## Hikâyenin Özü
 
-Oyun, Mezopotamya'da, Dicle kıyısındaki **Amed'de (bugünkü Diyarbakır)**, kalkan balığı biçimli kara bazalt surların içinde geçer.
+Oyun, Mezopotamya'da, Dicle kıyısındaki **Amed'de (bugünkü Diyarbakır)**, kara bazalt surların içinde geçer.
 Ana olay örgüsü, Kürt halk anlatılarında yaşayan **Demirci Kawa ile zalim Dehak** efsanesidir.
 Oyunun adı da buradan gelir: efsaneye göre Dehak'ın yenildiği gün **Newroz**, yani "yeni gün" olarak anılır.
 
@@ -13,7 +13,7 @@ Oyunun adı da buradan gelir: efsaneye göre Dehak'ın yenildiği gün **Newroz*
 
 | # | Bölüm | Nerede? | Ne olur? |
 | --- | --- | --- | --- |
-| 1 | Amed · Kalkan Balığı | Sur İçi, kuşbakışı | Surlar, İçkale, Hevsel ve Dicle tanıtılır. |
+| 1 | Amed · Sur İçi | Sur İçi, kuşbakışı | Surlar, İçkale, Hevsel ve Dicle tanıtılır. |
 | 2 | Dehak'ın Zulmü | Gazi yolu → İçkale | Dêw'ler iki genci İçkale'deki Dehak'a götürür. Dehak'ın omuzlarından iki yılan çıkmıştır. |
 | 3 | Demirci Kawa ve Deri Ustası | Bakırcılar Çarşısı | Kawa örse çekiç vurur; Deri Ustası sancak olacak deri önlüğü hazırlar. |
 | 4 | Dağlara Kaçanlar | İçkale → Yeni Kapı → Hevsel | Aşçıların kurtardığı gençler gece Hevsel'den dağlara kaçar. |
@@ -28,7 +28,7 @@ Oyun haritası gerçek kente sadık, ama ölçeği sıkıştırılmıştır. Ger
 Binalar ve insanlar gerçek boydadır.
 
 **Gerçeğe uygun olanlar**
-- Kuşbakışı **kalkan balığı** biçimi; kara **bazalt** surlar, beyaz kitabe bantları, yuvarlak burçlar
+- Kara **bazalt** surlar, beyaz kitabe bantları, yuvarlak burçlar
 - Kapılar: **Dağ Kapı** (kuzey), **Urfa Kapı** (batı), **Mardin Kapı** (güney), **Yeni Kapı** (doğu); İçkale'ye **Artuklu Kemeri**
 - Caddeler: **Gazi Caddesi** (kuzey-güney), **Melik Ahmet / Yenikapı** (doğu-batı), **İnönü Caddesi**; ortada **Dört Yol**
 - **İçkale:** Amida Höyük ve üstünde **Artuklu Sarayı**, **Hz. Süleyman (Nasuhiye) Camii** ve türbesi, **Aziz Giorgis Kilisesi**, eski **Adliye**

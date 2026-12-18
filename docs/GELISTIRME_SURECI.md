@@ -131,7 +131,7 @@ Her bölüm bir nesne:
 
 Ekipten tek dosyalık bir HTML prototip geldi (~2.400 satır). İçinde şunlar vardı:
 
-- Kalkan balığı biçimli Diyarbakır surları
+- Diyarbakır'ın kara bazalt surları
 - Deri Ustası karakteri
 - Gezme modu ve görevler
 - Gömülü fotoğraf dokuları

@@ -109,11 +109,11 @@ function wander(ctx: StoryContext, dt: number): void {
 
 export const CHAPTERS: Chapter[] = [
   {
-    title: 'Amed · Kalkan Balığı',
+    title: 'Amed · Sur İçi',
     cast: ['kawa', 'deriUstasi'],
     lighting: LIGHT_DAY,
     lines: [
-      'Dicle’nin kıyısındaki kara bir bazalt yaylada Amed, bugünkü Diyarbakır yükselirdi. Kuşbakışı bir kalkan balığına benzeyen surların kuzeydoğusunda İçkale ve Hz. Süleyman Camii’nin minaresi, ortada Ulu Cami, doğusunda yamaçtan inilen Hevsel Bahçeleri uzanırdı.',
+      'Dicle’nin kıyısındaki kara bir bazalt yaylada Amed, bugünkü Diyarbakır yükselirdi. Kara bazalt surların kuzeydoğusunda İçkale ve Hz. Süleyman Camii’nin minaresi, ortada Ulu Cami, doğusunda yamaçtan inilen Hevsel Bahçeleri uzanırdı.',
     ],
     enter: (ctx) => stage(ctx),
     update: wander,

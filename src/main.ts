@@ -56,6 +56,19 @@ for (const [a, name, cls] of [
 // --- Döngü ---
 let splashOpen = true;
 let dragging = false;
+// Oyun saatine bağlı gecikmeli işler: duraklatınca setTimeout gibi akmaya devam etmez
+const timers: { t: number; fn: () => void }[] = [];
+function later(seconds: number, fn: () => void): void {
+  timers.push({ t: seconds, fn });
+}
+game.onUpdate((dt) => {
+  for (let i = timers.length - 1; i >= 0; i--) {
+    if ((timers[i].t -= dt) > 0) continue;
+    const { fn } = timers[i];
+    timers.splice(i, 1);
+    fn();
+  }
+});
 game.onUpdate((dt) => {
   if (explore.active) {
     explore.update(dt);
@@ -119,6 +132,8 @@ function setPaused(on: boolean): void {
   dragging = false;
   showSettings(false);
   $('pause-menu').classList.toggle('active', on);
+  // Menü açıkken arkadaki düğmelere Tab ile gidilip basılamasın
+  document.querySelectorAll<HTMLElement>('body > *:not(#pause-menu):not(script)').forEach((el) => (el.inert = on));
   $('btn-pause').classList.toggle('active', on);
   if (on) ($('btn-resume') as HTMLButtonElement).focus();
 }
@@ -161,10 +176,10 @@ explore.onMissionDone = (i) => {
     s.reset(P.kuyu.clone().setY(0.55), 0);
     s.faceTowards(cast.kawa.position);
     world.mystic = 1;
-    setTimeout(() => {
+    later(9, () => {
       s.root.visible = false;
       world.mystic = 0;
-    }, 9000);
+    });
   }
   if (i === 2) {
     const g = landmark('mardinKapi').pos;
@@ -176,7 +191,7 @@ explore.onMissionDone = (i) => {
   }
   if (i === 4) {
     world.sky.set(CHAPTERS[CHAPTERS.length - 1].lighting);
-    world.newrozFires.forEach((f, k) => setTimeout(() => f.setLit(true), k * 150));
+    world.newrozFires.forEach((f, k) => later(k * 0.15, () => f.setLit(true)));
     cast.people.forEach((p) => (p.cheer = 0.5));
     audio.newroz();
     audio.setFire(1);
@@ -229,7 +244,11 @@ addEventListener('keydown', (e) => {
 // Bırakma her zaman işlenir (mod değişse, harita açık olsa bile)
 addEventListener('keyup', (e) => explore.key(e, false));
 // Pencere odağı kaybolursa (Alt+Tab, sekme değişimi, sağ tık menüsü) tuşlar takılı kalmasın
-addEventListener('blur', () => explore.releaseAll());
+addEventListener('blur', () => {
+  explore.releaseAll();
+  // Başka pencereye geçilince (sekme görünür kalsa bile) oyun kendi kendine sürmesin
+  setPaused(true);
+});
 document.addEventListener('visibilitychange', () => {
   explore.releaseAll();
   // Sekme gizlenince oyunu duraklat; dönünce menü açık bekler

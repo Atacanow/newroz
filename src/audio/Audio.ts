@@ -50,10 +50,22 @@ export class AudioSys {
   toggle(): boolean {
     this.init();
     if (!this.ctx) return false;
-    this.syncState();
     this.muted = !this.muted;
     this.drone?.gain.setTargetAtTime(this.muted ? 0 : 0.035, this.ctx.currentTime, 0.3);
-    if (!this.muted) this.chime(330, 0.1);
+    if (this.muted || !this.paused) {
+      this.syncState();
+      if (!this.muted) this.chime(330, 0.1);
+    } else {
+      // Duraklatma menüsünden açılınca da duyulsun: kısa bir an çal, sonra yeniden askıya al
+      const ctx = this.ctx;
+      void ctx
+        .resume()
+        .then(() => {
+          this.chime(330, 0.1);
+          setTimeout(() => this.syncState(), 350);
+        })
+        .catch(() => {});
+    }
     return !this.muted;
   }
 

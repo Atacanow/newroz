@@ -28,6 +28,7 @@ export class ExploreMode {
   private manual: string | null = null;
   private lastPlace: string | null = null;
   private mapOpen = false;
+  private journalOpen = false;
   private toastTimer = 0;
   private readonly beacon = new THREE.Group();
   private readonly ticks: { el: HTMLDivElement; deg: number }[] = [];
@@ -64,6 +65,8 @@ export class ExploreMode {
     }
     $('minimap-canvas').addEventListener('click', () => this.setMap(!this.mapOpen));
     $('btn-map-close').addEventListener('click', () => this.setMap(false));
+    $('btn-journal-close').addEventListener('click', () => this.setJournal(false));
+    $('mission-hud').addEventListener('click', () => this.setJournal(!this.journalOpen));
     document.querySelectorAll<HTMLButtonElement>('#dpad button').forEach((b) => {
       const k = b.dataset.k as 'w' | 'a' | 's' | 'd';
       b.addEventListener('pointerdown', (e) => {
@@ -104,6 +107,7 @@ export class ExploreMode {
     this.cast.kawa.airborne = false;
     this.beacon.visible = false;
     this.setMap(false);
+    this.setJournal(false);
     $('toast').classList.remove('show');
   }
 
@@ -135,7 +139,13 @@ export class ExploreMode {
     if (c === 'ShiftLeft' || c === 'ShiftRight') this.keys.shift = down;
     if (!down || e.repeat) return;
     if (c === 'KeyM') return this.setMap(!this.mapOpen);
-    if (this.mapOpen) return;
+    if (c === 'KeyJ') return this.setJournal(!this.journalOpen);
+    if (c === 'Escape' && (this.mapOpen || this.journalOpen)) {
+      this.setMap(false);
+      this.setJournal(false);
+      return;
+    }
+    if (this.mapOpen || this.journalOpen) return;
     if (e.code === 'Space') {
       e.preventDefault();
       if (!this.cast.kawa.airborne) {
@@ -156,7 +166,7 @@ export class ExploreMode {
     const k = this.cast.kawa;
     let speed = 0;
     const prev = this.pos.clone();
-    if (!this.mapOpen) {
+    if (!this.mapOpen && !this.journalOpen) {
       if (this.rollT > 0) {
         this.rollT = Math.max(0, this.rollT - dt);
         this.pos.addScaledVector(this.rollDir, 9 * dt);
@@ -245,6 +255,7 @@ export class ExploreMode {
       this.missionIdx++;
       this.manual = null;
       this.updateMissionText();
+      if (this.journalOpen) this.renderJournal();
       this.audio.chime(523, 0.1);
     } else {
       this.toast(`📍 ${hit.name}`, hit.desc);
@@ -269,8 +280,84 @@ export class ExploreMode {
 
   // --- Harita ve pusula ---
 
+  // --- Görev günlüğü (J) ---
+
+  setJournal(open: boolean): void {
+    this.journalOpen = open && this.active;
+    this.releaseAll();
+    if (this.journalOpen) this.setMap(false);
+    $('journal-modal').classList.toggle('active', this.journalOpen);
+    if (this.journalOpen) this.renderJournal();
+  }
+
+  /** Aktif görev üstte, tamamlananlar altta; tıklanan görevin yeri hedef olur. */
+  private renderJournal(): void {
+    const list = $('journal-list');
+    list.innerHTML = '';
+    const tracked = this.target.id;
+    const card = (i: number, state: 'aktif' | 'bitti') => {
+      const m = MISSIONS[i];
+      const l = landmark(m.landmarkId);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `jm ${state}${l.id === tracked ? ' target' : ''}`;
+      const head = document.createElement('div');
+      head.className = 'jm-head';
+      const title = document.createElement('span');
+      title.className = 'jm-title';
+      title.textContent = `${state === 'bitti' ? '✓ ' : '◆ '}${m.title}`;
+      const badge = document.createElement('span');
+      badge.className = 'jm-badge';
+      badge.textContent = l.id === tracked ? 'Hedefte' : 'Hedef yap';
+      head.append(title, badge);
+      const desc = document.createElement('p');
+      desc.className = 'jm-desc';
+      desc.textContent = state === 'bitti' ? m.doneMsg : m.desc;
+      const place = document.createElement('p');
+      place.className = 'jm-place';
+      const d = Math.round(Math.hypot(l.pos.x - this.pos.x, l.pos.z - this.pos.z));
+      place.textContent = `📍 ${l.name} · ${d} m`;
+      b.append(head, desc, place);
+      b.addEventListener('click', () => {
+        // Aktif görev zaten varsayılan hedef; elle seçim yalnızca başka bir yer içinse tutulur
+        this.manual = state === 'aktif' ? null : l.id;
+        this.updateMissionText();
+        this.toast('🎯 Hedef işaretlendi', l.name);
+        this.audio.chime(440, 0.05);
+        this.renderJournal();
+      });
+      return b;
+    };
+    const section = (text: string) => {
+      const h = document.createElement('h4');
+      h.className = 'jm-section';
+      h.textContent = text;
+      list.appendChild(h);
+    };
+    section('Aktif görev');
+    if (this.missionIdx < MISSIONS.length) list.appendChild(card(this.missionIdx, 'aktif'));
+    else {
+      const p = document.createElement('p');
+      p.className = 'jm-empty';
+      p.textContent = 'Bütün görevler tamamlandı. Sur İçi’ni serbestçe keşfet!';
+      list.appendChild(p);
+    }
+    const left = MISSIONS.length - this.missionIdx - 1;
+    if (left > 0) {
+      const p = document.createElement('p');
+      p.className = 'jm-empty';
+      p.textContent = `Sırada ${left} görev daha var.`;
+      list.appendChild(p);
+    }
+    if (this.missionIdx > 0) {
+      section(`Tamamlananlar · ${this.missionIdx}/${MISSIONS.length}`);
+      for (let i = this.missionIdx - 1; i >= 0; i--) list.appendChild(card(i, 'bitti'));
+    }
+  }
+
   setMap(open: boolean): void {
     this.mapOpen = open && this.active;
+    if (this.mapOpen) this.setJournal(false);
     this.releaseAll();
     $('map-modal').classList.toggle('active', this.mapOpen);
     if (!this.mapOpen) return;

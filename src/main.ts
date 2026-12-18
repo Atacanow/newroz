@@ -184,6 +184,8 @@ addEventListener('contextmenu', () => explore.releaseAll());
 // --- Fare: sürükle = kamerayı çevir, tekerlek = yakınlaştır ---
 let dragging = false;
 $('scene').addEventListener('pointerdown', () => (dragging = true));
+// Görev yazısı tıklanabilir olduğu için oradan başlayan sürükleme de kamerayı çevirsin
+$('mission-hud').addEventListener('pointerdown', () => (dragging = true));
 addEventListener('pointerup', () => (dragging = false));
 addEventListener('pointermove', (e) => {
   if (!dragging || splashOpen) return;

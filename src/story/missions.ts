@@ -12,5 +12,5 @@ export const MISSIONS: Mission[] = [
   { landmarkId: 'kuyu', title: '2/5 · Urfa Kapı yakınındaki Şahmaran Kuyusu’nu incele', desc: 'Şahmaran’ın kuyusunun yeraltına açıldığı anlatılır. Kuyuya yaklaşıp dinle.', doneMsg: 'Şahmaran fısıldadı: “Ateşin kıvılcımı halkın birliğindedir.”' },
   { landmarkId: 'mardinKapi', title: '3/5 · Mardin Kapı’da toplanan halka haber ver', desc: 'Halk Mardin Kapı’da toplanıyor. Sancağı onlara göster ve yürüyüşe çağır.', doneMsg: 'Amed halkı meşalelerini yakıp yürüyüşe hazırlandı.' },
   { landmarkId: 'ickaleKapi', title: '4/5 · İçkale Kapısı’na (Artuklu Kemeri) yaklaşıp gözcülük yap', desc: 'Dehak’ın Dêw’leri İçkale Kapısı’nda nöbette. Yaklaş ama yakalanma.', doneMsg: 'Dêw nöbetçilerinin dikkati dağıldı. Şimdi Keçi Burcu zamanı!' },
-  { landmarkId: 'keciBurcu', title: '5/5 · Keçi Burcu’nda Newroz ateşini yak', desc: 'Surların en eski burcuna çık ve Newroz ateşini yak; ışık bütün Amed’e yayılsın.', doneMsg: 'Newroz ateşi yükseldi! Işık Sur İçi’nden Hevsel’e yayıldı.' },
+  { landmarkId: 'keciBurcu', title: '5/5 · Keçi Burcu’nda Newroz ateşini yak', desc: 'Surların en eski burçlarından birine çık ve Newroz ateşini yak; ışık bütün Amed’e yayılsın.', doneMsg: 'Newroz ateşi yükseldi! Işık Sur İçi’nden Hevsel’e yayıldı.' },
 ];

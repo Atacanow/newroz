@@ -66,7 +66,29 @@ export class ExploreMode {
     $('minimap-canvas').addEventListener('click', () => this.setMap(!this.mapOpen));
     $('btn-map-close').addEventListener('click', () => this.setMap(false));
     $('btn-journal-close').addEventListener('click', () => this.setJournal(false));
-    $('mission-hud').addEventListener('click', () => this.setJournal(!this.journalOpen));
+    // Görev yazısına tıklamak günlüğü açar; oradan başlayan bir sürükleme ise kamerayı çevirir, günlüğü açmaz
+    const hud = $('mission-hud');
+    let downX = 0;
+    let downY = 0;
+    hud.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    });
+    hud.addEventListener('click', (e) => {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+      this.setJournal(!this.journalOpen);
+    });
+    // Esc günlüğü kapatır. Yakalama aşamasında dinlenir; böylece Esc'e bağlı başka bir işlem
+    // (ör. duraklatma menüsü) günlük açıkken araya girmez.
+    addEventListener(
+      'keydown',
+      (e) => {
+        if (e.code !== 'Escape' || !this.journalOpen) return;
+        e.stopImmediatePropagation();
+        this.setJournal(false);
+      },
+      true,
+    );
     document.querySelectorAll<HTMLButtonElement>('#dpad button').forEach((b) => {
       const k = b.dataset.k as 'w' | 'a' | 's' | 'd';
       b.addEventListener('pointerdown', (e) => {
@@ -140,11 +162,7 @@ export class ExploreMode {
     if (!down || e.repeat) return;
     if (c === 'KeyM') return this.setMap(!this.mapOpen);
     if (c === 'KeyJ') return this.setJournal(!this.journalOpen);
-    if (c === 'Escape' && (this.mapOpen || this.journalOpen)) {
-      this.setMap(false);
-      this.setJournal(false);
-      return;
-    }
+    if (c === 'Escape' && this.mapOpen) return this.setMap(false);
     if (this.mapOpen || this.journalOpen) return;
     if (e.code === 'Space') {
       e.preventDefault();
@@ -255,7 +273,6 @@ export class ExploreMode {
       this.missionIdx++;
       this.manual = null;
       this.updateMissionText();
-      if (this.journalOpen) this.renderJournal();
       this.audio.chime(523, 0.1);
     } else {
       this.toast(`📍 ${hit.name}`, hit.desc);
@@ -283,18 +300,25 @@ export class ExploreMode {
   // --- Görev günlüğü (J) ---
 
   setJournal(open: boolean): void {
+    const was = this.journalOpen;
     this.journalOpen = open && this.active;
     this.releaseAll();
     if (this.journalOpen) this.setMap(false);
-    $('journal-modal').classList.toggle('active', this.journalOpen);
-    if (this.journalOpen) this.renderJournal();
+    const modal = $('journal-modal');
+    modal.classList.toggle('active', this.journalOpen);
+    if (this.journalOpen) {
+      this.renderJournal();
+      // Klavyeyle kullanılabilsin: odak günlüğün ilk kartına geçer
+      (modal.querySelector<HTMLButtonElement>('.jm') ?? ($('btn-journal-close') as HTMLButtonElement)).focus();
+    } else if (was && modal.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
   }
 
   /** Aktif görev üstte, tamamlananlar altta; tıklanan görevin yeri hedef olur. */
   private renderJournal(): void {
     const list = $('journal-list');
     list.innerHTML = '';
-    const tracked = this.target.id;
+    // Bütün görevler bitince (elle seçilmiş bir yer yoksa) hiçbir kart "Hedefte" görünmez
+    const tracked = this.manual ?? (this.missionIdx < MISSIONS.length ? this.target.id : null);
     const card = (i: number, state: 'aktif' | 'bitti') => {
       const m = MISSIONS[i];
       const l = landmark(m.landmarkId);
@@ -322,9 +346,10 @@ export class ExploreMode {
         // Aktif görev zaten varsayılan hedef; elle seçim yalnızca başka bir yer içinse tutulur
         this.manual = state === 'aktif' ? null : l.id;
         this.updateMissionText();
-        this.toast('🎯 Hedef işaretlendi', l.name);
         this.audio.chime(440, 0.05);
-        this.renderJournal();
+        // Günlük kapanır ki bildirim ve yön işareti görünsün
+        this.setJournal(false);
+        this.toast('🎯 Hedef işaretlendi', l.name);
       });
       return b;
     };

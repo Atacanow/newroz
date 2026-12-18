@@ -5,8 +5,10 @@ import { AudioSys } from './audio/Audio';
 import { Cast } from './characters/Cast';
 import { ExploreMode } from './explore/ExploreMode';
 import { Game } from './game/Game';
+import { clearSave, loadSave } from './game/save';
 import { CHAPTERS, LIGHT_DAY, stageExplore, wander } from './story/chapters';
 import { LANDMARKS, landmark } from './story/landmarks';
+import { MISSIONS } from './story/missions';
 import { StoryDirector, type StoryContext } from './story/StoryDirector';
 import { LoadingBar } from './ui/LoadingBar';
 import { StoryPanel } from './ui/StoryPanel';
@@ -82,7 +84,8 @@ game.onUpdate((dt) => {
 game.onUpdate((dt) => {
   if (explore.active) {
     explore.update(dt);
-    wander(ctx, dt);
+    // 3. görevden sonra halk Mardin Kapı'da toplu kalsın (wander onları evlerine geri yürütmesin)
+    if (explore.completed < 3) wander(ctx, dt);
   } else director.update(dt);
   world.update(dt, explore.active ? explore.focus : director.focus);
   cast.update(dt, game.camera);
@@ -105,8 +108,14 @@ function setExplore(on: boolean): void {
     director.setAuto(false);
     stageExplore(ctx);
     explore.enter();
+    // Hangi yoldan girilirse girilsin (düğme, üst çubuk, G) ilerleme geri yüklenir; böylece yeni
+    // oturum eski kaydın üstüne yazmaz. Aynı oturumda dönülüyorsa bellekteki (en güncel) durum esas
+    // alınır: kayıt yazılamamışsa bile ilerleme geri gitmez.
+    const save = explore.lastState ?? loadSave();
+    if (save) explore.restore(save);
   } else {
     explore.exit();
+    updateContinueButton();
     director.goTo(Math.max(0, director.index));
   }
   $('btn-mode').textContent = on ? '📖 Hikâye' : '🧭 Gezme';
@@ -176,20 +185,57 @@ $('btn-story').addEventListener('click', () => {
   director.goTo(0);
   director.setAuto(true);
 });
+let confirmReset = 0;
 $('btn-roam').addEventListener('click', () => {
+  // Kayıt varken bu düğme "Baştan Başla" olur: ikinci tıkta eski kaydı silip ilk görevden başlar
+  if (loadSave()) {
+    if (performance.now() - confirmReset > 4000) {
+      confirmReset = performance.now();
+      $('btn-roam').textContent = '⚠ Kayıt silinsin mi? Tekrar tıkla';
+      setTimeout(() => {
+        if (performance.now() - confirmReset >= 4000) updateContinueButton();
+      }, 4000);
+      return;
+    }
+    clearSave();
+    explore.resetProgress();
+  }
+  confirmReset = 0;
   closeSplash();
   setExplore(true);
+  updateContinueButton();
 });
 
+// --- Kayıt: gezme modunda kalınan yerden devam ---
+function updateContinueButton(): void {
+  const save = loadSave();
+  const btn = $('btn-continue');
+  btn.hidden = !save;
+  // Kayıt varsa öne çıkan düğme Devam Et olsun
+  $('btn-story').classList.toggle('primary', !save);
+  $('btn-story').classList.toggle('secondary', !!save);
+  if (save) btn.textContent = `▶ Devam Et · ${Math.min(save.mission, MISSIONS.length)}/${MISSIONS.length}`;
+  $('btn-roam').textContent = save ? '🧭 Baştan Başla' : '🧭 Gezme Modu';
+}
+updateContinueButton();
+$('btn-continue').addEventListener('click', () => {
+  closeSplash();
+  setExplore(true); // kaydı setExplore yükler
+});
+// Sayfa kapanırken ya da gizlenirken son durumu yaz
+addEventListener('pagehide', () => explore.save());
+
 // Görevler dünyayı değiştirir
-explore.onMissionDone = (i) => {
+// restoring: kayıttan devam ederken tamamlanmış görevlerin kalıcı etkileri sessizce yeniden kurulur
+explore.onMissionDone = (i, restoring) => {
   if (i === 0) cast.kawa.setBanner(true);
-  if (i === 1) {
+  if (i === 1 && !restoring) {
     const s = cast.sahmaran;
     s.reset(P.kuyu.clone().setY(0.55), 0);
     s.faceTowards(cast.kawa.position);
     world.mystic = 1;
     later(9, () => {
+      if (!explore.active) return; // bu arada hikâyeye geçildiyse sahneyi bozma
       s.root.visible = false;
       world.mystic = 0;
     });
@@ -204,9 +250,12 @@ explore.onMissionDone = (i) => {
   }
   if (i === 4) {
     world.sky.set(CHAPTERS[CHAPTERS.length - 1].lighting);
-    world.newrozFires.forEach((f, k) => later(k * 0.15, () => f.setLit(true)));
+    // Kayıttan dönülünce ateşler hemen yanar; canlı efektte sırayla yanarken hikâyeye geçilirse durur
+    world.newrozFires.forEach((f, k) =>
+      restoring ? f.setLit(true, true) : later(k * 0.15, () => explore.active && f.setLit(true)),
+    );
     cast.people.forEach((p) => (p.cheer = 0.5));
-    audio.newroz();
+    if (!restoring) audio.newroz();
     audio.setFire(1);
   }
 };
@@ -270,7 +319,10 @@ addEventListener('blur', () => {
 document.addEventListener('visibilitychange', () => {
   explore.releaseAll();
   // Sekme gizlenince oyunu duraklat; dönünce menü açık bekler
-  if (document.hidden) setPaused(true);
+  if (document.hidden) {
+    explore.save();
+    setPaused(true);
+  }
 });
 addEventListener('contextmenu', () => explore.releaseAll());
 

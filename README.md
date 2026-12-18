@@ -109,7 +109,20 @@ newroz/
 
 ## Katkıda Bulunma
 
-Katkı rehberi için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına göz atın.
+**Görevler kimseye atanmadı. İsteyen istediğini alabilir.**
+
+👉 **[Görev Panosu (#69)](https://github.com/HappyHackingSpace/newroz/issues/69)**: 66 görev, alanlarına ve zorluklarına göre listeli.
+
+1. Bir görev seç. İlk katkınsa [`good first issue`](https://github.com/HappyHackingSpace/newroz/labels/good%20first%20issue) etiketlilerden başla.
+2. Issue'ya **"Bunu alıyorum"** yaz.
+3. Fork'la, dal aç, çalıştır (`npm install`, `npm run dev`).
+4. PR aç, açıklamaya `Closes #numara` yaz.
+
+Her issue'da adım adım ne yapılacağı, ipuçları, ilgili dosyalar ve test adımları var.
+
+- Görev listesinin ayrıntılı hali: [docs/GOREVLER.md](docs/GOREVLER.md)
+- Projenin nasıl kurulduğu: [docs/GELISTIRME_SURECI.md](docs/GELISTIRME_SURECI.md)
+- Kurallar: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Lisans
 

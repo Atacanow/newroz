@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 🗂️ Görev panosu
+    url: https://github.com/orgs/HappyHackingSpace/projects/21
+    about: Yapılacak, yapılıyor, bitti; görev almak için buraya bak.
+  - name: 📌 Görev listesi ve görev alma kuralları
+    url: https://github.com/HappyHackingSpace/newroz/issues/69
+    about: Görevler kimseye atanmadı; issue'ya "Bunu alıyorum" yazman yeterli.
+  - name: 📖 Hikâye (yaşayan belge)
+    url: https://github.com/HappyHackingSpace/newroz/issues/70
+    about: Hikâye, karakterler ve mekân üzerine öneriler burada konuşuluyor.

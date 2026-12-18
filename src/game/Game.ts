@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 export type UpdateFn = (dt: number) => void;
-export type Quality = 'yuksek' | 'orta';
+export type Quality = 'yuksek' | 'orta' | 'dusuk';
 
 /**
  * Oyunun çekirdeği: renderer, sahne, kamera, son işleme (bloom + ton eşleme)
@@ -48,7 +48,8 @@ export class Game {
 
   setQuality(q: Quality): void {
     this.quality = q;
-    const pr = Math.min(window.devicePixelRatio, q === 'yuksek' ? 2 : 1);
+    // Düşük: çözünürlük de biraz iner (zayıf ekran kartları için)
+    const pr = q === 'yuksek' ? Math.min(window.devicePixelRatio, 2) : q === 'orta' ? Math.min(window.devicePixelRatio, 1) : 0.75;
     this.renderer.setPixelRatio(pr);
     this.composer.setPixelRatio(pr);
     this.bloom.enabled = true;

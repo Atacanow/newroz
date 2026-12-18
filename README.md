@@ -47,7 +47,8 @@ Terminalde yazan adresi (varsayılan `http://localhost:5173`) tarayıcıda aç.
 | `G` | Gezme moduna geç | `M` | Harita |
 
 Sağ üstteki **.GLB** düğmesiyle Blender'dan dışa aktarılmış bir karakteri Kawa'nın yerine yükleyip deneyebilirsin.
-**Yüksek / Orta** düğmesi zayıf bilgisayarlar için çözünürlüğü düşürür.
+**Yüksek / Orta / Düşük** düğmesi zayıf bilgisayarlar için çözünürlüğü düşürür (Düşük'te gölgeler kapanır).
+`Esc` → **Ayarlar**: ortam ve efekt sesi, fare hassasiyeti ve ters Y ekseni, grafik kalitesi ve gezme modu tuş atamaları. Ayarlar tarayıcıda saklanır.
 
 ### Geliştirici kısayolları
 

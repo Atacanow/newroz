@@ -6,6 +6,11 @@ export class AudioSys {
   private ctx: AudioContext | null = null;
   private drone: GainNode | null = null;
   private fireGain: GainNode | null = null;
+  /** Ortam (uğultu, ateş) ve efekt (çan, çekiç, darbe) kanalları; ayarlardaki ses seviyeleri */
+  private ambientBus: GainNode | null = null;
+  private sfxBus: GainNode | null = null;
+  private ambientVol = 0.8;
+  private sfxVol = 0.8;
   muted = true;
   private paused = false;
 
@@ -14,6 +19,12 @@ export class AudioSys {
     const C = window.AudioContext;
     if (!C) return;
     const ctx = (this.ctx = new C());
+    this.ambientBus = ctx.createGain();
+    this.ambientBus.gain.value = this.ambientVol;
+    this.ambientBus.connect(ctx.destination);
+    this.sfxBus = ctx.createGain();
+    this.sfxBus.gain.value = this.sfxVol;
+    this.sfxBus.connect(ctx.destination);
     // Ortam: alçak, filtrelenmiş iki ton
     const o1 = ctx.createOscillator();
     const o2 = ctx.createOscillator();
@@ -28,7 +39,7 @@ export class AudioSys {
     this.drone.gain.value = 0;
     o1.connect(f);
     o2.connect(f);
-    f.connect(this.drone).connect(ctx.destination);
+    f.connect(this.drone).connect(this.ambientBus);
     o1.start();
     o2.start();
     // Ateş çıtırtısı: filtrelenmiş gürültü
@@ -43,7 +54,7 @@ export class AudioSys {
     bp.frequency.value = 1800;
     this.fireGain = ctx.createGain();
     this.fireGain.gain.value = 0;
-    src.connect(bp).connect(this.fireGain).connect(ctx.destination);
+    src.connect(bp).connect(this.fireGain).connect(this.ambientBus);
     src.start();
   }
 
@@ -67,6 +78,15 @@ export class AudioSys {
         .catch(() => {});
     }
     return !this.muted;
+  }
+
+  /** Ses seviyeleri (0..1). Bağlam henüz yoksa açılınca uygulanır. */
+  setVolumes(ambient: number, sfx: number): void {
+    this.ambientVol = ambient;
+    this.sfxVol = sfx;
+    if (!this.ctx) return;
+    this.ambientBus?.gain.setTargetAtTime(ambient, this.ctx.currentTime, 0.05);
+    this.sfxBus?.gain.setTargetAtTime(sfx, this.ctx.currentTime, 0.05);
   }
 
   /** Duraklatmada tüm sesleri dondurur; devam edince kaldığı yerden sürer. */
@@ -106,7 +126,7 @@ export class AudioSys {
     o.frequency.setValueAtTime(freq, now);
     g.gain.setValueAtTime(vol, now);
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
-    o.connect(g).connect(this.ctx.destination);
+    o.connect(g).connect(this.sfxBus!);
     o.start(now);
     o.stop(now + 0.75);
   }
@@ -126,7 +146,7 @@ export class AudioSys {
       o.start(now);
       o.stop(now + 0.36);
     }
-    g.connect(this.ctx.destination);
+    g.connect(this.sfxBus!);
   }
 
   impact(): void {
@@ -139,7 +159,7 @@ export class AudioSys {
     o.frequency.exponentialRampToValueAtTime(30, now + 0.5);
     g.gain.setValueAtTime(0.25, now);
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-    o.connect(g).connect(this.ctx.destination);
+    o.connect(g).connect(this.sfxBus!);
     o.start(now);
     o.stop(now + 0.56);
   }

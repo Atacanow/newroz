@@ -3,6 +3,7 @@ import type { AudioSys } from '../audio/Audio';
 import type { Cast } from '../characters/Cast';
 import { LANDMARKS, landmark, type Landmark } from '../story/landmarks';
 import { MISSIONS } from '../story/missions';
+import { DEFAULT_KEYS, keyName, type Action } from '../game/settings';
 import { damp } from '../util';
 import { DICLE_POINTS, ICKALE_POLY, OUTER_WALL, P, ROADS } from '../world/layout';
 import { heightAt, WATER_Y } from '../world/Nature';
@@ -16,6 +17,8 @@ const $ = (id: string) => document.getElementById(id)!;
 export class ExploreMode {
   active = false;
   readonly keys = { w: false, a: false, s: false, d: false, shift: false };
+  /** Tuş atamaları (ayarlar menüsünden değişir; fiziksel tuş kodları) */
+  bindings: Record<Action, string> = { ...DEFAULT_KEYS };
   private readonly pos = new THREE.Vector3();
   private vy = 0;
   private yaw = 0;
@@ -151,32 +154,34 @@ export class ExploreMode {
    */
   key(e: KeyboardEvent, down: boolean): void {
     const c = e.code;
-    if (c === 'KeyW' || c === 'ArrowUp') this.keys.w = down;
-    if (c === 'KeyS' || c === 'ArrowDown') this.keys.s = down;
-    if (c === 'KeyA' || c === 'ArrowLeft') this.keys.a = down;
-    if (c === 'KeyD' || c === 'ArrowRight') this.keys.d = down;
-    if (c === 'ShiftLeft' || c === 'ShiftRight') this.keys.shift = down;
+    const b = this.bindings;
+    // Yön okları her zaman yedek olarak çalışır; Shift varsayılandayken iki Shift de koşturur
+    if (c === b.ileri || c === 'ArrowUp') this.keys.w = down;
+    if (c === b.geri || c === 'ArrowDown') this.keys.s = down;
+    if (c === b.sol || c === 'ArrowLeft') this.keys.a = down;
+    if (c === b.sag || c === 'ArrowRight') this.keys.d = down;
+    if (c === b.kos || (b.kos === 'ShiftLeft' && c === 'ShiftRight')) this.keys.shift = down;
     if (!down || e.repeat) return;
-    if (c === 'KeyM') return this.setMap(!this.mapOpen);
-    if (c === 'KeyJ') return this.setJournal(!this.journalOpen);
+    if (c === b.harita) return this.setMap(!this.mapOpen);
+    if (c === b.gunluk) return this.setJournal(!this.journalOpen);
     if (c === 'Escape' && (this.mapOpen || this.journalOpen)) {
       this.setMap(false);
       this.setJournal(false);
       return;
     }
     if (this.mapOpen || this.journalOpen) return;
-    if (e.code === 'Space') {
+    if (c === b.zipla) {
       e.preventDefault();
       if (!this.cast.kawa.airborne) {
         this.vy = 6.8;
         this.cast.kawa.airborne = true;
       }
     }
-    if (c === 'KeyQ' && this.rollT <= 0 && !this.cast.kawa.airborne) {
+    if (c === b.yuvarlan && this.rollT <= 0 && !this.cast.kawa.airborne) {
       this.rollT = 0.6;
       this.rollDir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
     }
-    if (c === 'KeyE') this.interact();
+    if (c === b.etkilesim) this.interact();
   }
 
   update(dt: number): void {
@@ -424,7 +429,7 @@ export class ExploreMode {
     const wp = diff((((Math.atan2(dx, -dz) * 180) / Math.PI) % 360 + 360) % 360, fwdDeg);
     $('compass-wp').style.left = `${THREE.MathUtils.clamp(50 + (wp / 85) * 48, 4, 96)}%`;
     const dirLabel = Math.abs(wp) < 25 ? 'Düz ileride' : wp > 0 ? 'Sağda' : 'Solda';
-    $('minimap-dist').textContent = dist < tgt.r ? 'Hedefe vardın · [E] etkileşim' : `${dirLabel} · ${Math.round(dist)} m`;
+    $('minimap-dist').textContent = dist < tgt.r ? `Hedefe vardın · [${keyName(this.bindings.etkilesim)}] etkileşim` : `${dirLabel} · ${Math.round(dist)} m`;
     this.drawMap($('minimap-canvas') as HTMLCanvasElement, 120, true);
   }
 

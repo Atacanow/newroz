@@ -4,11 +4,13 @@ import './style.css';
 import { AudioSys } from './audio/Audio';
 import { Cast } from './characters/Cast';
 import { ExploreMode } from './explore/ExploreMode';
-import { Game } from './game/Game';
+import { Game, type Quality } from './game/Game';
+import { keyName, loadKeyLayout, loadSettings, type Settings } from './game/settings';
 import { CHAPTERS, LIGHT_DAY, stageExplore, wander } from './story/chapters';
 import { LANDMARKS, landmark } from './story/landmarks';
 import { StoryDirector, type StoryContext } from './story/StoryDirector';
 import { LoadingBar } from './ui/LoadingBar';
+import { QUALITY_LABEL, SettingsMenu } from './ui/SettingsMenu';
 import { StoryPanel } from './ui/StoryPanel';
 import { WorldLabels } from './ui/WorldLabels';
 import { P } from './world/layout';
@@ -126,12 +128,59 @@ function toggleAudio(): void {
   $('set-audio-val').textContent = on ? 'Açık' : 'Kapalı';
 }
 function toggleQuality(): void {
-  const q = game.quality === 'yuksek' ? 'orta' : 'yuksek';
-  game.setQuality(q);
-  world.water.visible = true;
-  $('btn-quality').textContent = q === 'yuksek' ? '✨ Yüksek' : '⚡ Orta';
-  $('set-quality-val').textContent = q === 'yuksek' ? 'Yüksek' : 'Orta';
+  settings.cycleQuality();
 }
+
+// --- Ayarlar (localStorage'da saklanır, açılışta uygulanır) ---
+const QUALITY_ICON: Record<Quality, string> = { yuksek: '✨', orta: '⚡', dusuk: '🔋' };
+function applyQuality(q: Quality): void {
+  if (game.quality !== q) game.setQuality(q);
+  // Düşük: gölge yok, su yansıması yarı çözünürlükte
+  world.sky.key.castShadow = q !== 'dusuk';
+  const mirror = (world.water.material.uniforms.mirrorSampler.value as THREE.Texture | null)?.renderTarget;
+  const size = q === 'dusuk' ? 256 : 512;
+  if (mirror && mirror.width !== size) mirror.setSize(size, size);
+  $('btn-quality').textContent = `${QUALITY_ICON[q]} ${QUALITY_LABEL[q]}`;
+}
+/** Sağ alttaki tuş listesi ve kapatma düğmeleri atanan tuşları gösterir. */
+function renderKeyHints(k: Settings['keys']): void {
+  const n = keyName;
+  const move = [k.ileri, k.sol, k.geri, k.sag].map(n);
+  const rows: [string, string][] = [
+    [move.every((x) => x.length === 1) ? move.join('') : move.join(' '), 'Yürü'],
+    [n(k.kos), 'Koş'],
+    [n(k.zipla), 'Zıpla'],
+    [n(k.yuvarlan), 'Yuvarlan'],
+    [n(k.etkilesim), 'Etkileşim'],
+    [n(k.harita), 'Harita'],
+    [n(k.gunluk), 'Günlük'],
+    [n(k.mod), 'Hikâye'],
+    ['Esc', 'Menü'],
+    ['Sürükle', 'Kamera'],
+  ];
+  $('keybinds').replaceChildren(
+    ...rows.map(([key, what]) => {
+      const d = document.createElement('div');
+      const b = document.createElement('b');
+      b.textContent = key;
+      d.append(b, ` ${what}`);
+      return d;
+    }),
+  );
+  $('btn-map-close').textContent = `Kapat [${n(k.harita)}]`;
+  $('btn-journal-close').textContent = `Kapat [${n(k.gunluk)}]`;
+  $('minimap-canvas').title = `Tam harita: ${n(k.harita)}`;
+}
+function applySettings(s: Settings): void {
+  audio.setVolumes(s.ambient, s.sfx);
+  explore.bindings = s.keys;
+  applyQuality(s.quality);
+  renderKeyHints(s.keys);
+}
+const settings = new SettingsMenu(loadSettings(), applySettings);
+applySettings(settings.s);
+// Klavye düzeni (Türkçe Q'da Ş, Ğ...) öğrenilince tuş adları yeniden yazılır
+void loadKeyLayout().then(() => applySettings(settings.s));
 
 // --- Duraklatma (Esc) ---
 // Duraklatınca Game döngüsü güncellemeyi keser (çizim sürer), sesler askıya alınır.
@@ -143,17 +192,29 @@ function setPaused(on: boolean): void {
   audio.setPaused(on);
   explore.releaseAll();
   dragging = false;
-  showSettings(false);
+  showPanel('main');
   $('pause-menu').classList.toggle('active', on);
   // Menü açıkken arkadaki düğmelere Tab ile gidilip basılamasın
   document.querySelectorAll<HTMLElement>('body > *:not(#pause-menu):not(script)').forEach((el) => (el.inert = on));
   $('btn-pause').classList.toggle('active', on);
   if (on) ($('btn-resume') as HTMLButtonElement).focus();
 }
-function showSettings(on: boolean): void {
-  $('pause-main').hidden = on;
-  $('pause-settings').hidden = !on;
-  if (paused) ($(on ? 'set-audio' : 'btn-settings') as HTMLButtonElement).focus();
+type Panel = 'main' | 'settings' | 'keys';
+let pausePanel: Panel = 'main';
+function showPanel(p: Panel): void {
+  const from = pausePanel;
+  pausePanel = p;
+  settings.cancelListening();
+  $('pause-main').hidden = p !== 'main';
+  $('pause-settings').hidden = p !== 'settings';
+  $('pause-keys').hidden = p !== 'keys';
+  $('keys-msg').textContent = '';
+  if (!paused) return;
+  // Geri dönülünce odak, gelinen panelin düğmesine döner
+  const focus =
+    p === 'main' ? 'btn-settings' : p === 'keys' ? null : from === 'keys' ? 'btn-keys' : 'set-audio';
+  if (focus) ($(focus) as HTMLButtonElement).focus();
+  else $('keys-list').querySelector<HTMLButtonElement>('button')?.focus();
 }
 function openMainMenu(): void {
   setPaused(false);
@@ -165,8 +226,10 @@ function openMainMenu(): void {
   document.body.classList.add('splash');
 }
 $('btn-resume').addEventListener('click', () => setPaused(false));
-$('btn-settings').addEventListener('click', () => showSettings(true));
-$('btn-settings-back').addEventListener('click', () => showSettings(false));
+$('btn-settings').addEventListener('click', () => showPanel('settings'));
+$('btn-settings-back').addEventListener('click', () => showPanel('main'));
+$('btn-keys').addEventListener('click', () => showPanel('keys'));
+$('btn-keys-back').addEventListener('click', () => showPanel('settings'));
 $('btn-main-menu').addEventListener('click', openMainMenu);
 $('set-audio').addEventListener('click', toggleAudio);
 $('set-quality').addEventListener('click', toggleQuality);
@@ -244,12 +307,12 @@ addEventListener('keydown', (e) => {
       explore.setJournal(false);
       return;
     }
-    if (paused && !$('pause-settings').hidden) return showSettings(false);
+    if (paused && pausePanel !== 'main') return showPanel(pausePanel === 'keys' ? 'settings' : 'main');
     return setPaused(!paused);
   }
   // Duraklatmada oyun tuşları yok sayılır (menüde Enter/Boşluk düğmeleri çalıştırır)
   if (paused) return;
-  if (e.code === 'KeyG' && !e.repeat) return setExplore(!explore.active);
+  if (e.code === settings.s.keys.mod && !e.repeat) return setExplore(!explore.active);
   if (explore.active) return explore.key(e, true);
   if (e.repeat) return;
   if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') {
@@ -281,8 +344,11 @@ $('mission-hud').addEventListener('pointerdown', () => (dragging = true));
 addEventListener('pointerup', () => (dragging = false));
 addEventListener('pointermove', (e) => {
   if (!dragging || splashOpen || paused) return;
-  if (explore.active) explore.drag(e.movementX, e.movementY);
-  else director.userOrbit(e.movementX, e.movementY);
+  const { sens, invertY } = settings.s;
+  const dx = e.movementX * sens;
+  const dy = e.movementY * sens * (invertY ? -1 : 1);
+  if (explore.active) explore.drag(dx, dy);
+  else director.userOrbit(dx, dy);
 });
 $('scene').addEventListener(
   'wheel',

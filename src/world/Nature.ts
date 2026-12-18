@@ -4,6 +4,7 @@ import { closestOnSegment, fbm2, pointInPolygon, seededRandom, sstep } from '../
 import { archWallGeometry, StaticBatch } from './batch';
 import { kosk, Place } from './buildings';
 import type { Colliders } from './Colliders';
+import { buildHevsel, planHevsel } from './Hevsel';
 import { BRIDGE_Z, DICLE, DICLE_POINTS, HOYUK, OUTER_WALL, P, ROAD_GAZI } from './layout';
 import type { Materials } from './materials';
 import { suNormali } from './textures';
@@ -137,6 +138,12 @@ export function buildNature(root: THREE.Object3D, M: Materials, sunDir: THREE.Ve
   root.add(water);
 
   // --- Hevsel bahçeleri ve kavaklar (instanced) ---
+  const bz = BRIDGE_Z;
+  const bx = DICLE.getPoints(800).reduce((best, p) => (Math.abs(p.z - bz) < Math.abs(best.z - bz) ? p : best)).x;
+  const span = 110;
+  const ground = { heightAt, riverDist };
+  // Bostanlar ve köprü yolu önce yerleşir, ağaçlar kalan yerlere dikilir
+  const hevsel = planHevsel(ground, bx, span);
   const trees: { x: number; z: number; s: number; kind: number }[] = [];
   for (let i = 0; i < 12000 && trees.length < 2600; i++) {
     const t = rand();
@@ -150,6 +157,7 @@ export function buildNature(root: THREE.Object3D, M: Materials, sunDir: THREE.Ve
     if (dR < 30 || dR > 150) continue;
     if (Math.abs(z - BRIDGE_Z) < 14) continue; // köprü yolu
     if (Math.hypot(x - P.gaziKosku.x, z - P.gaziKosku.z) < 26) continue;
+    if (!hevsel.free(x, z)) continue;
     trees.push({ x, z, s: 0.8 + rand() * 0.7, kind: rand() < 0.45 ? 0 : 1 });
   }
   const poplarG = new THREE.IcosahedronGeometry(1, 2);
@@ -195,9 +203,6 @@ export function buildNature(root: THREE.Object3D, M: Materials, sunDir: THREE.Ve
 
   // --- On Gözlü Köprü (10 gözlü bazalt köprü, Dicle üzerinde, güneyde) ---
   const b = new StaticBatch();
-  const bz = BRIDGE_Z;
-  const bx = DICLE.getPoints(800).reduce((best, p) => (Math.abs(p.z - bz) < Math.abs(best.z - bz) ? p : best)).x;
-  const span = 110;
   b.add(archWallGeometry(span, 13, 8, 7.4, 9.5, 10, true), M.bazalt, { pos: [bx, -19.5, bz], uv: 6 });
   b.add(new THREE.BoxGeometry(span, 1.2, 8.8), M.kirectasi, { pos: [bx, -6.1, bz], uv: 2 });
   for (const s of [-1, 1]) b.add(new THREE.BoxGeometry(span, 1.2, 0.6), M.bazalt, { pos: [bx, -4.9, bz + s * 4.1], uv: 6 });
@@ -226,6 +231,9 @@ export function buildNature(root: THREE.Object3D, M: Materials, sunDir: THREE.Ve
   // Gazi Köşkü (Hevsel'de)
   kosk(new Place(b, M, colliders, P.gaziKosku.x, P.gaziKosku.z, -Math.PI / 2, heightAt(P.gaziKosku.x, P.gaziKosku.z)));
   b.build(root);
+
+  // Hevsel bostanları, sulama arkları ve Yeni Kapı'dan köprüye inen yol (köprü sırtı: -5.5)
+  buildHevsel(root, M, ground, hevsel, bx - span / 2, -5.5);
 
   // Dağ tepeleri (Newroz ateşleri için en yüksek noktalar)
   const peaks: THREE.Vector3[] = [];

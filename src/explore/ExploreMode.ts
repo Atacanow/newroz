@@ -96,7 +96,6 @@ export class ExploreMode {
   restore(d: ExploreSave): void {
     this.missionIdx = THREE.MathUtils.clamp(d.mission, 0, MISSIONS.length);
     this.manual = d.manual && LANDMARKS.some((l) => l.id === d.manual) ? d.manual : null;
-    for (let i = 0; i < this.missionIdx; i++) this.onMissionDone(i, true);
     this.pos.set(THREE.MathUtils.clamp(d.pos[0], -2400, 2400), d.pos[1], THREE.MathUtils.clamp(d.pos[2], -2400, 2400));
     this.world.colliders.resolve(this.pos, 0.4);
     this.pos.y = heightAt(this.pos.x, this.pos.z);
@@ -105,8 +104,17 @@ export class ExploreMode {
     const k = this.cast.kawa;
     k.reset(this.pos.clone(), this.yaw);
     k.drive = 0;
+    // Kalıcı etkiler (sancak vb.) Kawa sıfırlandıktan sonra kurulmalı, yoksa reset onları siler
+    for (let i = 0; i < this.missionIdx; i++) this.onMissionDone(i, true);
     this.camPos.copy(this.pos).add(new THREE.Vector3(Math.sin(this.cam.az) * 8, 3, Math.cos(this.cam.az) * 8));
     this.lastPlace = null;
+    this.updateMissionText();
+  }
+
+  /** Görev ilerlemesini sıfırlar (baştan başlarken). */
+  resetProgress(): void {
+    this.missionIdx = 0;
+    this.manual = null;
     this.updateMissionText();
   }
 

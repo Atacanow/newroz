@@ -5,7 +5,7 @@ import { AudioSys } from './audio/Audio';
 import { Cast } from './characters/Cast';
 import { ExploreMode } from './explore/ExploreMode';
 import { Game } from './game/Game';
-import { loadSave } from './game/save';
+import { clearSave, loadSave } from './game/save';
 import { CHAPTERS, LIGHT_DAY, stageExplore, wander } from './story/chapters';
 import { LANDMARKS, landmark } from './story/landmarks';
 import { MISSIONS } from './story/missions';
@@ -80,6 +80,10 @@ function setExplore(on: boolean): void {
     director.setAuto(false);
     stageExplore(ctx);
     explore.enter();
+    // Hangi yoldan girilirse girilsin (düğme, üst çubuk, G) kayıt varsa oradan sürülür;
+    // böylece yeni açılan oturum eski ilerlemenin üstüne yazmaz
+    const save = loadSave();
+    if (save) explore.restore(save);
   } else {
     explore.exit();
     director.goTo(Math.max(0, director.index));
@@ -99,8 +103,14 @@ $('btn-story').addEventListener('click', () => {
   director.setAuto(true);
 });
 $('btn-roam').addEventListener('click', () => {
+  // Kayıt varken bu düğme "Baştan Başla" olur: eski kaydı silip ilk görevden başlar
+  if (loadSave()) {
+    clearSave();
+    explore.resetProgress();
+  }
   closeSplash();
   setExplore(true);
+  updateContinueButton();
 });
 
 // --- Kayıt: gezme modunda kalınan yerden devam ---
@@ -112,13 +122,12 @@ function updateContinueButton(): void {
   $('btn-story').classList.toggle('primary', !save);
   $('btn-story').classList.toggle('secondary', !!save);
   if (save) btn.textContent = `▶ Devam Et · ${Math.min(save.mission, MISSIONS.length)}/${MISSIONS.length}`;
+  $('btn-roam').textContent = save ? '🧭 Baştan Başla' : '🧭 Gezme Modu';
 }
 updateContinueButton();
 $('btn-continue').addEventListener('click', () => {
-  const save = loadSave();
   closeSplash();
-  setExplore(true);
-  if (save) explore.restore(save);
+  setExplore(true); // kaydı setExplore yükler
 });
 // Sayfa kapanırken ya da gizlenirken son durumu yaz
 addEventListener('pagehide', () => explore.save());

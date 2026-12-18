@@ -2,7 +2,9 @@
 
 **Newroz**, [Happy Hacking Space](https://github.com/HappyHackingSpace) topluluğunun açık kaynak 3D tarayıcı oyunudur.
 Oyun Mezopotamya'da, **Diyarbakır Sur İçi**'nde, kara bazalt surların içinde geçer ve **Demirci Kawa ile zalim Dehak** efsanesini anlatır.
-Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) ([yaşayan belge #70](https://github.com/HappyHackingSpace/newroz/issues/70)) · Nasıl yapıldı: [docs/GELISTIRME_SURECI.md](docs/GELISTIRME_SURECI.md) · Katkı için görevler: [docs/GOREVLER.md](docs/GOREVLER.md)
+Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) ([yaşayan belge #70](https://github.com/HappyHackingSpace/newroz/issues/70)) · Oyunun vizyonu: [docs/NOTLAR.md](docs/NOTLAR.md) · Nasıl yapıldı: [docs/GELISTIRME_SURECI.md](docs/GELISTIRME_SURECI.md) · Katkı için görevler: [docs/GOREVLER.md](docs/GOREVLER.md)
+
+> 🗺️ **Yol haritası:** Hikâye → karakter oluşturma → açık dünya Amed. Ana dil **Kurmancî**, yan diller İngilizce ve Türkçe. Ayrıntılar: [docs/NOTLAR.md](docs/NOTLAR.md)
 
 > 🚧 Erken prototip. Karakterler kodla üretilmiş yer tutucu modellerdir; gerçek modeller (`.glb`) geldikçe değiştirilecek.
 
@@ -73,6 +75,7 @@ newroz/
 ├── index.html              # Sayfa ve arayüz iskeleti
 ├── docs/
 │   ├── HIKAYE.md           # Hikâye, mekân, karakterler, kaynaklar
+│   ├── NOTLAR.md           # Oyunun vizyonu: hikâye, mitoloji, karakter oluşturma, dil, harita
 │   ├── GELISTIRME_SURECI.md # Proje nasıl, hangi adımlarla yapıldı
 │   └── GOREVLER.md         # Katkı için görev listesi
 ├── public/textures/        # Foto dokular (bkz. KAYNAK.md)

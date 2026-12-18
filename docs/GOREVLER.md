@@ -2,7 +2,7 @@
 
 > 📌 Kısa liste ve görev alma kuralları: **[Görev Panosu (#69)](https://github.com/HappyHackingSpace/newroz/issues/69)**. Görevler kimseye atanmadı; isteyen istediğini alır.
 
-Newroz'u birlikte geliştirmek için hazırlanmış **66 görev**. Her görevin GitHub'da ayrıntılı bir issue'su var. Issue'larda şunlar yazıyor:
+Newroz'u birlikte geliştirmek için hazırlanmış **100 görev**. Her görevin GitHub'da ayrıntılı bir issue'su var. Oyunun vizyonu ve görevlerin nereden çıktığı: [NOTLAR.md](NOTLAR.md). Issue'larda şunlar yazıyor:
 
 - **Neden önemli:** görevin oyuna ne kattığı
 - **Ne yapılacak**
@@ -65,6 +65,12 @@ Oyuncunun ne yaptığı: dövüş, mini oyunlar, görevler, envanter, NPC davran
 | [#34](https://github.com/HappyHackingSpace/newroz/issues/34) | Kuyu, kapı gibi etkileşimli nesneler | 🟢 | Dünyayla etkileşim keşfi ödüllendirir |
 | [#35](https://github.com/HappyHackingSpace/newroz/issues/35) | Hızlı seyahat: kapılar arasında | 🟢 | Büyük haritada yürümek uzun sürebilir |
 | [#36](https://github.com/HappyHackingSpace/newroz/issues/36) | Başarımlar (tüm yerleri keşfet, bütün burçlara çık...) | 🟢 | Başarımlar oyuncuyu bütün şehri gezmeye teşvik eder |
+| [#92](https://github.com/HappyHackingSpace/newroz/issues/92) | Karakteri kaydetme, paylaşma kodu ve oyunda kullanma | 🟡 | Oluşturulan karakter kaybolmamalı, arkadaşlarla paylaşılabilmeli ve oyunda kullanılmalı |
+| [#93](https://github.com/HappyHackingSpace/newroz/issues/93) | Kürtçe ad önerici | 🟢 | Karakter oluştururken uygun bir ad bulmak zor olabilir; Kürtçe ad önerisi kültürel bağı güçlendirir |
+| [#95](https://github.com/HappyHackingSpace/newroz/issues/95) | NPC meslekleri ve gündelik hayat sahneleri | 🟡 | Şehri yaşayan bir yer yapan, insanların yaptığı işlerdir |
+| [#106](https://github.com/HappyHackingSpace/newroz/issues/106) | Newroz şenliği: ateşten atlama, halay, şenlik yemekleri | 🟡 | Newroz oyunun adı ve ruhu |
+| [#107](https://github.com/HappyHackingSpace/newroz/issues/107) | Kahvehane ve çayxane: tavla, sohbet, dengbêj akşamları | 🟡 | Kahvehaneler şehrin sosyal merkezi; mini oyunlar ve sohbetler için doğal mekân |
+| [#108](https://github.com/HappyHackingSpace/newroz/issues/108) | Yan görev üreticisi: NPC'lerden küçük görevler | 🟡 | Elle yazılan görevler sınırlı |
 
 ## 🏛️ Dünya
 
@@ -81,6 +87,12 @@ Sur İçi ve çevresinin kendisi: gece-gündüz, hava, bitki örtüsü, yapı de
 | [#43](https://github.com/HappyHackingSpace/newroz/issues/43) | İç mekânlar: Ulu Cami harimi ve han odaları | 🔴 | Büyük yapıların içine girebilmek keşfin en güzel kısmı |
 | [#44](https://github.com/HappyHackingSpace/newroz/issues/44) | Pencere parmaklıkları, kapı tokmakları, saçak detayları | 🟢 | Küçük detaylar gerçekçiliği büyük ölçüde artırır |
 | [#45](https://github.com/HappyHackingSpace/newroz/issues/45) | Çarşıda hayvanlar: kediler, güvercinler, eşekli satıcı | 🟢 | Kediler, güvercinler ve eşekler Sur İçi sokaklarının ayrılmaz parçası |
+| [#100](https://github.com/HappyHackingSpace/newroz/issues/100) | Gerçek sokak planı: OpenStreetMap verisiyle Sur İçi | 🔴 | Şu anki sokaklar yaklaşık |
+| [#101](https://github.com/HappyHackingSpace/newroz/issues/101) | Sur İçi mahalleleri: adlar, sınırlar ve karakter | 🟡 | Gerçek mahalle adları, oyuncunun şehirde nerede olduğunu anlamasını kolaylaştırır ve yöre halkı için tanıdıklık yaratır |
+| [#102](https://github.com/HappyHackingSpace/newroz/issues/102) | Ev hayatı detayları: tandır, avlu kuyusu, dam, merdiven | 🟡 | Diyarbakır evlerinin ruhu avluda ve damda |
+| [#103](https://github.com/HappyHackingSpace/newroz/issues/103) | Dicle kıyısı: Fiskaya, su kaynakları, değirmenler, sandallar | 🟡 | Dicle kıyısı şehrin hayat kaynağı |
+| [#104](https://github.com/HappyHackingSpace/newroz/issues/104) | Zaman katmanları: antik Amida, Artuklu dönemi ve bugün | 🔴 | Şehrin binlerce yıllık geçmişini göstermek için aynı haritanın farklı dönemlerdeki hali çok güçlü bir araç |
+| [#105](https://github.com/HappyHackingSpace/newroz/issues/105) | Sur dışı: köyler, kervan yolları ve Karacadağ eteği | 🟡 | Açık dünya surların dışına da taşmalı; köyler ve yollar dünyayı genişletir |
 
 ## 🎨 Görsel
 
@@ -96,6 +108,10 @@ Modeller ve görsel doğruluk: karakter modelleri (Blender), gerçek yapılarla 
 | [#7](https://github.com/HappyHackingSpace/newroz/issues/7) | Sokaklara kabaltı (üstü örtülü geçit) ve çeşmeler | 🟢 | Kabaltı (üstü örtülü geçit) ve çeşmeler Sur İçi sokaklarının en tanıdık ögeleri |
 | [#8](https://github.com/HappyHackingSpace/newroz/issues/8) | Hevsel'e bostanlar, su kanalları ve köprü yolu | 🟡 | Hevsel Bahçeleri UNESCO Dünya Mirası |
 | [#9](https://github.com/HappyHackingSpace/newroz/issues/9) | Doku lisanslarını doğrula | 🟢 | Açık kaynak projede lisansı belirsiz dosya bulunmamalı |
+| [#89](https://github.com/HappyHackingSpace/newroz/issues/89) | Karakter oluşturma: beden ve yüz seçenekleri | 🟡 | İnsanların kendine benzeyen ya da istediği karakteri yapabilmesi için beden ve yüz seçenekleri çeşitli olmalı |
+| [#90](https://github.com/HappyHackingSpace/newroz/issues/90) | Geleneksel kıyafet kataloğu: Diyarbakır ve Kürt giyimi | 🔴 | Karakter oluşturma ve NPC'lerin otantik görünmesi doğru kıyafetlere bağlı |
+| [#91](https://github.com/HappyHackingSpace/newroz/issues/91) | Takı ve aksesuarlar | 🟢 | Takılar ve aksesuarlar karakterleri canlı ve yöresel gösterir |
+| [#94](https://github.com/HappyHackingSpace/newroz/issues/94) | NPC görünüş üretici: Diyarbakır ve Kürt halkına uygun | 🟡 | Şu an NPC'ler birkaç renk değişkeninden ibaret |
 
 ## 📖 Hikâye
 
@@ -112,6 +128,20 @@ Anlatı ve içerik: yeni bölümler, yan görevler, dil desteği, tarih bilgisi.
 | [#48](https://github.com/HappyHackingSpace/newroz/issues/48) | Deri Ustası'nın yan görevi: sancağın hazırlanışı | 🟢 | Deri Ustası oyuna eklenmiş bir karakter |
 | [#49](https://github.com/HappyHackingSpace/newroz/issues/49) | Açılış sinematiği ve bitiş jeneriği | 🟡 | İyi bir açılış oyuncuyu içeri çeker |
 | [#50](https://github.com/HappyHackingSpace/newroz/issues/50) | Tarih köşesi: yerler için bilgi kartı | 🟢 | Oyun aynı zamanda Diyarbakır'ın tarihini tanıtıyor |
+| [#75](https://github.com/HappyHackingSpace/newroz/issues/75) | Kapsamlı ana hikâye: üç perdelik hikâye kitabı (story bible) | 🔴 | Şu anki hikâye 8 bölümlük Kawa ile Dehak efsanesi |
+| [#76](https://github.com/HappyHackingSpace/newroz/issues/76) | Mitoloji kataloğu: antik Diyarbakır ve Kürt mitolojisi karakterleri | 🟡 | Hikâye ve canavarlar için kullanacağımız karakterlerin tek ve güvenilir bir kaynağı olmalı |
+| [#77](https://github.com/HappyHackingSpace/newroz/issues/77) | Ullikummi: Hurri mitindeki taştan dev (bazalt dev boss) | 🔴 | Hurri mitolojisindeki Ullikummi taştan bir dev |
+| [#78](https://github.com/HappyHackingSpace/newroz/issues/78) | Asur koruyucusu Lamassu ve iblisler Pazuzu ile Lamaştu | 🟡 | Diyarbakır bölgesi Asur dünyasının bir parçasıydı |
+| [#79](https://github.com/HappyHackingSpace/newroz/issues/79) | Aziz Giorgis ve ejderha: İçkale'deki kiliseye bağlı yan hikâye | 🟡 | İçkale'deki Aziz Giorgis Kilisesi oyunda var |
+| [#80](https://github.com/HappyHackingSpace/newroz/issues/80) | Xizir: baharın ve yolda kalanların yardımcısı | 🟢 | Xizir halk inançlarında baharla, bereketle ve zor durumda kalana yardımla anılır |
+| [#81](https://github.com/HappyHackingSpace/newroz/issues/81) | Canavar ansiklopedisi (bestiary): Dêw, Hût, Ejdeha, Perî, Cin | 🟡 | Kürt masallarının varlıkları oyunun canavar ve müttefik havuzunu oluşturur |
+| [#82](https://github.com/HappyHackingSpace/newroz/issues/82) | Dengbêj destanı: Mem û Zîn | 🟡 | Ehmedê Xanî'nin Mem û Zîn'i Kürt edebiyatının en büyük eserlerinden |
+| [#83](https://github.com/HappyHackingSpace/newroz/issues/83) | Dengbêj destanı: Siyabend û Xecê | 🟡 | Siyabend û Xecê en sevilen Kürt halk destanlarından ve dengbêjler tarafından hâlâ söyleniyor |
+| [#84](https://github.com/HappyHackingSpace/newroz/issues/84) | Mîrza Mihemed masalı: Sîmir, dêwler ve yer altı | 🟡 | Bu masalda Sîmir ve dêwler var, kahraman yer altına iner |
+| [#85](https://github.com/HappyHackingSpace/newroz/issues/85) | Tarihsel bölüm: Amida Kuşatması (MS 359) | 🔴 | Amida (Diyarbakır) MS 359'da Sasaniler tarafından kuşatıldı; olayı içeride bulunan Romalı tarihçi Ammianus Marcellinus anlattı |
+| [#86](https://github.com/HappyHackingSpace/newroz/issues/86) | Dengbêj sistemi: şehirdeki dengbêjler destan anlatsın | 🟡 | Dengbêjlik Kürt kültürünün kalbi |
+| [#96](https://github.com/HappyHackingSpace/newroz/issues/96) | Kurmancî NPC diyalog havuzu (TR/EN çevirili) | 🟡 | NPC'lerin Kurmancî konuşması oyunun ana dil kararının en görünür parçası |
+| [#98](https://github.com/HappyHackingSpace/newroz/issues/98) | Kurmancî terimler sözlüğü ve çeviri kılavuzu | 🟢 | Aynı yerin ya da karakterin farklı yerlerde farklı yazılması karışıklık yaratır |
 
 ## 🖥️ Arayüz
 
@@ -125,6 +155,8 @@ Menüler, ayarlar, erişilebilirlik, oyun kolu, harita. `index.html`, `src/style
 | [#54](https://github.com/HappyHackingSpace/newroz/issues/54) | Oyun kolu (gamepad) desteği | 🟡 | Oyun kolu ile oynamak daha rahat |
 | [#55](https://github.com/HappyHackingSpace/newroz/issues/55) | Mini haritada keşfedilmemiş alanlar (savaş sisi) | 🟢 | Haritanın tamamının baştan açık olması keşfin heyecanını azaltır |
 | [#56](https://github.com/HappyHackingSpace/newroz/issues/56) | Fotoğraf modu | 🟢 | Sur İçi manzaraları paylaşmak projeyi tanıtır |
+| [#88](https://github.com/HappyHackingSpace/newroz/issues/88) | Karakter oluşturma ekranı (hikâyeden sonra) | 🔴 | Hikâyeden sonra oyuncunun kendi karakterini oluşturması, oyunu kişisel bir deneyime çevirir |
+| [#99](https://github.com/HappyHackingSpace/newroz/issues/99) | Kurmancî harfler için yazı tipi ve arayüz desteği | 🟢 | Kurmancî alfabesindeki ê, î, û, ç, ş harfleri her yazı tipinde düzgün görünmeyebilir |
 
 ## 🔊 Ses
 
@@ -154,6 +186,7 @@ Performans, test, yayın, geliştirici araçları. Oyun büyüdükçe en çok fa
 | [#62](https://github.com/HappyHackingSpace/newroz/issues/62) | Uçtan uca duman testi (Playwright) | 🟡 | Her PR'da oyunun gerçekten açıldığını otomatik görmek büyük güven verir |
 | [#63](https://github.com/HappyHackingSpace/newroz/issues/63) | Büyük harita için kademeli gölgeler (CSM) | 🟡 | Harita büyüdü |
 | [#64](https://github.com/HappyHackingSpace/newroz/issues/64) | PWA: çevrimdışı oynama ve ana ekrana ekleme | 🟢 | Bir kez açılınca internetsiz oynanabilmesi ve telefona yüklenebilmesi erişimi artırır |
+| [#97](https://github.com/HappyHackingSpace/newroz/issues/97) | Çeviri altyapısı: ana dil Kurmancî, yan diller İngilizce ve Türkçe | 🟡 | Oyunun ana dili Kürtçe (Kurmancî) olacak |
 
 ## 🤝 Topluluk
 
@@ -164,6 +197,7 @@ Projenin düzeni ve tanıtımı: şablonlar, README, içerik doğrulama.
 | [#65](https://github.com/HappyHackingSpace/newroz/issues/65) | Issue ve PR şablonları | 🟢 | Şablonlar, gelen issue ve PR'ların düzenli ve eksiksiz olmasını sağlar |
 | [#66](https://github.com/HappyHackingSpace/newroz/issues/66) | README'ye ekran görüntüleri ve kısa video | 🟢 | İlk izlenim README'den oluşuyor |
 | [#67](https://github.com/HappyHackingSpace/newroz/issues/67) | Tarihsel içerik doğrulama süreci | 🟢 | Oyun gerçek bir şehri ve yaşayan bir kültürü anlatıyor |
+| [#87](https://github.com/HappyHackingSpace/newroz/issues/87) | Kültürel ve dinî hassasiyet rehberi | 🟢 | Oyun pek çok halkın ve inancın yaşadığı bir şehri anlatıyor |
 
 ---
 

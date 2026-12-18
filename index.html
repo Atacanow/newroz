@@ -14,16 +14,19 @@
     <div id="splash">
       <div class="splash-top">
         <div class="splash-badge"><span class="mark">H</span> Happy Hacking Space</div>
-        <div class="splash-build" id="splash-status">YÜKLENİYOR…</div>
+        <div class="splash-build" id="splash-status" role="progressbar" aria-label="Yükleniyor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="splash-label">YÜKLENİYOR…</span>
+          <span class="splash-bar"><span id="splash-fill"></span></span>
+        </div>
       </div>
       <div class="splash-bottom">
         <div class="overline">AMED · SUR İÇİ · MEZOPOTAMYA</div>
         <h1 class="title">Newroz</h1>
         <p class="desc">Diyarbakır’ın kara bazalt surlarının içinde, Demirci Kawa ile zalim Dehak’ın efsanesi. Hikâyeyi izle ya da Sur İçi’nde dolaşıp görevleri tamamla ve Keçi Burcu’nda Newroz ateşini yak.</p>
         <div class="actions">
-          <button id="btn-continue" class="btn primary" type="button" hidden>▶ Devam Et</button>
-          <button id="btn-story" class="btn primary" type="button">📖 Hikâyeyi İzle</button>
-          <button id="btn-roam" class="btn secondary" type="button">🧭 Gezme Modu</button>
+          <button id="btn-continue" class="btn primary" type="button" hidden disabled>▶ Devam Et</button>
+          <button id="btn-story" class="btn primary" type="button" disabled>📖 Hikâyeyi İzle</button>
+          <button id="btn-roam" class="btn secondary" type="button" disabled>🧭 Gezme Modu</button>
         </div>
       </div>
     </div>
@@ -37,6 +40,7 @@
       <button id="btn-mode" class="ctrl" type="button">🧭 Gezme</button>
       <button id="btn-auto" class="ctrl" type="button">▶ Otomatik</button>
       <button id="btn-cam" class="ctrl" type="button">⟲ Kamera</button>
+      <button id="btn-pause" class="ctrl" type="button" title="Duraklat [Esc]">⏸ Durdur</button>
     </div>
 
     <!-- Karakterler -->
@@ -75,7 +79,7 @@
     </div>
     <div id="keybinds" class="explore-only">
       <div><b>WASD</b> Yürü</div><div><b>Shift</b> Koş</div><div><b>Boşluk</b> Zıpla</div><div><b>Q</b> Yuvarlan</div>
-      <div><b>E</b> Etkileşim</div><div><b>M</b> Harita</div><div><b>G</b> Hikâye</div><div><b>Sürükle</b> Kamera</div>
+      <div><b>E</b> Etkileşim</div><div><b>M</b> Harita</div><div><b>J</b> Günlük</div><div><b>G</b> Hikâye</div><div><b>Esc</b> Menü</div><div><b>Sürükle</b> Kamera</div>
     </div>
     <div id="dpad" class="explore-only">
       <span></span><button data-k="w" type="button">▲</button><span></span>
@@ -87,6 +91,29 @@
         <div class="map-right">
           <div class="map-head"><h3>Sur İçi Haritası</h3><button id="btn-map-close" class="nav-btn" type="button">Kapat [M]</button></div>
           <div id="map-list"></div>
+        </div>
+      </div>
+    </div>
+    <div id="journal-modal" role="dialog" aria-modal="true" aria-labelledby="journal-title">
+      <div class="journal-card">
+        <div class="map-head"><h3 id="journal-title">Görev Günlüğü</h3><button id="btn-journal-close" class="nav-btn" type="button">Kapat [J]</button></div>
+        <div id="journal-list"></div>
+      </div>
+    </div>
+    <!-- Duraklatma menüsü (Esc) -->
+    <div id="pause-menu" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="pause-card">
+        <div class="overline">DURAKLATILDI</div>
+        <h2 id="pause-title" class="pause-title">Newroz</h2>
+        <div id="pause-main" class="pause-list">
+          <button id="btn-resume" class="btn primary" type="button">▶ Devam <kbd>Esc</kbd></button>
+          <button id="btn-settings" class="btn secondary" type="button">⚙ Ayarlar</button>
+          <button id="btn-main-menu" class="btn secondary" type="button">⌂ Ana Menü</button>
+        </div>
+        <div id="pause-settings" class="pause-list" hidden>
+          <button id="set-audio" class="pause-row" type="button"><span>Ses</span><b id="set-audio-val">Kapalı</b></button>
+          <button id="set-quality" class="pause-row" type="button"><span>Grafik</span><b id="set-quality-val">Yüksek</b></button>
+          <button id="btn-settings-back" class="btn secondary" type="button">← Geri <kbd>Esc</kbd></button>
         </div>
       </div>
     </div>

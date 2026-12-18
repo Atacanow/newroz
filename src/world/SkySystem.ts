@@ -28,6 +28,35 @@ const toVec = (elevDeg: number, azimDeg: number) =>
   new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elevDeg), THREE.MathUtils.degToRad(180 - azimDeg));
 
 /**
+ * three'nin Sky'ı güneş diskini ~60000, çevresindeki saçılımı onlarca kat
+ * parlak üretir; bloom (eşik 1.6) bunu ekranın yarısını kaplayan beyaz bir
+ * lekeye çevirir. Görünen gökyüzünde: saçılımı rengi koruyarak bloom eşiğinin
+ * altına (en çok 1.5) yumuşakça sıkıştır, diski küçük bir parıltıya indir.
+ * Ortam yansıması için ayrı gökyüzü bundan etkilenmez, sahnenin ışığı değişmez.
+ */
+const GUNES_DISKI = 0.0004;
+function gunesiYumusat(sky: Sky): void {
+  const m = sky.material;
+  const eski = 'vec3 texColor = ( Lin + L0 ) * 0.04 + sundiscColor';
+  if (!m.fragmentShader.includes(eski)) {
+    console.warn('Sky gölgelendiricisi değişmiş: güneş yumuşatma uygulanamadı');
+    return;
+  }
+  m.fragmentShader = m.fragmentShader
+    .replace(
+      'void main() {',
+      `vec3 gokYumusat( vec3 c ) {
+			float m = max( max( c.r, c.g ), c.b );
+			if ( m <= 1.0 ) return c;
+			return c * ( ( 1.0 + 0.5 * ( 1.0 - exp( -( m - 1.0 ) / 0.5 ) ) ) / m );
+		}
+
+		void main() {`,
+    )
+    .replace(eski, `vec3 texColor = gokYumusat( ( Lin + L0 ) * 0.04 ) + sundiscColor * ${GUNES_DISKI.toFixed(4)}`);
+}
+
+/**
  * Fiziksel gökyüzü (atmosfer saçılımı), güneş/ay ışığı, yıldızlar ve
  * gökyüzünden üretilen ortam yansıması (metaller ve taşlar gerçekçi parlasın diye).
  */
@@ -50,6 +79,7 @@ export class SkySystem {
   constructor(private readonly renderer: THREE.WebGLRenderer, private readonly scene: THREE.Scene, initial: Lighting) {
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.sky.scale.setScalar(4500);
+    gunesiYumusat(this.sky);
     scene.add(this.sky);
     this.skyScene.add(new Sky());
     (this.skyScene.children[0] as Sky).scale.setScalar(4500);

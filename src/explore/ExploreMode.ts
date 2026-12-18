@@ -74,6 +74,10 @@ export class ExploreMode {
     });
   }
 
+  get isMapOpen(): boolean {
+    return this.mapOpen;
+  }
+
   get target(): Landmark {
     if (this.manual) return landmark(this.manual);
     return landmark(MISSIONS[Math.min(this.missionIdx, MISSIONS.length - 1)].landmarkId);

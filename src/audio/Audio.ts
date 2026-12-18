@@ -7,6 +7,7 @@ export class AudioSys {
   private drone: GainNode | null = null;
   private fireGain: GainNode | null = null;
   muted = true;
+  private paused = false;
 
   private init(): void {
     if (this.ctx) return;
@@ -49,11 +50,24 @@ export class AudioSys {
   toggle(): boolean {
     this.init();
     if (!this.ctx) return false;
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    this.syncState();
     this.muted = !this.muted;
     this.drone?.gain.setTargetAtTime(this.muted ? 0 : 0.035, this.ctx.currentTime, 0.3);
     if (!this.muted) this.chime(330, 0.1);
     return !this.muted;
+  }
+
+  /** Duraklatmada tüm sesleri dondurur; devam edince kaldığı yerden sürer. */
+  setPaused(p: boolean): void {
+    this.paused = p;
+    this.syncState();
+  }
+
+  private syncState(): void {
+    if (!this.ctx) return;
+    if (this.paused) {
+      if (this.ctx.state === 'running') void this.ctx.suspend();
+    } else if (this.ctx.state === 'suspended') void this.ctx.resume();
   }
 
   /** Ateş sesinin gücü (0..1). */

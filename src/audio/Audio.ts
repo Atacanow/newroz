@@ -117,9 +117,10 @@ export class AudioSys {
     if (this.ctx && this.fireGain) this.fireGain.gain.setTargetAtTime(this.muted ? 0 : v * 0.05, this.ctx.currentTime, 0.4);
   }
 
-  chime(freq: number, vol = 0.06): void {
+  /** delay: ses saatine göre gecikme (sn); duraklatmada askıya alınan bağlamla birlikte durur. */
+  chime(freq: number, vol = 0.06, delay = 0): void {
     if (this.muted || !this.ctx) return;
-    const now = this.ctx.currentTime;
+    const now = this.ctx.currentTime + delay;
     const o = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     o.type = 'sine';
@@ -165,6 +166,7 @@ export class AudioSys {
   }
 
   newroz(): void {
-    [220, 277.18, 329.63, 440, 554.37, 659.25].forEach((f, i) => setTimeout(() => this.chime(f, 0.05), i * 140));
+    // Notalar ses saatine göre sıralanır: duraklatınca bağlamla birlikte durur, devam edince sürer
+    [220, 277.18, 329.63, 440, 554.37, 659.25].forEach((f, i) => this.chime(f, 0.05, i * 0.14));
   }
 }

@@ -1,10 +1,7 @@
 import type { Quality } from '../game/Game';
-import { ACTIONS, defaultSettings, keyName, RESERVED, saveSettings, type Action, type Settings } from '../game/settings';
+import { ACTIONS, defaultSettings, isReserved, keyName, saveSettings, STORY_KEYS, type Action, type Settings } from '../game/settings';
 
 const $ = (id: string) => document.getElementById(id)!;
-
-/** Hikâye modunun sabit tuşları: Hikâye/Gezme geçişi bunlara atanırsa hikâye kontrolleri bozulur. */
-const STORY_KEYS = new Set(['Space', 'Enter', 'KeyA', 'KeyR']);
 
 export const QUALITY_LABEL: Record<Quality, string> = { yuksek: 'Yüksek', orta: 'Orta', dusuk: 'Düşük' };
 const NEXT_QUALITY: Record<Quality, Quality> = { yuksek: 'orta', orta: 'dusuk', dusuk: 'yuksek' };
@@ -16,17 +13,27 @@ const NEXT_QUALITY: Record<Quality, Quality> = { yuksek: 'orta', orta: 'dusuk', 
 export class SettingsMenu {
   /** Yeni tuş beklenen eylem (null: beklenmiyor) */
   private listening: Action | null = null;
+  /** Kaydırıcılar için ertelenmiş kayıt (sürüklerken her adımda localStorage'a yazılmasın) */
+  private saveTimer = 0;
 
+  /**
+   * onChange: tam uygulama (kalite, tuşlar, ses). onLive: kaydırıcı sürüklenirken yalnızca
+   * ucuz güncelleme (ses seviyeleri; hassasiyet her fare hareketinde s'den okunur).
+   */
   constructor(
     readonly s: Settings,
     private readonly onChange: (s: Settings) => void,
+    private readonly onLive: (s: Settings) => void = onChange,
   ) {
     const range = (id: string, get: () => number, set: (v: number) => void) => {
       const el = $(id) as HTMLInputElement;
       el.value = String(Math.round(get() * 100));
       el.addEventListener('input', () => {
         set(Number(el.value) / 100);
-        this.commit();
+        this.renderValues();
+        this.onLive(this.s);
+        clearTimeout(this.saveTimer);
+        this.saveTimer = window.setTimeout(() => this.flush(), 300);
       });
     };
     range('set-ambient', () => this.s.ambient, (v) => (this.s.ambient = v));
@@ -43,6 +50,10 @@ export class SettingsMenu {
     });
     // Yeni tuş, oyunun kendi tuş işleyicilerinden önce yakalanır (Esc menüyü kapatmasın)
     addEventListener('keydown', (e) => this.capture(e), { capture: true });
+    // Sayfa kapanırken bekleyen kaydırıcı kaydı kaybolmasın
+    addEventListener('pagehide', () => {
+      if (this.saveTimer) this.flush();
+    });
     this.render();
   }
 
@@ -60,9 +71,15 @@ export class SettingsMenu {
   }
 
   private commit(): void {
-    saveSettings(this.s);
+    this.flush();
     this.render();
     this.onChange(this.s);
+  }
+
+  private flush(): void {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = 0;
+    saveSettings(this.s);
   }
 
   private syncInputs(): void {
@@ -72,13 +89,17 @@ export class SettingsMenu {
   }
 
   private render(): void {
+    this.renderValues();
+    this.renderKeys();
+  }
+
+  private renderValues(): void {
     $('set-ambient-val').textContent = `${Math.round(this.s.ambient * 100)}%`;
     $('set-sfx-val').textContent = `${Math.round(this.s.sfx * 100)}%`;
     $('set-sens-val').textContent = `${this.s.sens.toFixed(2)}×`;
     $('set-invert-val').textContent = this.s.invertY ? 'Ters' : 'Normal';
     $('set-invert').setAttribute('aria-pressed', String(this.s.invertY));
     $('set-quality-val').textContent = QUALITY_LABEL[this.s.quality];
-    this.renderKeys();
   }
 
   private renderKeys(): void {
@@ -120,7 +141,7 @@ export class SettingsMenu {
       this.msg('');
       return this.renderKeys();
     }
-    if (!code || RESERVED.has(code)) return this.msg(`${keyName(code || e.key)} atanamaz, başka bir tuş seç.`);
+    if (!code || isReserved(code)) return this.msg(`${keyName(code || e.key)} atanamaz, başka bir tuş seç.`);
     if (act === 'mod' && STORY_KEYS.has(code)) return this.msg(`${keyName(code)} hikâye modunda kullanılıyor, başka bir tuş seç.`);
     const other = ACTIONS.find((a) => a.id !== act && this.s.keys[a.id] === code);
     if (other && other.id === 'mod' && STORY_KEYS.has(this.s.keys[act])) {

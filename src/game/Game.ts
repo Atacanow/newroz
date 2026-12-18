@@ -49,7 +49,7 @@ export class Game {
   setQuality(q: Quality): void {
     this.quality = q;
     // Düşük: çözünürlük de biraz iner (zayıf ekran kartları için)
-    const pr = q === 'yuksek' ? Math.min(window.devicePixelRatio, 2) : q === 'orta' ? Math.min(window.devicePixelRatio, 1) : 0.75;
+    const pr = q === 'yuksek' ? Math.min(window.devicePixelRatio, 2) : Math.min(window.devicePixelRatio, 1) * (q === 'orta' ? 1 : 0.75);
     this.renderer.setPixelRatio(pr);
     this.composer.setPixelRatio(pr);
     this.bloom.enabled = true;

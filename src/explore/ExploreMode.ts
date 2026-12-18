@@ -226,13 +226,21 @@ export class ExploreMode {
   key(e: KeyboardEvent, down: boolean): void {
     const c = e.code;
     const b = this.bindings;
-    // Yön okları her zaman yedek olarak çalışır; Shift varsayılandayken iki Shift de koşturur
+    const bound = Object.values(b);
+    // Yön okları her zaman yedek olarak çalışır. Koşma Sol Shift'teyse Sağ Shift de koşturur;
+    // Sağ Shift başka bir eyleme atanmışsa bu kısayol devre dışı kalır (iki iş birden yapılmasın)
     if (c === b.ileri || c === 'ArrowUp') this.keys.w = down;
     if (c === b.geri || c === 'ArrowDown') this.keys.s = down;
     if (c === b.sol || c === 'ArrowLeft') this.keys.a = down;
     if (c === b.sag || c === 'ArrowRight') this.keys.d = down;
-    if (c === b.kos || (b.kos === 'ShiftLeft' && c === 'ShiftRight')) this.keys.shift = down;
-    if (!down || e.repeat) return;
+    if (c === b.kos || (b.kos === 'ShiftLeft' && c === 'ShiftRight' && !bound.includes('ShiftRight'))) this.keys.shift = down;
+    if (!down) return;
+    // Atanmış tuşun tarayıcı davranışı (odaktaki düğmeye Boşluk/Enter ile basma, / ile arama...)
+    // engellenir. Harita/günlük açıkken yalnızca onları açıp kapatan tuş engellenir; Boşluk/Enter
+    // oradaki düğmelerde çalışmaya devam eder.
+    const dialog = this.mapOpen || this.journalOpen;
+    if (bound.includes(c) && (!dialog || c === b.harita || c === b.gunluk)) e.preventDefault();
+    if (e.repeat) return;
     if (c === b.harita) return this.setMap(!this.mapOpen);
     if (c === b.gunluk) return this.setJournal(!this.journalOpen);
     if (c === 'Escape' && (this.mapOpen || this.journalOpen)) {
@@ -242,7 +250,6 @@ export class ExploreMode {
     }
     if (this.mapOpen || this.journalOpen) return;
     if (c === b.zipla) {
-      e.preventDefault();
       if (!this.cast.kawa.airborne) {
         this.vy = 6.8;
         this.cast.kawa.airborne = true;

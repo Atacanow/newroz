@@ -35,8 +35,22 @@ export const DEFAULT_KEYS: Record<Action, string> = {
   mod: 'KeyG',
 };
 
-/** Atanamayan tuşlar: Esc menüyü açar, yön okları yürümeye sabit yedektir. */
-export const RESERVED = new Set(['Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'MetaLeft', 'MetaRight']);
+/**
+ * Atanamayan tuşlar: Esc menüyü açar, yön okları yürümeye sabit yedektir. Ctrl/Alt/Meta tarayıcı
+ * kısayollarını tetikler (Ctrl+W sekmeyi kapatır), Caps Lock bazı sistemlerde bırakma olayı
+ * göndermez, F tuşları tarayıcıya aittir (F5 yeniler).
+ */
+const RESERVED = new Set([
+  'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab',
+  'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight',
+  'CapsLock', 'NumLock', 'ScrollLock', 'ContextMenu', 'PrintScreen', 'Pause', 'Fn', 'FnLock',
+]);
+export function isReserved(code: string): boolean {
+  return RESERVED.has(code) || /^F\d{1,2}$/.test(code);
+}
+
+/** Hikâye modunun sabit tuşları: Hikâye/Gezme geçişi bunlara atanırsa hikâye kontrolleri bozulur. */
+export const STORY_KEYS = new Set(['Space', 'Enter', 'KeyA', 'KeyR']);
 
 export interface Settings {
   v: 1;
@@ -82,9 +96,11 @@ export function loadSettings(): Settings {
     const used = new Set<string>();
     for (const { id } of ACTIONS) {
       const code = k[id];
-      if (typeof code === 'string' && /^[A-Za-z0-9]{2,20}$/.test(code) && !RESERVED.has(code) && !used.has(code)) s.keys[id] = code;
+      if (typeof code === 'string' && /^[A-Za-z0-9]{2,20}$/.test(code) && !isReserved(code) && !used.has(code)) s.keys[id] = code;
       used.add(s.keys[id]);
     }
+    // Hikâye/Gezme bir hikâye tuşuna düşmüşse (elle düzenlenmiş kayıt) varsayılanına döner
+    if (STORY_KEYS.has(s.keys.mod)) s.keys.mod = DEFAULT_KEYS.mod;
     // Elle bozulmuş kayıtta iki eylem aynı tuşa düşerse tümünü varsayılana al
     if (new Set(Object.values(s.keys)).size !== ACTIONS.length) s.keys = { ...DEFAULT_KEYS };
   }
@@ -101,6 +117,8 @@ export function saveSettings(s: Settings): void {
 
 // Klavye düzeni biliniyorsa (Chrome/Edge) tuşun üstündeki harf gösterilir: Türkçe Q'da Semicolon → Ş
 let layout: Map<string, string> | null = null;
+// Türkçe düzende i → İ, ı → I; diğer düzenlerde (ABD, Almanca...) i → I
+let layoutTr = false;
 export async function loadKeyLayout(): Promise<void> {
   const kb = (navigator as Navigator & { keyboard?: { getLayoutMap?: () => Promise<Map<string, string>> } }).keyboard;
   try {
@@ -108,31 +126,33 @@ export async function loadKeyLayout(): Promise<void> {
   } catch {
     layout = null;
   }
+  layoutTr = !!layout && [...layout.values()].includes('ı');
 }
+
+const NAMES: Record<string, string> = {
+  Space: 'Boşluk',
+  ShiftLeft: 'Sol Shift',
+  ShiftRight: 'Sağ Shift',
+  ControlLeft: 'Sol Ctrl',
+  ControlRight: 'Sağ Ctrl',
+  AltLeft: 'Sol Alt',
+  AltRight: 'Sağ Alt',
+  Enter: 'Enter',
+  Backspace: 'Geri Sil',
+  CapsLock: 'Caps Lock',
+  ArrowUp: 'Yukarı Ok',
+  ArrowDown: 'Aşağı Ok',
+  ArrowLeft: 'Sol Ok',
+  ArrowRight: 'Sağ Ok',
+  Escape: 'Esc',
+  Tab: 'Tab',
+};
 
 /** Fiziksel tuş kodunu okunur ada çevirir (KeyW → W, ShiftLeft → Sol Shift). */
 export function keyName(code: string): string {
-  const names: Record<string, string> = {
-    Space: 'Boşluk',
-    ShiftLeft: 'Sol Shift',
-    ShiftRight: 'Sağ Shift',
-    ControlLeft: 'Sol Ctrl',
-    ControlRight: 'Sağ Ctrl',
-    AltLeft: 'Sol Alt',
-    AltRight: 'Sağ Alt',
-    Enter: 'Enter',
-    Backspace: 'Geri Sil',
-    CapsLock: 'Caps Lock',
-    ArrowUp: 'Yukarı Ok',
-    ArrowDown: 'Aşağı Ok',
-    ArrowLeft: 'Sol Ok',
-    ArrowRight: 'Sağ Ok',
-    Escape: 'Esc',
-    Tab: 'Tab',
-  };
-  if (names[code]) return names[code];
+  if (NAMES[code]) return NAMES[code];
   const ch = layout?.get(code);
-  if (ch && ch.trim()) return ch.toLocaleUpperCase('tr');
+  if (ch && ch.trim()) return layoutTr ? ch.toLocaleUpperCase('tr') : ch.toUpperCase();
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
   if (code.startsWith('Numpad')) return 'Num ' + code.slice(6);

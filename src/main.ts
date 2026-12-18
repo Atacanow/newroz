@@ -94,53 +94,10 @@ game.onUpdate((dt) => {
 });
 game.onAfterRender(() => labels.update());
 director.goTo(0);
-// Gölgelendiricileri önceden derle: ilk karede takılma olmasın
-await loading.step('Gölgelendiriciler');
-await game.renderer.compileAsync(game.scene, game.camera).catch(() => {});
-loading.stepDone();
-game.start();
-await loading.waitForFiles();
-loading.finish();
 
-// --- Modlar ---
-function setExplore(on: boolean): void {
-  if (on === explore.active) return;
-  explore.releaseAll();
-  if (on) {
-    director.setAuto(false);
-    stageExplore(ctx);
-    explore.enter();
-    // Hangi yoldan girilirse girilsin (düğme, üst çubuk, G) ilerleme geri yüklenir; böylece yeni
-    // oturum eski kaydın üstüne yazmaz. Aynı oturumda dönülüyorsa bellekteki (en güncel) durum esas
-    // alınır: kayıt yazılamamışsa bile ilerleme geri gitmez.
-    const save = explore.lastState ?? loadSave();
-    if (save) explore.restore(save);
-  } else {
-    explore.exit();
-    updateContinueButton();
-    director.goTo(Math.max(0, director.index));
-  }
-  $('btn-mode').textContent = on ? '📖 Hikâye' : '🧭 Gezme';
-  $('btn-mode').classList.toggle('active', on);
-}
-
-function closeSplash(): void {
-  splashOpen = false;
-  $('splash').classList.add('hidden');
-  document.body.classList.remove('splash');
-}
-// Ses ve grafik: üst düğmeler ile duraklatma menüsündeki ayarlar aynı durumu gösterir
-function toggleAudio(): void {
-  const on = audio.toggle();
-  $('btn-audio').textContent = on ? '🔊 Ses' : '🔇 Ses';
-  $('btn-audio').classList.toggle('active', on);
-  $('set-audio-val').textContent = on ? 'Açık' : 'Kapalı';
-}
-function toggleQuality(): void {
-  settings.cycleQuality();
-}
-
-// --- Ayarlar (localStorage'da saklanır, açılışta uygulanır) ---
+// --- Ayarlar (localStorage'da saklanır) ---
+// Gölgelendiriciler derlenmeden önce uygulanır: kayıtlı Düşük kalite yüklemede de geçerli olur,
+// gölge kapatıldığı için ilk karede yeniden derleme takılması olmaz.
 const QUALITY_ICON: Record<Quality, string> = { yuksek: '✨', orta: '⚡', dusuk: '🔋' };
 function applyQuality(q: Quality): void {
   if (game.quality !== q) game.setQuality(q);
@@ -186,10 +143,56 @@ function applySettings(s: Settings): void {
   applyQuality(s.quality);
   renderKeyHints(s.keys);
 }
-const settings = new SettingsMenu(loadSettings(), applySettings);
+const settings = new SettingsMenu(loadSettings(), applySettings, (s) => audio.setVolumes(s.ambient, s.sfx));
 applySettings(settings.s);
 // Klavye düzeni (Türkçe Q'da Ş, Ğ...) öğrenilince tuş adları yeniden yazılır
 void loadKeyLayout().then(() => applySettings(settings.s));
+
+// Gölgelendiricileri önceden derle: ilk karede takılma olmasın
+await loading.step('Gölgelendiriciler');
+await game.renderer.compileAsync(game.scene, game.camera).catch(() => {});
+loading.stepDone();
+game.start();
+await loading.waitForFiles();
+loading.finish();
+
+// --- Modlar ---
+function setExplore(on: boolean): void {
+  if (on === explore.active) return;
+  explore.releaseAll();
+  if (on) {
+    director.setAuto(false);
+    stageExplore(ctx);
+    explore.enter();
+    // Hangi yoldan girilirse girilsin (düğme, üst çubuk, G) ilerleme geri yüklenir; böylece yeni
+    // oturum eski kaydın üstüne yazmaz. Aynı oturumda dönülüyorsa bellekteki (en güncel) durum esas
+    // alınır: kayıt yazılamamışsa bile ilerleme geri gitmez.
+    const save = explore.lastState ?? loadSave();
+    if (save) explore.restore(save);
+  } else {
+    explore.exit();
+    updateContinueButton();
+    director.goTo(Math.max(0, director.index));
+  }
+  $('btn-mode').textContent = on ? '📖 Hikâye' : '🧭 Gezme';
+  $('btn-mode').classList.toggle('active', on);
+}
+
+function closeSplash(): void {
+  splashOpen = false;
+  $('splash').classList.add('hidden');
+  document.body.classList.remove('splash');
+}
+// Ses ve grafik: üst düğmeler ile duraklatma menüsündeki ayarlar aynı durumu gösterir
+function toggleAudio(): void {
+  const on = audio.toggle();
+  $('btn-audio').textContent = on ? '🔊 Ses' : '🔇 Ses';
+  $('btn-audio').classList.toggle('active', on);
+  $('set-audio-val').textContent = on ? 'Açık' : 'Kapalı';
+}
+function toggleQuality(): void {
+  settings.cycleQuality();
+}
 
 // --- Duraklatma (Esc) ---
 // Duraklatınca Game döngüsü güncellemeyi keser (çizim sürer), sesler askıya alınır.
@@ -361,7 +364,11 @@ addEventListener('keydown', (e) => {
   }
   // Duraklatmada oyun tuşları yok sayılır (menüde Enter/Boşluk düğmeleri çalıştırır)
   if (paused) return;
-  if (e.code === settings.s.keys.mod && !e.repeat) return setExplore(!explore.active);
+  if (e.code === settings.s.keys.mod) {
+    e.preventDefault(); // ör. / tuşu Firefox'ta hızlı aramayı açmasın
+    if (!e.repeat) setExplore(!explore.active);
+    return;
+  }
   if (explore.active) return explore.key(e, true);
   if (e.repeat) return;
   if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'Enter') {

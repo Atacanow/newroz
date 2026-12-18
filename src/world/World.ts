@@ -15,11 +15,12 @@ import { P } from './layout';
 export class World {
   readonly root = new THREE.Group();
   readonly colliders = new Colliders();
-  readonly sky: SkySystem;
-  readonly M: Materials;
-  readonly walls: WallsResult;
-  readonly city: CityResult;
-  readonly nature: NatureResult;
+  // build() ile adım adım kurulur (yükleme çubuğu ilerleyebilsin diye)
+  sky!: SkySystem;
+  M!: Materials;
+  walls!: WallsResult;
+  city!: CityResult;
+  nature!: NatureResult;
   readonly sparks = new Sparks();
   /** Newroz'da sırayla yakılacak ateşler (ilk ikisi Keçi Burcu ve dört yol). */
   readonly newrozFires: Fire[] = [];
@@ -30,14 +31,34 @@ export class World {
   /** Demirhanede çalışılıyor mu (ocak ışığı güçlenir). */
   forgeActive = 0;
 
-  constructor(renderer: THREE.WebGLRenderer, readonly scene: THREE.Scene, initial: Lighting) {
+  /** build() içindeki adım sayısı (yükleme çubuğu için). */
+  static readonly BUILD_STEPS = 5;
+
+  constructor(
+    private readonly renderer: THREE.WebGLRenderer,
+    readonly scene: THREE.Scene,
+    private readonly initial: Lighting,
+  ) {
     scene.add(this.root);
-    this.sky = new SkySystem(renderer, scene, initial);
+  }
+
+  /**
+   * Dünyayı adım adım kurar. Her yield, sıradaki adımın adını verir; çağıran
+   * taraf araya bir kare koyup yükleme çubuğunu güncelleyebilir.
+   * Hepsini birden kurmak için: for (const _ of world.build());
+   */
+  *build(): Generator<string, void, void> {
+    yield 'Gökyüzü ve dokular';
+    this.sky = new SkySystem(this.renderer, this.scene, this.initial);
     this.M = createMaterials();
+    yield 'Surlar';
     this.walls = buildWalls(this.root, this.M, this.colliders);
+    yield 'Sur İçi';
     this.city = buildCity(this.root, this.M, this.colliders);
+    yield 'Hevsel ve Dicle';
     this.nature = buildNature(this.root, this.M, this.sky.sunDir, this.colliders);
     this.root.add(this.sparks.points);
+    yield 'Ateşler';
 
     this.allFires.push(...this.city.braziers, this.city.forgeFire);
     this.city.forgeFire.setLit(true, true);

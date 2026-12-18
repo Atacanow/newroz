@@ -76,6 +76,16 @@ export function photoTexture(file: string, opts: { filter?: string; rough?: stri
     manager.itemEnd(url);
   };
   img.onload = () => {
+    try {
+      bakePhoto();
+    } catch (err) {
+      console.warn(`Doku işlenemedi: ${url}`, err);
+      manager.itemError(url);
+    } finally {
+      manager.itemEnd(url);
+    }
+  };
+  const bakePhoto = () => {
     const s = img.width;
     const c = document.createElement('canvas');
     c.width = c.height = s;
@@ -93,7 +103,6 @@ export function photoTexture(file: string, opts: { filter?: string; rough?: stri
     n.getContext('2d')!.putImageData(heightToNormal(hctx.getImageData(0, 0, s, s), opts.normalStrength ?? 2.5), 0, 0);
     normalMap.image = n;
     normalMap.needsUpdate = true;
-    manager.itemEnd(url);
   };
   img.src = url;
 

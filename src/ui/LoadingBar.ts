@@ -14,12 +14,18 @@ export class LoadingBar {
   /** Yeni dosyalar sayılınca oran düşebilir; çubuk geri gitmesin. */
   private shown = 0;
   private filesWaiters: (() => void)[] = [];
+  /** finish() çağrıldı mı (düğmeler açık). */
+  private done = false;
 
   constructor(private readonly totalSteps: number) {
     const m = THREE.DefaultLoadingManager;
     m.onStart = (_url, loaded, total) => this.setFiles(loaded, total);
     m.onProgress = (_url, loaded, total) => this.setFiles(loaded, total);
     m.onError = (url) => console.warn(`Dosya yüklenemedi: ${url}`);
+    // Kurulum bir hatayla yarıda kalırsa ekran sessizce takılı kalmasın
+    const fail = () => this.fail();
+    addEventListener('error', fail);
+    addEventListener('unhandledrejection', fail);
     this.render();
   }
 
@@ -36,7 +42,7 @@ export class LoadingBar {
     this.render();
   }
 
-  /** Bütün dosyalar yüklenene kadar bekler (en fazla timeoutMs). */
+  /** Bütün dosyalar yüklenene kadar bekler (en fazla timeoutMs; süre dolarsa dokular arkada yüklenmeye devam eder). */
   waitForFiles(timeoutMs = 20000): Promise<void> {
     if (this.files.loaded >= this.files.total) return Promise.resolve();
     this.label = 'Dokular';
@@ -47,14 +53,19 @@ export class LoadingBar {
     });
   }
 
-  /** Yükleme bitti: çubuğu doldur, "Hazır" yaz, düğmeleri aç. */
+  /** Kurulum bitti: düğmeleri aç. Dokular hâlâ iniyorsa çubuk onları göstermeyi sürdürür. */
   finish(): void {
     this.stepsDone = this.totalSteps;
-    this.files.loaded = this.files.total;
-    this.label = 'HAZIR · THREE.JS';
+    this.done = true;
+    $('splash-status').setAttribute('aria-label', 'Hazır');
     this.render();
-    $('splash').classList.add('ready');
     document.querySelectorAll<HTMLButtonElement>('#splash .actions button').forEach((b) => (b.disabled = false));
+  }
+
+  private fail(): void {
+    if (this.done) return;
+    $('splash-label').textContent = 'YÜKLENEMEDİ · SAYFAYI YENİLEYİN';
+    $('splash-status').setAttribute('aria-label', 'Yüklenemedi');
   }
 
   private setFiles(loaded: number, total: number): void {
@@ -72,7 +83,11 @@ export class LoadingBar {
 
   private render(): void {
     const pct = (this.shown = Math.max(this.shown, Math.round(this.ratio * 100)));
-    $('splash-label').textContent = pct >= 100 ? this.label : `${this.label}… ${pct}%`;
+    const pending = this.files.loaded < this.files.total;
+    if (this.done) {
+      $('splash-label').textContent = pending ? `HAZIR · DOKULAR ${pct}%` : 'HAZIR · THREE.JS';
+      $('splash').classList.toggle('ready', !pending);
+    } else $('splash-label').textContent = pct >= 100 ? this.label : `${this.label}… ${pct}%`;
     ($('splash-fill') as HTMLElement).style.width = `${pct}%`;
     $('splash-status').setAttribute('aria-valuenow', String(pct));
   }

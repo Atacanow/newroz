@@ -14,15 +14,18 @@
     <div id="splash">
       <div class="splash-top">
         <div class="splash-badge"><span class="mark">H</span> Happy Hacking Space</div>
-        <div class="splash-build" id="splash-status">YÜKLENİYOR…</div>
+        <div class="splash-build" id="splash-status" role="progressbar" aria-label="Yükleniyor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="splash-label">YÜKLENİYOR…</span>
+          <span class="splash-bar"><span id="splash-fill"></span></span>
+        </div>
       </div>
       <div class="splash-bottom">
         <div class="overline">AMED · SUR İÇİ · MEZOPOTAMYA</div>
         <h1 class="title">Newroz</h1>
         <p class="desc">Diyarbakır’ın kara bazalt surlarının içinde, Demirci Kawa ile zalim Dehak’ın efsanesi. Hikâyeyi izle ya da Sur İçi’nde dolaşıp görevleri tamamla ve Keçi Burcu’nda Newroz ateşini yak.</p>
         <div class="actions">
-          <button id="btn-story" class="btn primary" type="button">📖 Hikâyeyi İzle</button>
-          <button id="btn-roam" class="btn secondary" type="button">🧭 Gezme Modu</button>
+          <button id="btn-story" class="btn primary" type="button" disabled>📖 Hikâyeyi İzle</button>
+          <button id="btn-roam" class="btn secondary" type="button" disabled>🧭 Gezme Modu</button>
         </div>
       </div>
     </div>

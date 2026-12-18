@@ -8,6 +8,7 @@ import { Game } from './game/Game';
 import { CHAPTERS, LIGHT_DAY, stageExplore, wander } from './story/chapters';
 import { LANDMARKS, landmark } from './story/landmarks';
 import { StoryDirector, type StoryContext } from './story/StoryDirector';
+import { LoadingBar } from './ui/LoadingBar';
 import { StoryPanel } from './ui/StoryPanel';
 import { WorldLabels } from './ui/WorldLabels';
 import { P } from './world/layout';
@@ -16,10 +17,19 @@ import { World } from './world/World';
 
 const $ = (id: string) => document.getElementById(id)!;
 
-// --- Kurulum ---
+// --- Kurulum (adım adım; açılış ekranındaki çubuk ilerler) ---
+const loading = new LoadingBar(World.BUILD_STEPS + 2);
 const game = new Game($('scene'));
 const world = new World(game.renderer, game.scene, LIGHT_DAY);
+const building = world.build();
+for (let r = building.next(); !r.done; ) {
+  await loading.step(r.value as string);
+  r = building.next();
+  loading.stepDone();
+}
+await loading.step('Karakterler');
 const cast = new Cast(world.root);
+loading.stepDone();
 game.camera.layers.enable(1);
 world.sky.key.shadow.camera.layers.enable(1);
 cast.all.forEach((a) => {
@@ -65,10 +75,13 @@ game.onUpdate((dt) => {
 });
 game.onAfterRender(() => labels.update());
 director.goTo(0);
+// Gölgelendiricileri önceden derle: ilk karede takılma olmasın
+await loading.step('Gölgelendiriciler');
+await game.renderer.compileAsync(game.scene, game.camera).catch(() => {});
+loading.stepDone();
 game.start();
-requestAnimationFrame(() => {
-  $('splash-status').textContent = 'HAZIR · THREE.JS';
-});
+await loading.waitForFiles();
+loading.finish();
 
 // --- Modlar ---
 function setExplore(on: boolean): void {

@@ -51,6 +51,7 @@ Binalar ve insanlar gerçek boydadır.
 - Yapıların konumları **yaklaşıktır**; ayrıntılar fotoğraflarla karşılaştırılıp düzeltilmelidir (bkz. [GOREVLER.md](GOREVLER.md)).
 - **Şahmaran Kuyusu** kurgusaldır.
 - Dehak'ın sarayının Artuklu Sarayı'nın yerinde olması oyun uyarlamasıdır.
+- **El-Cezerî'nin Fil Saati** İçkale'de saray önündeki çimenlikte bir model olarak durur. Saat El-Cezerî'nin kitabında gerçekten anlatılır, ama İçkale'de böyle bir saatin durduğuna dair kayıt yoktur; yeri ve modelin ayrıntıları oyun uyarlamasıdır. Oyunda "yarım saat" 30 saniyedir.
 
 ## Karakterler
 
@@ -78,6 +79,8 @@ Binalar ve insanlar gerçek boydadır.
 3. Mardin Kapı'da halka haber ver.
 4. İçkale Kapısı'na yaklaşıp gözcülük yap.
 5. Keçi Burcu'nda Newroz ateşini yak.
+6. Hevsel Bahçeleri'nde saklanan gençleri bul.
+7. İçkale'ye gizlice gir, Hz. Süleyman Camii'nin avlusuna ulaş.
 
 ## Kaynaklar ve Uyarlamalar
 
@@ -85,5 +88,6 @@ Binalar ve insanlar gerçek boydadır.
 - Kaçan gençlerin Kürtlerin ataları olduğu anlatısına Şerefxanê Bedlîsî'nin *Şerefname*'sinde (1597) de yer verilir.
 - Şahmaran'ın Kawa ile karşılaşması **özgün anlatılarda yoktur**, oyun için uyarlanmıştır.
 - Deri Ustası oyun için eklenmiş bir karakterdir.
+- El-Cezerî (İsmail bin er-Rezzaz) Artuklu sarayında (Amid / Diyarbakır) çalıştı; makineler üzerine kitabını (*el-Câmi' beyne'l-ilm ve'l-amel en-nâfi' fî sınâati'l-hiyel*) 1206'da Artuklu hükümdarı Nâsırüddin Mahmud için tamamladı. Fil Saati bu kitaptaki düzeneklerden biridir.
 
 Yeni karakter, yer ya da olay eklerken kaynağını ve uyarlama olup olmadığını bu belgeye yazalım.

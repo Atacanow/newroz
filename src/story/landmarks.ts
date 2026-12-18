@@ -22,6 +22,7 @@ export const LANDMARKS: Landmark[] = [
   // İçkale
   L('ickaleKapi', 'İçkale Kapısı · Artuklu Kemeri', ICKALE_GATE, 14, 9, 'kapi', 'İçkale’ye açılan sivri kemerli kapı. Dêw’ler burada nöbet tutar.'),
   L('ickale', 'Artuklu Sarayı · Dehak', P.saray.clone().setY(HOYUK.h), 28, 18, 'yer', 'Amida Höyük’ün tepesindeki saray. Oyunda Dehak’ın tahtı burada.'),
+  L('filSaati', 'El-Cezerî’nin Fil Saati', P.filSaati, 11, 7, 'yer', 'Mühendis El-Cezerî Artuklu sarayında çalıştı ve makineler kitabını 1206’da burada tamamladı. Fil Saati o kitaptaki en ünlü düzenek: her yarım saatte bilye düşer, yılan eğilir, zil çalar.'),
   L('suleyman', 'Hz. Süleyman Camii', P.suleymanCamii, 40, 18, 'yer', 'Nasuhiye Camii (1155–1160). Yüksek kare minaresi ve İslam’ın ilk dönemlerinden şehitlerin türbesiyle İçkale’nin simgesi.'),
   L('aziz', 'Aziz Giorgis Kilisesi', P.aziz, 18, 12, 'yer', 'İçkale içindeki kubbeli bazalt kilise.'),
   L('adliye', 'Eski Adliye', P.adliye, 19, 14, 'yer', 'İçkale’deki Osmanlı dönemi iki katlı revaklı bina; bugün müze.'),

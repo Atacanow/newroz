@@ -84,6 +84,8 @@ export const P = {
   // İçkale
   saray: v(140, -117),
   sarayOnu: v(140, -102),
+  /** El-Cezerî'nin Fil Saati (saray önündeki çimenlikte) */
+  filSaati: v(118, -95),
   suleymanCamii: v(96, -122),
   aziz: v(98, -80),
   adliye: v(160, -74),

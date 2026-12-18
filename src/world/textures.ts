@@ -66,8 +66,26 @@ export function photoTexture(file: string, opts: { filter?: string; rough?: stri
   };
   const map = mk(true);
   const normalMap = mk(false);
+  // Yükleme çubuğu için: fotoğraf dokuları da varsayılan yükleme yöneticisinden sayılır
+  const url = `${BASE}textures/${file}`;
+  const manager = THREE.DefaultLoadingManager;
+  manager.itemStart(url);
   const img = new Image();
+  img.onerror = () => {
+    manager.itemError(url);
+    manager.itemEnd(url);
+  };
   img.onload = () => {
+    try {
+      bakePhoto();
+    } catch (err) {
+      console.warn(`Doku işlenemedi: ${url}`, err);
+      manager.itemError(url);
+    } finally {
+      manager.itemEnd(url);
+    }
+  };
+  const bakePhoto = () => {
     const s = img.width;
     const c = document.createElement('canvas');
     c.width = c.height = s;
@@ -86,7 +104,7 @@ export function photoTexture(file: string, opts: { filter?: string; rough?: stri
     normalMap.image = n;
     normalMap.needsUpdate = true;
   };
-  img.src = `${BASE}textures/${file}`;
+  img.src = url;
 
   let roughnessMap: THREE.Texture | undefined;
   if (opts.rough) {

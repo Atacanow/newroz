@@ -78,17 +78,6 @@ export class ExploreMode {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
       this.setJournal(!this.journalOpen);
     });
-    // Esc günlüğü kapatır. Yakalama aşamasında dinlenir; böylece Esc'e bağlı başka bir işlem
-    // (ör. duraklatma menüsü) günlük açıkken araya girmez.
-    addEventListener(
-      'keydown',
-      (e) => {
-        if (e.code !== 'Escape' || !this.journalOpen) return;
-        e.stopImmediatePropagation();
-        this.setJournal(false);
-      },
-      true,
-    );
     document.querySelectorAll<HTMLButtonElement>('#dpad button').forEach((b) => {
       const k = b.dataset.k as 'w' | 'a' | 's' | 'd';
       b.addEventListener('pointerdown', (e) => {
@@ -97,6 +86,14 @@ export class ExploreMode {
       });
       for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => (this.keys[k] = false));
     });
+  }
+
+  get isMapOpen(): boolean {
+    return this.mapOpen;
+  }
+
+  get isJournalOpen(): boolean {
+    return this.journalOpen;
   }
 
   get target(): Landmark {
@@ -162,7 +159,11 @@ export class ExploreMode {
     if (!down || e.repeat) return;
     if (c === 'KeyM') return this.setMap(!this.mapOpen);
     if (c === 'KeyJ') return this.setJournal(!this.journalOpen);
-    if (c === 'Escape' && this.mapOpen) return this.setMap(false);
+    if (c === 'Escape' && (this.mapOpen || this.journalOpen)) {
+      this.setMap(false);
+      this.setJournal(false);
+      return;
+    }
     if (this.mapOpen || this.journalOpen) return;
     if (e.code === 'Space') {
       e.preventDefault();

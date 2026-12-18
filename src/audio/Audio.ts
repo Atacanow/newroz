@@ -7,6 +7,7 @@ export class AudioSys {
   private drone: GainNode | null = null;
   private fireGain: GainNode | null = null;
   muted = true;
+  private paused = false;
 
   private init(): void {
     if (this.ctx) return;
@@ -49,11 +50,46 @@ export class AudioSys {
   toggle(): boolean {
     this.init();
     if (!this.ctx) return false;
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
     this.muted = !this.muted;
     this.drone?.gain.setTargetAtTime(this.muted ? 0 : 0.035, this.ctx.currentTime, 0.3);
-    if (!this.muted) this.chime(330, 0.1);
+    if (this.muted || !this.paused) {
+      this.syncState();
+      if (!this.muted) this.chime(330, 0.1);
+    } else {
+      // Duraklatma menüsünden açılınca da duyulsun: kısa bir an çal, sonra yeniden askıya al
+      const ctx = this.ctx;
+      void ctx
+        .resume()
+        .then(() => {
+          this.chime(330, 0.1);
+          setTimeout(() => this.syncState(), 350);
+        })
+        .catch(() => {});
+    }
     return !this.muted;
+  }
+
+  /** Duraklatmada tüm sesleri dondurur; devam edince kaldığı yerden sürer. */
+  setPaused(p: boolean): void {
+    this.paused = p;
+    this.syncState();
+  }
+
+  /**
+   * suspend()/resume() eşzamansızdır: state değişmeden önce tersi istenebilir
+   * (hızlı Esc-Esc). Bu yüzden durum okunmadan istenen hedef her seferinde
+   * yeniden istenir ve iş bitince hâlâ doğru mu diye bir kez daha bakılır.
+   */
+  private syncState(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state === 'closed') return;
+    const want = this.paused;
+    const op = want ? ctx.suspend() : ctx.resume();
+    void op
+      .then(() => {
+        if (this.paused !== want) this.syncState();
+      })
+      .catch(() => {});
   }
 
   /** Ateş sesinin gücü (0..1). */

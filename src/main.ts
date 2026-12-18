@@ -5,8 +5,10 @@ import { AudioSys } from './audio/Audio';
 import { Cast } from './characters/Cast';
 import { ExploreMode } from './explore/ExploreMode';
 import { Game } from './game/Game';
+import { loadSave } from './game/save';
 import { CHAPTERS, LIGHT_DAY, stageExplore, wander } from './story/chapters';
 import { LANDMARKS, landmark } from './story/landmarks';
+import { MISSIONS } from './story/missions';
 import { StoryDirector, type StoryContext } from './story/StoryDirector';
 import { StoryPanel } from './ui/StoryPanel';
 import { WorldLabels } from './ui/WorldLabels';
@@ -101,10 +103,31 @@ $('btn-roam').addEventListener('click', () => {
   setExplore(true);
 });
 
+// --- Kayıt: gezme modunda kalınan yerden devam ---
+function updateContinueButton(): void {
+  const save = loadSave();
+  const btn = $('btn-continue');
+  btn.hidden = !save;
+  // Kayıt varsa öne çıkan düğme Devam Et olsun
+  $('btn-story').classList.toggle('primary', !save);
+  $('btn-story').classList.toggle('secondary', !!save);
+  if (save) btn.textContent = `▶ Devam Et · ${Math.min(save.mission, MISSIONS.length)}/${MISSIONS.length}`;
+}
+updateContinueButton();
+$('btn-continue').addEventListener('click', () => {
+  const save = loadSave();
+  closeSplash();
+  setExplore(true);
+  if (save) explore.restore(save);
+});
+// Sayfa kapanırken ya da gizlenirken son durumu yaz
+addEventListener('pagehide', () => explore.save());
+
 // Görevler dünyayı değiştirir
-explore.onMissionDone = (i) => {
+// restoring: kayıttan devam ederken tamamlanmış görevlerin kalıcı etkileri sessizce yeniden kurulur
+explore.onMissionDone = (i, restoring) => {
   if (i === 0) cast.kawa.setBanner(true);
-  if (i === 1) {
+  if (i === 1 && !restoring) {
     const s = cast.sahmaran;
     s.reset(P.kuyu.clone().setY(0.55), 0);
     s.faceTowards(cast.kawa.position);
@@ -126,7 +149,7 @@ explore.onMissionDone = (i) => {
     world.sky.set(CHAPTERS[CHAPTERS.length - 1].lighting);
     world.newrozFires.forEach((f, k) => setTimeout(() => f.setLit(true), k * 150));
     cast.people.forEach((p) => (p.cheer = 0.5));
-    audio.newroz();
+    if (!restoring) audio.newroz();
     audio.setFire(1);
   }
 };
@@ -178,7 +201,10 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => explore.key(e, false));
 // Pencere odağı kaybolursa (Alt+Tab, sekme değişimi, sağ tık menüsü) tuşlar takılı kalmasın
 addEventListener('blur', () => explore.releaseAll());
-document.addEventListener('visibilitychange', () => explore.releaseAll());
+document.addEventListener('visibilitychange', () => {
+  explore.releaseAll();
+  if (document.hidden) explore.save();
+});
 addEventListener('contextmenu', () => explore.releaseAll());
 
 // --- Fare: sürükle = kamerayı çevir, tekerlek = yakınlaştır ---

@@ -148,3 +148,4 @@ body.splash #characters, body.splash #story-panel, body.splash #top-controls, bo
 #characters, #story-panel, #top-controls, #labels { transition: opacity 0.6s; }
 /* Gezme modunda karakter kartları gizli (görev ve harita öne çıksın) */
 body.explore #characters { display: none; }
+.btn[hidden] { display: none; }

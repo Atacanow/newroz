@@ -15,7 +15,7 @@ export function canvasTexture(size: number, draw: (ctx: CanvasRenderingContext2D
 }
 
 /** Yüksekliği (parlaklık) normal haritasına çevirir (Sobel). */
-function heightToNormal(src: ImageData, strength: number): ImageData {
+export function heightToNormal(src: ImageData, strength: number): ImageData {
   const { width: w, height: h, data } = src;
   const out = new ImageData(w, h);
   const lum = (x: number, y: number) => {

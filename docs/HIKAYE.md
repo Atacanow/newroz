@@ -43,7 +43,7 @@ Binalar ve insanlar gerçek boydadır.
   - **Behram Paşa**, **Fatih Paşa (Kurşunlu)**, **Melek Ahmet Paşa**, **İskender Paşa** ve **Nebi** camileri
 - **Kiliseler:** **Surp Giragos** (yedi apsisli), **Meryem Ana**
 - **Hanlar ve evler:** **Deliller Hanı**; **Dengbêj Evi**, **Cahit Sıtkı Tarancı Evi**, **Ziya Gökalp Evi**
-- **Burçlar:** **Keçi Burcu**, **Evli Beden (Ulu Beden)**, **Yedi Kardeş**
+- **Burçlar:** **Keçi Burcu**, **Evli Beden (Ulu Beden)**, **Yedi Kardeş**. Evli Beden ve Yedi Kardeş'teki kartal ve aslan kabartmaları gerçekte de vardır; oyundakiler stilize çizimdir. Burçlardaki kitabe kuşakları kûfî tarzı süslemedir, gerçek yazıtların metni değildir.
 - **Evler:** Sokağa yüksek duvar ve kapı veren, içe dönük, avlulu ve eyvanlı bazalt evler; ahşap cumbalar; dar sokaklar
 - **Dışarıda:** Bazalt yayladan yamaçla inilen **Hevsel Bahçeleri**, **Dicle**, **Gazi Köşkü**, **On Gözlü Köprü** (1065), **Kırklar Dağı**; kuzeyde uzak Toroslar, güneybatıda **Karacadağ**
 

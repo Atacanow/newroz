@@ -3,6 +3,7 @@ import type { Vec2 } from '../util';
 import { archWallGeometry, StaticBatch } from './batch';
 import type { Colliders } from './Colliders';
 import { GATE_WIDTH, GATES, ICKALE_GATE, ICKALE_WALL, MAJOR_TOWERS, OUTER_WALL } from './layout';
+import { kabartmaMalzemeleri } from './kabartma';
 import type { Materials } from './materials';
 
 const WALL_H = 12;
@@ -24,6 +25,38 @@ export function buildWalls(root: THREE.Object3D, M: Materials, col: Colliders): 
   const towerTops: THREE.Vector3[] = [];
   let keciBurcuTop = new THREE.Vector3();
   const centroid = new THREE.Vector2(-4, 4);
+  const K = kabartmaMalzemeleri();
+
+  /** Burcun belli bir yüksekliğindeki yarıçapı (burç aşağıda hafifçe genişler). */
+  const radiusAt = (r: number, h: number, y: number) => r * 1.08 - r * 0.08 * (y / h);
+
+  /** Burcun çevresine kitabe kuşağı. */
+  const kitabeKusagi = (x: number, z: number, r: number, h: number, y: number) => {
+    const rr = radiusAt(r, h, y) + 0.06;
+    const g = new THREE.CylinderGeometry(rr, rr, 1.5, 48, 1, true);
+    const uv = g.getAttribute('uv');
+    const reps = Math.max(2, Math.round((Math.PI * 2 * rr) / 10));
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * reps);
+    batch.add(g, K.kitabeKusak, { pos: [x, y, z], uv: null, cast: false });
+  };
+
+  /** Dışa bakan yüze çift başlı kartal ve iki yanına aslan kabartmaları. */
+  const kabartmalar = (x: number, z: number, r: number, h: number) => {
+    const out = new THREE.Vector2(x - centroid.x, z - centroid.y).normalize();
+    const base = Math.atan2(out.x, out.y);
+    const panel = (geo: THREE.PlaneGeometry, mat: THREE.Material, aOff: number, y: number) => {
+      const a = base + aOff;
+      const rr = radiusAt(r, h, y) + 0.1;
+      batch.add(geo, mat, { pos: [x + Math.sin(a) * rr, y, z + Math.cos(a) * rr], rotY: a, uv: null, cast: false });
+    };
+    panel(new THREE.PlaneGeometry(3.4, 2.55), K.kartal, 0, h * 0.5);
+    for (const s of [-1, 1]) {
+      const g = new THREE.PlaneGeometry(3.2, 2);
+      // Aslanlar kartala dönük dursun: soldaki aynalanır
+      if (s < 0) g.scale(-1, 1, 1);
+      panel(g, K.aslan, s * 0.42, h * 0.38);
+    }
+  };
 
   const tower = (x: number, z: number, r: number, h: number, sides = 14) => {
     batch.add(new THREE.CylinderGeometry(r, r * 1.08, h, sides), M.bazalt, { pos: [x, h / 2, z], uv: 6 });
@@ -84,10 +117,10 @@ export function buildWalls(root: THREE.Object3D, M: Materials, col: Colliders): 
     // Kemer üstü kitabe
     for (const s of [-1, 1]) {
       const off = (t / 2 + 0.85) * s;
-      batch.add(new THREE.BoxGeometry(4.2, 1.1, 0.3), M.kirectasi, {
+      batch.add(new THREE.BoxGeometry(4.2, 1.1, 0.3), K.kitabe, {
         pos: [x + Math.sin(rot) * off, 9.6, z + Math.cos(rot) * off],
-        rotY: rot,
-        uv: 2,
+        rotY: rot + (s < 0 ? Math.PI : 0),
+        uv: null,
       });
     }
     // Açık ahşap kapı kanatları
@@ -108,6 +141,12 @@ export function buildWalls(root: THREE.Object3D, M: Materials, col: Colliders): 
     const tr = major ? 9.5 : 6;
     const th = major ? 19 : 15;
     tower(ax, az, tr, th, major ? 16 : 12);
+    // Yedi Kardeş (7) ve Evli Beden (8): kartal ve aslan kabartmaları ile kitabe kuşağı; Keçi Burcu (4): kitabe kuşağı
+    if (i === 7 || i === 8) {
+      kabartmalar(ax, az, tr, th);
+      kitabeKusagi(ax, az, tr, th, th * 0.7);
+    }
+    if (i === 4) kitabeKusagi(ax, az, tr, th, th * 0.7);
     const top = new THREE.Vector3(ax, th + 0.6, az);
     towerTops.push(top);
     if (i === 4) keciBurcuTop = top;

@@ -112,8 +112,20 @@
         </div>
         <div id="pause-settings" class="pause-list" hidden>
           <button id="set-audio" class="pause-row" type="button"><span>Ses</span><b id="set-audio-val">Kapalı</b></button>
+          <label class="pause-row pause-range"><span>Ortam sesi</span><input id="set-ambient" type="range" min="0" max="100" step="5" /><b id="set-ambient-val">80%</b></label>
+          <label class="pause-row pause-range"><span>Efekt sesi</span><input id="set-sfx" type="range" min="0" max="100" step="5" /><b id="set-sfx-val">80%</b></label>
+          <label class="pause-row pause-range"><span>Fare hassasiyeti</span><input id="set-sens" type="range" min="25" max="200" step="5" /><b id="set-sens-val">1.00×</b></label>
+          <button id="set-invert" class="pause-row" type="button" aria-pressed="false"><span>Fare Y ekseni</span><b id="set-invert-val">Normal</b></button>
           <button id="set-quality" class="pause-row" type="button"><span>Grafik</span><b id="set-quality-val">Yüksek</b></button>
+          <button id="btn-keys" class="pause-row" type="button"><span>Tuş atamaları</span><b>›</b></button>
+          <button id="btn-settings-reset" class="btn secondary" type="button">↺ Varsayılanlar</button>
           <button id="btn-settings-back" class="btn secondary" type="button">← Geri <kbd>Esc</kbd></button>
+        </div>
+        <div id="pause-keys" class="pause-list" hidden>
+          <div class="keys-hint">Değiştirmek için tıkla, sonra yeni tuşa bas. Yön okları her zaman yürütür.</div>
+          <div id="keys-list" class="pause-list"></div>
+          <div id="keys-msg" class="keys-msg" role="status" aria-live="polite"></div>
+          <button id="btn-keys-back" class="btn secondary" type="button">← Geri <kbd>Esc</kbd></button>
         </div>
       </div>
     </div>

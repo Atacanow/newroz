@@ -357,7 +357,7 @@ export const CHAPTERS: Chapter[] = [
     shot: (ctx) =>
       ctx.vars.arrived
         ? { pos: cam(DEHAK_SPOT.x - 5.4, 3.1, DEHAK_SPOT.z - 2.2), look: cam(DEHAK_SPOT.x + 0.4, 1.5, DEHAK_SPOT.z + 2) }
-        : follow(ctx.cast.kawa, v(-6, 4, 9), v(0, 1.6, -5)),
+        : follow(ctx.cast.kawa, v(-5, 13, 10), v(0, 1.6, -5)),
     isDone: (ctx) => !!ctx.vars.deadAt && ctx.t - ctx.vars.deadAt > 2.5,
   },
   {

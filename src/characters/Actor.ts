@@ -54,6 +54,9 @@ export class Actor {
   private sink = 0;
   /** Bir çekiç darbesi örse değdiğinde çağrılır. */
   onStrike: (() => void) | null = null;
+  /** Ayak yere bastığında çağrılır; speed: o anki hız (m/sn). */
+  onStep: ((speed: number) => void) | null = null;
+  private stepSign = 0;
 
   constructor(readonly def: CharacterDef, public team: Team, variant = 0) {
     this.maxHp = this.hp = def.stats.hp;
@@ -269,6 +272,12 @@ export class Actor {
     this.phase += dt * (4 + speed * 1.6) * (A > 0.05 ? 1 : 0);
     const s = Math.sin(this.phase);
     const c = Math.cos(this.phase);
+    // Bacak fazı işaret değiştirdiğinde bir ayak yere basar (adımda iki kez)
+    const sign = s >= 0 ? 1 : -1;
+    if (sign !== this.stepSign) {
+      if (this.stepSign !== 0 && A > 0.3 && !this.airborne && this.roll <= 0) this.onStep?.(speed);
+      this.stepSign = sign;
+    }
 
     // Bacaklar
     r.legL.rotation.x = -s * 0.55 * A;

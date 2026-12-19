@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import './style.css';
 import { AudioSys } from './audio/Audio';
+import { bindAmbience } from './audio/ambience';
 import { Cast } from './characters/Cast';
 import { ExploreMode } from './explore/ExploreMode';
 import { Game, type Quality } from './game/Game';
@@ -47,6 +48,9 @@ world.filSaati.onChime = (vol) => {
   audio.chime(659.25, 0.08 * vol);
   setTimeout(() => audio.chime(987.77, 0.05 * vol), 180);
 };
+// Kawa'nın adımları ve halkın uğultusu (kameraya yakınlığa göre)
+const ambience = bindAmbience(audio, cast, () => game.camera.position);
+game.onUpdate((dt) => ambience(dt));
 const panel = new StoryPanel(CHAPTERS.length);
 const ctx: StoryContext = { world, cast, audio, battle: null, t: 0, vars: {}, shake: () => {} };
 const director = new StoryDirector(game.camera, ctx, CHAPTERS, panel);

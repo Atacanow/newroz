@@ -1,11 +1,14 @@
 /**
  * Sentezlenmiş sesler (dosya gerektirmez): ortam uğultusu, çekiç, darbe, çan,
- * ateş çıtırtısı ve Newroz akoru. Tarayıcı kuralı gereği ilk tıklamadan sonra açılır.
+ * ateş çıtırtısı, adım sesleri, kalabalık uğultusu ve Newroz akoru. Tarayıcı kuralı gereği ilk tıklamadan sonra açılır.
  */
 export class AudioSys {
   private ctx: AudioContext | null = null;
   private drone: GainNode | null = null;
   private fireGain: GainNode | null = null;
+  private crowdGain: GainNode | null = null;
+  /** Adımlar ve kalabalık için önceden üretilmiş gürültü. */
+  private noise: AudioBuffer | null = null;
   /** Ortam (uğultu, ateş) ve efekt (çan, çekiç, darbe) kanalları; ayarlardaki ses seviyeleri */
   private ambientBus: GainNode | null = null;
   private sfxBus: GainNode | null = null;
@@ -56,6 +59,51 @@ export class AudioSys {
     this.fireGain.gain.value = 0;
     src.connect(bp).connect(this.fireGain).connect(this.ambientBus);
     src.start();
+
+    // Adımlar için beyaz gürültü (kısa parçaları çalınır)
+    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const n = this.noise.getChannelData(0);
+    for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+
+    // Kalabalık uğultusu: konuşma bandına süzülmüş pembe gürültü, hece ritminde
+    // düzensiz dalgalanan bir kazançla (birçok kişinin aynı anda konuşması gibi)
+    const mbuf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+    const m = mbuf.getChannelData(0);
+    let b0 = 0;
+    let b1 = 0;
+    let b2 = 0;
+    for (let i = 0; i < m.length; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + w * 0.029591;
+      b1 = 0.985 * b1 + w * 0.032534;
+      b2 = 0.95 * b2 + w * 0.048056;
+      m[i] = (b0 + b1 + b2 + w * 0.05) * 2.2;
+    }
+    const msrc = ctx.createBufferSource();
+    msrc.buffer = mbuf;
+    msrc.loop = true;
+    const voice = ctx.createBiquadFilter();
+    voice.type = 'bandpass';
+    voice.frequency.value = 520;
+    voice.Q.value = 0.9;
+    const formant = ctx.createBiquadFilter();
+    formant.type = 'peaking';
+    formant.frequency.value = 1100;
+    formant.gain.value = 6;
+    const syllable = ctx.createGain();
+    syllable.gain.value = 0.6;
+    for (const [hz, depth] of [[3.7, 0.22], [5.3, 0.15], [1.3, 0.1]] as const) {
+      const lfo = ctx.createOscillator();
+      const lg = ctx.createGain();
+      lfo.frequency.value = hz;
+      lg.gain.value = depth;
+      lfo.connect(lg).connect(syllable.gain);
+      lfo.start();
+    }
+    this.crowdGain = ctx.createGain();
+    this.crowdGain.gain.value = 0;
+    msrc.connect(voice).connect(formant).connect(syllable).connect(this.crowdGain).connect(this.ambientBus);
+    msrc.start();
   }
 
   toggle(): boolean {
@@ -115,6 +163,54 @@ export class AudioSys {
   /** Ateş sesinin gücü (0..1). */
   setFire(v: number): void {
     if (this.ctx && this.fireGain) this.fireGain.gain.setTargetAtTime(this.muted ? 0 : v * 0.05, this.ctx.currentTime, 0.4);
+  }
+
+  /** Kalabalık uğultusunun gücü (0..1): yakındaki halkın sayısına ve uzaklığına göre. */
+  setCrowd(v: number): void {
+    if (this.ctx && this.crowdGain) this.crowdGain.gain.setTargetAtTime(this.muted ? 0 : v * 0.09, this.ctx.currentTime, 0.5);
+  }
+
+  /**
+   * Tek bir adım: kısa, süzülmüş gürültü patlaması. Taşta tok ve tıkırtılı,
+   * toprakta boğuk. run: 0 (yürüyüş) .. 1 (koşu); koşarken adım daha sert.
+   */
+  step(zemin: 'tas' | 'toprak', vol = 1, run = 0): void {
+    if (this.muted || !this.ctx || !this.noise || vol <= 0) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    src.playbackRate.value = 0.85 + Math.random() * 0.3;
+    const f = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    const len = zemin === 'tas' ? 0.075 : 0.12;
+    const peak = (zemin === 'tas' ? 0.11 : 0.09) * vol * (0.85 + run * 0.45) * (0.85 + Math.random() * 0.3);
+    if (zemin === 'tas') {
+      f.type = 'bandpass';
+      f.frequency.value = 1500 + Math.random() * 500 + run * 400;
+      f.Q.value = 1.1;
+    } else {
+      f.type = 'lowpass';
+      f.frequency.value = 520 + Math.random() * 160 + run * 200;
+    }
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(peak, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + len);
+    src.connect(f).connect(g).connect(this.sfxBus!);
+    src.start(now, Math.random() * 0.8, len + 0.02);
+    // Taşta topuğun ardından gelen hafif tok vuruş
+    if (zemin === 'tas') {
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(140, now);
+      o.frequency.exponentialRampToValueAtTime(70, now + 0.06);
+      og.gain.setValueAtTime(peak * 0.6, now);
+      og.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+      o.connect(og).connect(this.sfxBus!);
+      o.start(now);
+      o.stop(now + 0.08);
+    }
   }
 
   /** delay: ses saatine göre gecikme (sn); duraklatmada askıya alınan bağlamla birlikte durur. */

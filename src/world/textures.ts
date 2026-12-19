@@ -43,31 +43,43 @@ export function heightToNormal(src: ImageData, strength: number): ImageData {
 
 export interface PhotoSet {
   map: THREE.Texture;
-  roughnessMap?: THREE.Texture;
   normalMap: THREE.Texture;
+  /** Poly Haven "arm" map: AO in red, roughness in green, metalness in blue. */
+  roughnessMap: THREE.Texture;
+  aoMap: THREE.Texture;
+}
+
+const dataMaps = new Map<string, THREE.Texture>();
+
+/** Normal and ARM maps are shared by every colour variant of the same photo set. */
+function dataMap(file: string): THREE.Texture {
+  let t = dataMaps.get(file);
+  if (!t) {
+    t = new THREE.TextureLoader().load(`${BASE}textures/${file}`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+    dataMaps.set(file, t);
+  }
+  return t;
 }
 
 /**
- * Fotoğraf dokusunu yükler; istenirse CSS filtresiyle renk varyantı üretir
- * (ör. kahverengi taşı kara bazalta çevirmek) ve normal haritasını kendisi hesaplar.
+ * Loads a PBR photo set (`<name>_diff`, `_nor`, `_arm`). The colour map can be
+ * recoloured with a CSS filter, e.g. to turn brown stone into black basalt.
  */
-export function photoTexture(file: string, opts: { filter?: string; rough?: string; normalStrength?: number } = {}): PhotoSet {
-  const mk = (color: boolean) => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 4;
-    const ctx = c.getContext('2d')!;
-    ctx.fillStyle = color ? '#777' : '#8080ff';
-    ctx.fillRect(0, 0, 4, 4);
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.anisotropy = 8;
-    if (color) t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  };
-  const map = mk(true);
-  const normalMap = mk(false);
-  // Yükleme çubuğu için: fotoğraf dokuları da varsayılan yükleme yöneticisinden sayılır
-  const url = `${BASE}textures/${file}`;
+export function photoTexture(name: string, opts: { filter?: string } = {}): PhotoSet {
+  const c = document.createElement('canvas');
+  c.width = c.height = 4;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#777';
+  ctx.fillRect(0, 0, 4, 4);
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.anisotropy = 8;
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  // Counted by the default loading manager so the loading bar waits for it
+  const url = `${BASE}textures/${name}_diff.webp`;
   const manager = THREE.DefaultLoadingManager;
   manager.itemStart(url);
   const img = new Image();
@@ -76,43 +88,16 @@ export function photoTexture(file: string, opts: { filter?: string; rough?: stri
     manager.itemEnd(url);
   };
   img.onload = () => {
-    try {
-      bakePhoto();
-    } catch (err) {
-      console.warn(`Doku işlenemedi: ${url}`, err);
-      manager.itemError(url);
-    } finally {
-      manager.itemEnd(url);
-    }
-  };
-  const bakePhoto = () => {
-    const s = img.width;
-    const c = document.createElement('canvas');
-    c.width = c.height = s;
-    const ctx = c.getContext('2d', { willReadFrequently: true })!;
+    c.width = c.height = img.width;
     ctx.filter = opts.filter ?? 'none';
     ctx.drawImage(img, 0, 0);
-    map.image = c;
     map.needsUpdate = true;
-
-    const n = document.createElement('canvas');
-    n.width = n.height = s;
-    const hctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-    hctx.canvas.width = hctx.canvas.height = s;
-    hctx.drawImage(img, 0, 0);
-    n.getContext('2d')!.putImageData(heightToNormal(hctx.getImageData(0, 0, s, s), opts.normalStrength ?? 2.5), 0, 0);
-    normalMap.image = n;
-    normalMap.needsUpdate = true;
+    manager.itemEnd(url);
   };
   img.src = url;
 
-  let roughnessMap: THREE.Texture | undefined;
-  if (opts.rough) {
-    roughnessMap = new THREE.TextureLoader().load(`${BASE}textures/${opts.rough}`);
-    roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
-    roughnessMap.anisotropy = 8;
-  }
-  return { map, roughnessMap, normalMap };
+  const arm = dataMap(`${name}_arm.webp`);
+  return { map, normalMap: dataMap(`${name}_nor.webp`), roughnessMap: arm, aoMap: arm };
 }
 
 /** Yumuşak, ortası parlak dairesel parıltı dokusu. */

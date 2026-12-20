@@ -39,4 +39,6 @@ async function kit(kitAdi, giy, cikti) {
   console.log(cikti, 'mesh:', root.listMeshes().length, 'anim:', root.listAnimations().length, 'doku:', root.listTextures().map((t) => t.getMimeType()).join(','),
     'ext:', root.listExtensionsUsed().map((e) => e.extensionName).join(','));
 }
-await kit('man_peasant', ['Hair_Beard'], 'cikti/kawa.glb');
+// Kullanım: node glb_cevir.mjs <kit> <giyilecekler,virgülle> <çıktı.glb>
+const [kitAdi = 'man_peasant', giy = 'Hair_Beard', cikti = 'cikti/kawa.glb'] = process.argv.slice(2);
+await kit(kitAdi, giy ? giy.split(',') : [], cikti);

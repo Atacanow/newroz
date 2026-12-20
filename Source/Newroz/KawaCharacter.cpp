@@ -1,36 +1,28 @@
 ﻿#include "KawaCharacter.h"
 
 #include "Camera/CameraComponent.h"
-#include "Components/CapsuleComponent.h"
-#include "Components/SkeletalMeshComponent.h"
-#include "Components/StaticMeshComponent.h"
-#include "Animation/AnimSequence.h"
-#include "Engine/SkeletalMesh.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/OverlapResult.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
-#include "Engine/LocalPlayer.h"
+#include "Etkilesimli.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "HalkKarakteri.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
-#include "Materials/MaterialInterface.h"
-#include "UObject/ConstructorHelpers.h"
 
 AKawaCharacter::AKawaCharacter()
 {
-	GetCapsuleComponent()->InitCapsuleSize(35.f, 90.f);
+	Kit = TEXT("/Game/Karakterler/Kawa/kawa");
 
 	// Kamera karakterle dönmez; karakter yürüdüğü yöne döner.
-	bUseControllerRotationYaw = false;
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationRoll = false;
 
 	UCharacterMovementComponent* Hareket = GetCharacterMovement();
-	Hareket->bOrientRotationToMovement = true;
-	Hareket->RotationRate = FRotator(0.f, 540.f, 0.f);
-	Hareket->MaxWalkSpeed = YurumeHizi;
 	Hareket->JumpZVelocity = 520.f;
 	Hareket->AirControl = 0.35f;
 	Hareket->BrakingDecelerationWalking = 2000.f;
@@ -46,126 +38,11 @@ AKawaCharacter::AKawaCharacter()
 	Kamera = CreateDefaultSubobject<UCameraComponent>(TEXT("Kamera"));
 	Kamera->SetupAttachment(KameraKolu, USpringArmComponent::SocketName);
 	Kamera->bUsePawnControlRotation = false;
-
-	// Yer tutucu beden: motorun temel şekilleri (repoya kopyalanmaz, motordan okunur).
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Silindir(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Kure(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Malzeme(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
-
-	Govde = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Govde"));
-	Govde->SetupAttachment(RootComponent);
-	Govde->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Govde->SetRelativeScale3D(FVector(0.6f, 0.6f, 1.45f));
-	Govde->SetRelativeLocation(FVector(0.f, 0.f, -17.f));
-
-	Bas = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Bas"));
-	Bas->SetupAttachment(RootComponent);
-	Bas->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Bas->SetRelativeScale3D(FVector(0.3f));
-	Bas->SetRelativeLocation(FVector(0.f, 0.f, 72.f));
-
-	if (Silindir.Succeeded()) Govde->SetStaticMesh(Silindir.Object);
-	if (Kure.Succeeded()) Bas->SetStaticMesh(Kure.Object);
-	if (Malzeme.Succeeded())
-	{
-		Govde->SetMaterial(0, Malzeme.Object);
-		Bas->SetMaterial(0, Malzeme.Object);
-	}
-
-	// Gerçek model: Quaternius'un CC0 köylü kıyafeti (Kaynaklar/Modeller/KAYNAK.md).
-	// Gövde ana parça; kollar, bacaklar, ayaklar, ten, göz, kaş ve sakal aynı iskelete bağlı ayrı parçalar.
-	static const TCHAR* Klasor = TEXT("/Game/Karakterler/Kawa/kawa/SkeletalMeshes/");
-	auto Model = [](const TCHAR* Ad) { return ConstructorHelpers::FObjectFinder<USkeletalMesh>(*FString::Printf(TEXT("%s%s.%s"), Klasor, Ad, Ad)).Object; };
-	auto Anim = [](const TCHAR* Ad) { return ConstructorHelpers::FObjectFinder<UAnimSequence>(*FString::Printf(TEXT("%skawa%s.kawa%s"), Klasor, Ad, Ad)).Object; };
-
-	if (USkeletalMesh* Ana = Model(TEXT("Male_Peasant_Body")))
-	{
-		GetMesh()->SetSkeletalMesh(Ana);
-		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()));
-		GetMesh()->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
-		GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-
-		for (const TCHAR* Ad : { TEXT("Male_Peasant_Arms"), TEXT("Male_Peasant_Legs"), TEXT("Male_Peasant_Feet"), TEXT("Skin"), TEXT("Eyes"), TEXT("Brows"), TEXT("Hair_Beard") })
-		{
-			if (USkeletalMesh* Parca = Model(Ad))
-			{
-				USkeletalMeshComponent* Bilesen = CreateDefaultSubobject<USkeletalMeshComponent>(FName(Ad));
-				Bilesen->SetupAttachment(GetMesh());
-				Bilesen->SetSkeletalMesh(Parca);
-				Bilesen->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-				Parcalar.Add(Bilesen);
-			}
-		}
-
-		Govde->SetVisibility(false);
-		Bas->SetVisibility(false);
-	}
-
-	BeklemeAnimi = Anim(TEXT("Idle_Loop"));
-	YurumeAnimi = Anim(TEXT("Walk_Loop"));
-	KosuAnimi = Anim(TEXT("Jog_Fwd_Loop"));
-	DeparAnimi = Anim(TEXT("Sprint_Loop"));
-	ZiplamaAnimi = Anim(TEXT("Jump_Loop"));
-
-	PrimaryActorTick.bCanEverTick = true;
-}
-
-void AKawaCharacter::Tick(float DeltaSeconds)
-{
-	Super::Tick(DeltaSeconds);
-
-	// Hıza göre animasyon seç: dur → bekleme, yavaş (oyun kolu) → yürüme, normal → koşu, Shift → depar.
-	const float Hiz = GetVelocity().Size2D();
-	UAnimSequence* Secilen = BeklemeAnimi;
-	float OynatmaHizi = 1.f;
-	if (GetCharacterMovement()->IsFalling())
-	{
-		Secilen = ZiplamaAnimi;
-	}
-	else if (Hiz > 520.f)
-	{
-		Secilen = DeparAnimi;
-		OynatmaHizi = Hiz / KosmaHizi;
-	}
-	else if (Hiz > 230.f)
-	{
-		Secilen = KosuAnimi;
-		OynatmaHizi = Hiz / YurumeHizi;
-	}
-	else if (Hiz > 10.f)
-	{
-		Secilen = YurumeAnimi;
-		OynatmaHizi = FMath::Max(0.5f, Hiz / 160.f);
-	}
-
-	if (Secilen && Secilen != SuankiAnim)
-	{
-		GetMesh()->PlayAnimation(Secilen, true);
-		SuankiAnim = Secilen;
-	}
-	GetMesh()->SetPlayRate(OynatmaHizi);
 }
 
 void AKawaCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-
-	GetCharacterMovement()->MaxWalkSpeed = YurumeHizi;
-
-	// Bütün parçalar gövdenin iskeletini izlesin (tek animasyon hepsini oynatır).
-	for (USkeletalMeshComponent* Parca : Parcalar)
-	{
-		Parca->SetLeaderPoseComponent(GetMesh());
-	}
-
-	// İlk karede T duruşu görünmesin: bekleme animasyonuyla başla.
-	if (BeklemeAnimi)
-	{
-		GetMesh()->PlayAnimation(BeklemeAnimi, true);
-		GetMesh()->TickAnimation(0.f, false);
-		GetMesh()->RefreshBoneTransforms();
-		SuankiAnim = BeklemeAnimi;
-	}
 
 	if (const APlayerController* Oyuncu = Cast<APlayerController>(GetController()))
 	{
@@ -181,14 +58,20 @@ void AKawaCharacter::TuslariHazirla()
 {
 	if (Tuslar) return;
 
-	YurumeEylemi = NewObject<UInputAction>(this, TEXT("Yurume"));
-	YurumeEylemi->ValueType = EInputActionValueType::Axis2D;
-	BakmaEylemi = NewObject<UInputAction>(this, TEXT("Bakma"));
-	BakmaEylemi->ValueType = EInputActionValueType::Axis2D;
-	ZiplamaEylemi = NewObject<UInputAction>(this, TEXT("Ziplama"));
-	ZiplamaEylemi->ValueType = EInputActionValueType::Boolean;
-	KosmaEylemi = NewObject<UInputAction>(this, TEXT("Kosma"));
-	KosmaEylemi->ValueType = EInputActionValueType::Boolean;
+	auto Eylem = [this](const TCHAR* Ad, EInputActionValueType Tur)
+	{
+		UInputAction* E = NewObject<UInputAction>(this, Ad);
+		E->ValueType = Tur;
+		return E;
+	};
+	YurumeEylemi = Eylem(TEXT("Yurume"), EInputActionValueType::Axis2D);
+	BakmaEylemi = Eylem(TEXT("Bakma"), EInputActionValueType::Axis2D);
+	ZiplamaEylemi = Eylem(TEXT("Ziplama"), EInputActionValueType::Boolean);
+	KosmaEylemi = Eylem(TEXT("Kosma"), EInputActionValueType::Boolean);
+	YuvarlanmaEylemi = Eylem(TEXT("Yuvarlanma"), EInputActionValueType::Boolean);
+	VurusEylemi = Eylem(TEXT("Vurus"), EInputActionValueType::Boolean);
+	HalayEylemi = Eylem(TEXT("Halay"), EInputActionValueType::Boolean);
+	EtkilesimEylemi = Eylem(TEXT("Etkilesim"), EInputActionValueType::Boolean);
 
 	Tuslar = NewObject<UInputMappingContext>(this, TEXT("KawaTuslari"));
 
@@ -196,14 +79,8 @@ void AKawaCharacter::TuslariHazirla()
 	auto Ekle = [this](const FKey& Tus, bool bYEkseni, bool bTers)
 	{
 		FEnhancedActionKeyMapping& Baglanti = Tuslar->MapKey(YurumeEylemi, Tus);
-		if (bYEkseni)
-		{
-			Baglanti.Modifiers.Add(NewObject<UInputModifierSwizzleAxis>(Tuslar));
-		}
-		if (bTers)
-		{
-			Baglanti.Modifiers.Add(NewObject<UInputModifierNegate>(Tuslar));
-		}
+		if (bYEkseni) Baglanti.Modifiers.Add(NewObject<UInputModifierSwizzleAxis>(Tuslar));
+		if (bTers) Baglanti.Modifiers.Add(NewObject<UInputModifierNegate>(Tuslar));
 	};
 	Ekle(EKeys::W, true, false);
 	Ekle(EKeys::Up, true, false);
@@ -217,6 +94,10 @@ void AKawaCharacter::TuslariHazirla()
 	Tuslar->MapKey(BakmaEylemi, EKeys::Mouse2D);
 	Tuslar->MapKey(ZiplamaEylemi, EKeys::SpaceBar);
 	Tuslar->MapKey(KosmaEylemi, EKeys::LeftShift);
+	Tuslar->MapKey(YuvarlanmaEylemi, EKeys::Q);
+	Tuslar->MapKey(VurusEylemi, EKeys::LeftMouseButton);
+	Tuslar->MapKey(HalayEylemi, EKeys::H);
+	Tuslar->MapKey(EtkilesimEylemi, EKeys::E);
 
 	// Oyun kolu ve telefon: ekrandaki sanal joystickler oyun kolu çubukları gibi davranır
 	// (Config/DefaultInput.ini → DefaultTouchInterface). Sol çubuk yürür, sağ çubuk bakar.
@@ -232,6 +113,10 @@ void AKawaCharacter::TuslariHazirla()
 	SagCubukY.Modifiers.Add(BakisHizi);
 	Tuslar->MapKey(ZiplamaEylemi, EKeys::Gamepad_FaceButton_Bottom);
 	Tuslar->MapKey(KosmaEylemi, EKeys::Gamepad_LeftThumbstick);
+	Tuslar->MapKey(YuvarlanmaEylemi, EKeys::Gamepad_FaceButton_Right);
+	Tuslar->MapKey(VurusEylemi, EKeys::Gamepad_FaceButton_Left);
+	Tuslar->MapKey(EtkilesimEylemi, EKeys::Gamepad_FaceButton_Top);
+	Tuslar->MapKey(HalayEylemi, EKeys::Gamepad_DPad_Up);
 }
 
 void AKawaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -243,17 +128,21 @@ void AKawaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	{
 		Girdi->BindAction(YurumeEylemi, ETriggerEvent::Triggered, this, &AKawaCharacter::Yuru);
 		Girdi->BindAction(BakmaEylemi, ETriggerEvent::Triggered, this, &AKawaCharacter::Bak);
-		Girdi->BindAction(ZiplamaEylemi, ETriggerEvent::Started, this, &ACharacter::Jump);
+		Girdi->BindAction(ZiplamaEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Zipla);
 		Girdi->BindAction(ZiplamaEylemi, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
 		Girdi->BindAction(KosmaEylemi, ETriggerEvent::Started, this, &AKawaCharacter::KosmayaBasla);
 		Girdi->BindAction(KosmaEylemi, ETriggerEvent::Completed, this, &AKawaCharacter::KosmayiBirak);
+		Girdi->BindAction(YuvarlanmaEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Yuvarlan);
+		Girdi->BindAction(VurusEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Vur);
+		Girdi->BindAction(HalayEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Halay);
+		Girdi->BindAction(EtkilesimEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Etkiles);
 	}
 }
 
 void AKawaCharacter::Yuru(const FInputActionValue& Deger)
 {
 	const FVector2D Yon = Deger.Get<FVector2D>();
-	if (!Controller) return;
+	if (!Controller || Mesgul()) return;
 
 	const FRotator Bakis(0.f, Controller->GetControlRotation().Yaw, 0.f);
 	const FRotationMatrix Matris(Bakis);
@@ -276,4 +165,109 @@ void AKawaCharacter::KosmayaBasla()
 void AKawaCharacter::KosmayiBirak()
 {
 	GetCharacterMovement()->MaxWalkSpeed = YurumeHizi;
+}
+
+void AKawaCharacter::Zipla()
+{
+	if (!Mesgul()) Jump();
+}
+
+void AKawaCharacter::Yuvarlan()
+{
+	if (Mesgul() || GetCharacterMovement()->IsFalling()) return;
+	// Yürüdüğü yöne, duruyorsa baktığı yöne doğru öne atıl
+	FVector Yon = GetVelocity().GetSafeNormal2D();
+	if (Yon.IsNearlyZero()) Yon = GetActorForwardVector();
+	SetActorRotation(Yon.Rotation());
+	LaunchCharacter(Yon * 750.f, true, false);
+	TekSeferlik(TEXT("Roll"), 1.2f);
+}
+
+void AKawaCharacter::Vur()
+{
+	if (Mesgul() || GetCharacterMovement()->IsFalling()) return;
+	// Demircinin çekiç vuruşu: yukarıdan aşağı inen ağır darbe
+	GetCharacterMovement()->StopMovementImmediately();
+	TekSeferlik(TEXT("Sword_Attack"), 1.1f);
+}
+
+void AKawaCharacter::Halay()
+{
+	if (Mesgul() || GetCharacterMovement()->IsFalling()) return;
+	const bool bBasla = !HalayCekiyor();
+	GetCharacterMovement()->StopMovementImmediately();
+	Dongu(bBasla ? TEXT("Dance_Loop") : TEXT(""));
+
+	// Yakındaki halk da halaya katılır (ya da bırakır)
+	TArray<FOverlapResult> Yakindakiler;
+	GetWorld()->OverlapMultiByObjectType(Yakindakiler, GetActorLocation(), FQuat::Identity,
+		FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeSphere(1200.f));
+	int32 Katilan = 0;
+	for (const FOverlapResult& Sonuc : Yakindakiler)
+	{
+		if (AHalkKarakteri* Kisi = Cast<AHalkKarakteri>(Sonuc.GetActor()))
+		{
+			Kisi->HalayaKatil(bBasla, this);
+			++Katilan;
+		}
+	}
+	if (bBasla)
+	{
+		Soyle(FText::FromString(TEXT("Kawa")), Katilan > 0
+			? FText::FromString(FString::Printf(TEXT("Werin, em govendê bigirin! (Gelin, halay çekelim!) · %d kişi katıldı"), Katilan))
+			: FText::FromString(TEXT("Werin, em govendê bigirin! (Gelin, halay çekelim!)")), 3.f);
+	}
+}
+
+void AKawaCharacter::Etkiles()
+{
+	if (Mesgul()) return;
+	if (IEtkilesimli* Hedef = Cast<IEtkilesimli>(Odak.Get()))
+	{
+		Hedef->Etkiles(this);
+	}
+}
+
+void AKawaCharacter::Soyle(const FText& Kim, const FText& Soz, float Sure)
+{
+	Konusan = Kim;
+	Konusma = Soz;
+	KonusmaSure = Sure;
+}
+
+void AKawaCharacter::OdagiBul()
+{
+	// 3 m içinde, önümüzdeki en yakın etkileşimli şey
+	TArray<FOverlapResult> Yakindakiler;
+	FCollisionObjectQueryParams Turler;
+	Turler.AddObjectTypesToQuery(ECC_Pawn);
+	Turler.AddObjectTypesToQuery(ECC_WorldDynamic);
+	Turler.AddObjectTypesToQuery(ECC_WorldStatic);
+	FCollisionQueryParams Ayar;
+	Ayar.AddIgnoredActor(this);
+	GetWorld()->OverlapMultiByObjectType(Yakindakiler, GetActorLocation(), FQuat::Identity, Turler, FCollisionShape::MakeSphere(300.f), Ayar);
+
+	AActor* EnIyi = nullptr;
+	float EnIyiPuan = -1.f;
+	for (const FOverlapResult& Sonuc : Yakindakiler)
+	{
+		AActor* Aday = Sonuc.GetActor();
+		if (!Aday || !Aday->Implements<UEtkilesimli>()) continue;
+		const FVector Fark = Aday->GetActorLocation() - GetActorLocation();
+		const float Onunde = FVector::DotProduct(Fark.GetSafeNormal2D(), GetActorForwardVector());
+		const float Puan = Onunde + 1.f - Fark.Size() / 300.f;
+		if (Puan > EnIyiPuan)
+		{
+			EnIyiPuan = Puan;
+			EnIyi = Aday;
+		}
+	}
+	Odak = EnIyi;
+}
+
+void AKawaCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (KonusmaSure > 0.f) KonusmaSure -= DeltaSeconds;
+	OdagiBul();
 }

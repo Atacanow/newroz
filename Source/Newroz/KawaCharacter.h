@@ -1,40 +1,39 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Character.h"
+#include "KitKarakter.h"
 #include "InputActionValue.h"
 #include "KawaCharacter.generated.h"
 
 class UCameraComponent;
 class USpringArmComponent;
-class UStaticMeshComponent;
-class USkeletalMeshComponent;
-class UAnimSequence;
 class UInputAction;
 class UInputMappingContext;
 
 /**
- * Demirci Kawa: üçüncü şahıs kamerayla yürüyen, koşan, zıplayan oyuncu karakteri.
- * Gerçek model gelene kadar silindir gövde ve küre baştan oluşan yer tutucu bir bedeni var.
- * Tuşlar kodda tanımlı (W A S D, fare, Shift, Boşluk); ayrı girdi dosyası gerekmez.
+ * Demirci Kawa: üçüncü şahıs kamerayla oynanan karakter.
+ * Yürür, koşar, zıplar, yuvarlanır, çekiçle vurur, halay çeker ve yakındaki şeylerle etkileşir.
+ * Tuşlar kodda tanımlı; klavye/fare, oyun kolu ve telefondaki ekran joystickleri desteklenir.
  */
 UCLASS()
-class NEWROZ_API AKawaCharacter : public ACharacter
+class NEWROZ_API AKawaCharacter : public AKitKarakter
 {
 	GENERATED_BODY()
 
 public:
 	AKawaCharacter();
 
-	/** Yürüme hızı (cm/sn). Web sürümündeki Kawa: 3,4 m/sn. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawa")
-	float YurumeHizi = 340.f;
-
-	/** Shift basılıyken koşma hızı (cm/sn). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawa")
-	float KosmaHizi = 650.f;
-
 	virtual void Tick(float DeltaSeconds) override;
+
+	/** Ekranın altında bir konuşma satırı gösterir (kim, ne dedi, kaç saniye). */
+	void Soyle(const FText& Kim, const FText& Soz, float Sure = 4.f);
+
+	/** Yakındaki etkileşimli şey (yoksa null). */
+	AActor* GetOdak() const { return Odak.Get(); }
+	const FText& GetKonusan() const { return Konusan; }
+	const FText& GetKonusma() const { return Konusma; }
+	bool KonusmaVar() const { return KonusmaSure > 0.f; }
+	bool HalayCekiyor() const { return DonguVar(); }
 
 protected:
 	virtual void BeginPlay() override;
@@ -47,52 +46,32 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Kawa")
 	TObjectPtr<UCameraComponent> Kamera;
 
-	UPROPERTY(VisibleAnywhere, Category = "Kawa")
-	TObjectPtr<UStaticMeshComponent> Govde;
-
-	UPROPERTY(VisibleAnywhere, Category = "Kawa")
-	TObjectPtr<UStaticMeshComponent> Bas;
-
-	/** Gövdeye bağlı model parçaları (kollar, bacaklar, ten, sakal...). */
-	UPROPERTY(VisibleAnywhere, Category = "Kawa")
-	TArray<TObjectPtr<USkeletalMeshComponent>> Parcalar;
-
-	UPROPERTY(EditAnywhere, Category = "Kawa|Animasyon")
-	TObjectPtr<UAnimSequence> BeklemeAnimi;
-
-	UPROPERTY(EditAnywhere, Category = "Kawa|Animasyon")
-	TObjectPtr<UAnimSequence> YurumeAnimi;
-
-	UPROPERTY(EditAnywhere, Category = "Kawa|Animasyon")
-	TObjectPtr<UAnimSequence> KosuAnimi;
-
-	UPROPERTY(EditAnywhere, Category = "Kawa|Animasyon")
-	TObjectPtr<UAnimSequence> DeparAnimi;
-
-	UPROPERTY(EditAnywhere, Category = "Kawa|Animasyon")
-	TObjectPtr<UAnimSequence> ZiplamaAnimi;
-
-	UPROPERTY(Transient)
-	TObjectPtr<UAnimSequence> SuankiAnim;
-
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> Tuslar;
 
-	UPROPERTY(Transient)
-	TObjectPtr<UInputAction> YurumeEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> YurumeEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> BakmaEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ZiplamaEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> KosmaEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> YuvarlanmaEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> VurusEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> HalayEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> EtkilesimEylemi;
 
-	UPROPERTY(Transient)
-	TObjectPtr<UInputAction> BakmaEylemi;
-
-	UPROPERTY(Transient)
-	TObjectPtr<UInputAction> ZiplamaEylemi;
-
-	UPROPERTY(Transient)
-	TObjectPtr<UInputAction> KosmaEylemi;
+	TWeakObjectPtr<AActor> Odak;
+	FText Konusan;
+	FText Konusma;
+	float KonusmaSure = 0.f;
 
 	void TuslariHazirla();
 	void Yuru(const FInputActionValue& Deger);
 	void Bak(const FInputActionValue& Deger);
 	void KosmayaBasla();
 	void KosmayiBirak();
+	void Zipla();
+	void Yuvarlan();
+	void Vur();
+	void Halay();
+	void Etkiles();
+	void OdagiBul();
 };

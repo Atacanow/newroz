@@ -13,6 +13,9 @@ Karakter modelleri ve animasyonlar [Quaternius](https://quaternius.com)'a ait ve
 | Dosya | İçinde ne var |
 | --- | --- |
 | `kawa.glb` | Kawa: köylü kıyafeti (`man_peasant`), sakal ve 14 animasyon tek dosyada |
+| `halk_erkek.glb` | Halk: köylü erkek (`man_peasant`), kısa saç |
+| `halk_kadin.glb` | Halk: köylü kadın (`woman_peasant`), uzun saç |
+| `halk_ranger.glb` | Halk: kapüşonlu ve sakallı yolcu (`man_ranger`) |
 
 ## Yeniden üretmek
 
@@ -20,7 +23,7 @@ Web sürümündeki `characters.glb` ve `animations.glb` (#132, `public/models/`)
 
 ```bash
 npm install @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer sharp
-node Araclar/glb_cevir.mjs                                   # girdi/ → cikti/kawa.glb
+node Araclar/glb_cevir.mjs man_peasant Hair_Beard cikti/kawa.glb   # kıyafet, giyilecekler, çıktı
 node Araclar/glb_tek_iskelet.mjs cikti/kawa.glb kawa.glb     # bütün parçaları tek iskelete bağlar
 ```
 

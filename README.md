@@ -33,6 +33,10 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Bak | Fare | Sağ çubuk | Ekrandaki sağ joystick |
 | Koş | `Shift` | Sol çubuğa bas | |
 | Zıpla | `Boşluk` | A / ✕ | |
+| Yuvarlan | `Q` | B / ○ | |
+| Çekiçle vur | Sol tık | X / □ | |
+| Etkileşim (konuş, kullan) | `E` | Y / △ | |
+| Halay çek | `H` | Yön tuşu yukarı | |
 
 ## Başlarken
 

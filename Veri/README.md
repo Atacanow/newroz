@@ -1,0 +1,28 @@
+# Veri: web sürümünden taşınan harita ve hikâye
+
+Bu klasördeki dosyalar Three.js web sürümünün (`web-son-surum` etiketi) kodundan çıkarıldı. Unreal'da Sur İçi'ni aynı planla kurmak için kullanıyoruz.
+
+| Dosya | İçinde ne var |
+| --- | --- |
+| `harita.json` | Dış sur köşeleri, büyük burçlar, dört kapı, İçkale suru ve kapısı, Amida Höyük, caddeler, önemli yapıların konumları, Dicle'nin yolu, köprü, su seviyesi |
+| `hikaye.json` | 37 önemli yer, 7 görev, karakterler ve 8 bölümün metinleri |
+| `arazi_1009.r16` | Arazi yükseklik haritası (16 bit RAW, 1009×1009, 2 m aralık, merkez 0,0) |
+| `arazi.json` | Yükseklik haritasının ölçüleri ve Unreal'a aktarma değerleri |
+
+## Koordinatlar
+
+Web sürümünde 1 birim = 1 metre, kuzey = -z, doğu = +x, yukarı = +y.
+Unreal'da santimetre ve Z yukarı kullanılır:
+
+```
+Unreal X = x * 100
+Unreal Y = z * 100
+Unreal Z = y * 100
+```
+
+## Araziyi Unreal'a aktarma
+
+1. Landscape Mode → Manage → Import from File.
+2. Dosya olarak `arazi_1009.r16` seç. Boyut 1009 × 1009 olarak gelir.
+3. `arazi.json` içindeki `unrealIcin` değerlerini gir: Scale X/Y = 200, Scale Z = 25, Location Z = 2400.
+4. Surların içi 0 m yükseklikte düz bir bazalt plato olarak gelir; doğuda Hevsel'e inen yamaç ve Dicle yatağı var.

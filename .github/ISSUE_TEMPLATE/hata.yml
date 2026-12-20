@@ -44,12 +44,12 @@ body:
     validations:
       required: true
   - type: input
-    id: tarayici
+    id: cihaz
     attributes:
-      label: Tarayıcı ve cihaz
-      placeholder: Chrome 131, Windows 11, masaüstü
+      label: Sürüm ve cihaz
+      placeholder: Unreal 5.x, Windows 11, RTX 3060, 16 GB RAM
   - type: textarea
     id: ekran
     attributes:
-      label: Ekran görüntüsü / konsol hatası
-      description: Varsa ekran görüntüsünü buraya sürükle. Tarayıcı konsolunda (F12) kırmızı hata varsa onu da yapıştır.
+      label: Ekran görüntüsü / log hatası
+      description: Varsa ekran görüntüsünü buraya sürükle. Output Log ya da Message Log'da kırmızı hata varsa onu da yapıştır (Saved/Logs/Newroz.log).

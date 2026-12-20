@@ -1,0 +1,717 @@
+{
+ "yerler": [
+  {
+   "id": "ickaleKapi",
+   "name": "İçkale Kapısı · Artuklu Kemeri",
+   "pos": {
+    "x": 130,
+    "y": 0,
+    "z": -59.5
+   },
+   "labelY": 14,
+   "r": 9,
+   "kind": "kapi",
+   "desc": "İçkale’ye açılan sivri kemerli kapı. Dêw’ler burada nöbet tutar."
+  },
+  {
+   "id": "ickale",
+   "name": "Artuklu Sarayı · Dehak",
+   "pos": {
+    "x": 140,
+    "y": 6,
+    "z": -117
+   },
+   "labelY": 28,
+   "r": 18,
+   "kind": "yer",
+   "desc": "Amida Höyük’ün tepesindeki saray. Oyunda Dehak’ın tahtı burada."
+  },
+  {
+   "id": "filSaati",
+   "name": "El-Cezerî’nin Fil Saati",
+   "pos": {
+    "x": 118,
+    "y": 0,
+    "z": -95
+   },
+   "labelY": 11,
+   "r": 7,
+   "kind": "yer",
+   "desc": "Mühendis El-Cezerî Artuklu sarayında çalıştı ve makineler kitabını 1206’da burada tamamladı. Fil Saati o kitaptaki en ünlü düzenek: her yarım saatte bilye düşer, yılan eğilir, zil çalar."
+  },
+  {
+   "id": "suleyman",
+   "name": "Hz. Süleyman Camii",
+   "pos": {
+    "x": 96,
+    "y": 0,
+    "z": -122
+   },
+   "labelY": 40,
+   "r": 18,
+   "kind": "yer",
+   "desc": "Nasuhiye Camii (1155–1160). Yüksek kare minaresi ve İslam’ın ilk dönemlerinden şehitlerin türbesiyle İçkale’nin simgesi."
+  },
+  {
+   "id": "aziz",
+   "name": "Aziz Giorgis Kilisesi",
+   "pos": {
+    "x": 98,
+    "y": 0,
+    "z": -80
+   },
+   "labelY": 18,
+   "r": 12,
+   "kind": "yer",
+   "desc": "İçkale içindeki kubbeli bazalt kilise."
+  },
+  {
+   "id": "adliye",
+   "name": "Eski Adliye",
+   "pos": {
+    "x": 160,
+    "y": 0,
+    "z": -74
+   },
+   "labelY": 19,
+   "r": 14,
+   "kind": "yer",
+   "desc": "İçkale’deki Osmanlı dönemi iki katlı revaklı bina; bugün müze."
+  },
+  {
+   "id": "dortYol",
+   "name": "Dört Yol",
+   "pos": {
+    "x": 0,
+    "y": 0,
+    "z": 20.42
+   },
+   "labelY": 5,
+   "r": 14,
+   "kind": "yer",
+   "desc": "Gazi Caddesi ile Melik Ahmet / Yenikapı caddelerinin kesiştiği meydan."
+  },
+  {
+   "id": "uluCami",
+   "name": "Ulu Cami",
+   "pos": {
+    "x": 40,
+    "y": 0,
+    "z": -24
+   },
+   "labelY": 38,
+   "r": 26,
+   "kind": "yer",
+   "desc": "Anadolu’nun en eski camilerinden. Kırma çatılı harim, iki katlı ablak revaklı avlu, kare minare."
+  },
+  {
+   "id": "mesudiye",
+   "name": "Mesudiye Medresesi",
+   "pos": {
+    "x": 92,
+    "y": 0,
+    "z": -30
+   },
+   "labelY": 14,
+   "r": 12,
+   "kind": "yer",
+   "desc": "Ulu Cami’ye bitişik Artuklu medresesi (1198)."
+  },
+  {
+   "id": "zinciriye",
+   "name": "Zinciriye Medresesi",
+   "pos": {
+    "x": 40,
+    "y": 0,
+    "z": -64
+   },
+   "labelY": 14,
+   "r": 10,
+   "kind": "yer",
+   "desc": "Ulu Cami’nin yakınındaki eyvanlı Artuklu medresesi."
+  },
+  {
+   "id": "hasanPasa",
+   "name": "Hasan Paşa Hanı",
+   "pos": {
+    "x": -30,
+    "y": 0,
+    "z": -22
+   },
+   "labelY": 16,
+   "r": 20,
+   "kind": "yer",
+   "desc": "Ulu Cami’nin karşısındaki iki katlı, ablak taşlı kervansaray (1575)."
+  },
+  {
+   "id": "demirhane",
+   "name": "Bakırcılar Çarşısı · Demirhane",
+   "pos": {
+    "x": 34,
+    "y": 0,
+    "z": 50
+   },
+   "labelY": 8,
+   "r": 10,
+   "kind": "yer",
+   "desc": "Kawa’nın örsü ve ocağı; çevresi bakırcı dükkânları."
+  },
+  {
+   "id": "dortAyakli",
+   "name": "Dört Ayaklı Minare",
+   "pos": {
+    "x": 78,
+    "y": 0,
+    "z": 42
+   },
+   "labelY": 26,
+   "r": 10,
+   "kind": "yer",
+   "desc": "Dört bazalt sütun üstünde yükselen minare; Şeyh Mutahhar (Kasım Padişah) Camii’nin."
+  },
+  {
+   "id": "surpGiragos",
+   "name": "Surp Giragos Kilisesi",
+   "pos": {
+    "x": 80,
+    "y": 0,
+    "z": 96
+   },
+   "labelY": 26,
+   "r": 22,
+   "kind": "yer",
+   "desc": "Ortadoğu’nun en büyük Ermeni kiliselerinden; yedi apsisli."
+  },
+  {
+   "id": "meryemAna",
+   "name": "Meryem Ana Kilisesi",
+   "pos": {
+    "x": -112,
+    "y": 0,
+    "z": -22
+   },
+   "labelY": 20,
+   "r": 16,
+   "kind": "yer",
+   "desc": "Süryani Ortodoks kilisesi."
+  },
+  {
+   "id": "behramPasa",
+   "name": "Behram Paşa Camii",
+   "pos": {
+    "x": -70,
+    "y": 0,
+    "z": 84
+   },
+   "labelY": 34,
+   "r": 16,
+   "kind": "yer",
+   "desc": "Kubbeli, ablak taşlı Osmanlı camisi (1572)."
+  },
+  {
+   "id": "fatihPasa",
+   "name": "Fatih Paşa (Kurşunlu) Camii",
+   "pos": {
+    "x": 36,
+    "y": 0,
+    "z": 112
+   },
+   "labelY": 30,
+   "r": 14,
+   "kind": "yer",
+   "desc": "Diyarbakır’daki ilk Osmanlı camisi (1520), kurşun kaplı kubbesiyle."
+  },
+  {
+   "id": "melekAhmet",
+   "name": "Melek Ahmet Paşa Camii",
+   "pos": {
+    "x": -92,
+    "y": 0,
+    "z": 42
+   },
+   "labelY": 28,
+   "r": 12,
+   "kind": "yer",
+   "desc": "Melik Ahmet Caddesi üzerindeki Osmanlı camisi."
+  },
+  {
+   "id": "iskenderPasa",
+   "name": "İskender Paşa Camii",
+   "pos": {
+    "x": -150,
+    "y": 0,
+    "z": 46
+   },
+   "labelY": 28,
+   "r": 12,
+   "kind": "yer",
+   "desc": "Batı mahallelerindeki kubbeli Osmanlı camisi."
+  },
+  {
+   "id": "nebi",
+   "name": "Nebi Camii",
+   "pos": {
+    "x": 14,
+    "y": 0,
+    "z": -126
+   },
+   "labelY": 26,
+   "r": 12,
+   "kind": "yer",
+   "desc": "Dağ Kapı’daki ablak kare minareli cami."
+  },
+  {
+   "id": "deliller",
+   "name": "Deliller Hanı",
+   "pos": {
+    "x": -28,
+    "y": 0,
+    "z": 142
+   },
+   "labelY": 14,
+   "r": 18,
+   "kind": "yer",
+   "desc": "Mardin Kapı yanında, hacı kafilelerinin konakladığı han (1527)."
+  },
+  {
+   "id": "dengbej",
+   "name": "Dengbêj Evi",
+   "pos": {
+    "x": -50,
+    "y": 0,
+    "z": 4
+   },
+   "labelY": 10,
+   "r": 10,
+   "kind": "yer",
+   "desc": "Dengbêjlerin klamlarını söylediği tarihi ev."
+  },
+  {
+   "id": "cahitSitki",
+   "name": "Cahit Sıtkı Tarancı Evi",
+   "pos": {
+    "x": -58,
+    "y": 0,
+    "z": -62
+   },
+   "labelY": 10,
+   "r": 10,
+   "kind": "yer",
+   "desc": "Şairin doğduğu avlulu bazalt ev; bugün müze."
+  },
+  {
+   "id": "ziyaGokalp",
+   "name": "Ziya Gökalp Evi",
+   "pos": {
+    "x": -28,
+    "y": 0,
+    "z": -84
+   },
+   "labelY": 10,
+   "r": 10,
+   "kind": "yer",
+   "desc": "Avlulu bazalt ev; bugün müze."
+  },
+  {
+   "id": "kuyu",
+   "name": "Şahmaran Kuyusu",
+   "pos": {
+    "x": -168,
+    "y": 0,
+    "z": 6
+   },
+   "labelY": 5,
+   "r": 10,
+   "kind": "yer",
+   "desc": "Urfa Kapı yakınındaki kadim kuyu. (Kurgusal yer)"
+  },
+  {
+   "id": "keciBurcu",
+   "name": "Keçi Burcu",
+   "pos": {
+    "x": 123,
+    "y": 0,
+    "z": 132
+   },
+   "labelY": 24,
+   "r": 16,
+   "kind": "yer",
+   "desc": "Surların en eski burçlarından; yamaçtan Hevsel’e ve Dicle’ye bakar."
+  },
+  {
+   "id": "evliBeden",
+   "name": "Evli Beden Burcu",
+   "pos": {
+    "x": -145,
+    "y": 0,
+    "z": 128
+   },
+   "labelY": 24,
+   "r": 16,
+   "kind": "yer",
+   "desc": "Ulu Beden de denir; Artuklu yazıtları ve kabartmaları vardır."
+  },
+  {
+   "id": "yediKardes",
+   "name": "Yedi Kardeş Burcu",
+   "pos": {
+    "x": -102,
+    "y": 0,
+    "z": 152
+   },
+   "labelY": 24,
+   "r": 16,
+   "kind": "yer",
+   "desc": "Evli Beden’in yanındaki dev Artuklu burcu (1208)."
+  },
+  {
+   "id": "dagKapi",
+   "name": "Dağ Kapı",
+   "pos": {
+    "x": 0,
+    "y": 0,
+    "z": -145
+   },
+   "labelY": 18,
+   "r": 12,
+   "kind": "kapi",
+   "desc": "Kuzey kapısı (Harput Kapı)."
+  },
+  {
+   "id": "urfaKapi",
+   "name": "Urfa Kapı",
+   "pos": {
+    "x": -204.5,
+    "y": 0,
+    "z": 24
+   },
+   "labelY": 18,
+   "r": 12,
+   "kind": "kapi",
+   "desc": "Batı kapısı; Urfa ve Karacadağ yolu."
+  },
+  {
+   "id": "mardinKapi",
+   "name": "Mardin Kapı",
+   "pos": {
+    "x": 0,
+    "y": 0,
+    "z": 165
+   },
+   "labelY": 18,
+   "r": 12,
+   "kind": "kapi",
+   "desc": "Güney kapısı; Mezopotamya ovasına açılır."
+  },
+  {
+   "id": "yeniKapi",
+   "name": "Yeni Kapı",
+   "pos": {
+    "x": 167,
+    "y": 0,
+    "z": 17.5
+   },
+   "labelY": 18,
+   "r": 12,
+   "kind": "kapi",
+   "desc": "Doğu kapısı (Dicle Kapı); buradan Hevsel’e inilir."
+  },
+  {
+   "id": "hevsel",
+   "name": "Hevsel Bahçeleri",
+   "pos": {
+    "x": 270,
+    "y": -14,
+    "z": 40
+   },
+   "labelY": 10,
+   "r": 60,
+   "kind": "bahce",
+   "desc": "Surlarla Dicle arasındaki bereketli bahçeler; kavak ve dut koruları."
+  },
+  {
+   "id": "gaziKosku",
+   "name": "Gazi Köşkü",
+   "pos": {
+    "x": 300,
+    "y": -14,
+    "z": 330
+   },
+   "labelY": 16,
+   "r": 22,
+   "kind": "yer",
+   "desc": "Hevsel’deki Akkoyunlu döneminden kalma ablak köşk."
+  },
+  {
+   "id": "dicle",
+   "name": "Dicle",
+   "pos": {
+    "x": 360,
+    "y": -15,
+    "z": -120
+   },
+   "labelY": 4,
+   "r": 30,
+   "kind": "nehir",
+   "desc": "Mezopotamya’nın iki büyük nehrinden biri."
+  },
+  {
+   "id": "kopru",
+   "name": "On Gözlü Köprü",
+   "pos": {
+    "x": 345,
+    "y": -5,
+    "z": 420
+   },
+   "labelY": 8,
+   "r": 40,
+   "kind": "yer",
+   "desc": "Dicle üzerindeki on gözlü kara bazalt köprü (Mervani dönemi, 1065)."
+  },
+  {
+   "id": "kirklar",
+   "name": "Kırklar Dağı",
+   "pos": {
+    "x": 262,
+    "y": 26,
+    "z": 478
+   },
+   "labelY": 6,
+   "r": 40,
+   "kind": "yer",
+   "desc": "Köprünün batısındaki tepe."
+  }
+ ],
+ "gorevler": [
+  {
+   "landmarkId": "demirhane",
+   "title": "1/7 · Bakırcılar Çarşısı’nda Deri Ustası ile buluş",
+   "desc": "Direniş Kawa’nın örsünün başında başlıyor. Çarşıdaki Deri Ustası seni bekliyor.",
+   "doneMsg": "Deri Ustası sana direnişin sancağı olacak deri önlüğü verdi."
+  },
+  {
+   "landmarkId": "kuyu",
+   "title": "2/7 · Urfa Kapı yakınındaki Şahmaran Kuyusu’nu incele",
+   "desc": "Şahmaran’ın kuyusunun yeraltına açıldığı anlatılır. Kuyuya yaklaşıp dinle.",
+   "doneMsg": "Şahmaran fısıldadı: “Ateşin kıvılcımı halkın birliğindedir.”"
+  },
+  {
+   "landmarkId": "mardinKapi",
+   "title": "3/7 · Mardin Kapı’da toplanan halka haber ver",
+   "desc": "Halk Mardin Kapı’da toplanıyor. Sancağı onlara göster ve yürüyüşe çağır.",
+   "doneMsg": "Amed halkı meşalelerini yakıp yürüyüşe hazırlandı."
+  },
+  {
+   "landmarkId": "ickaleKapi",
+   "title": "4/7 · İçkale Kapısı’na (Artuklu Kemeri) yaklaşıp gözcülük yap",
+   "desc": "Dehak’ın Dêw’leri İçkale Kapısı’nda nöbette. Yaklaş ama yakalanma.",
+   "doneMsg": "Dêw nöbetçilerinin dikkati dağıldı. Şimdi Keçi Burcu zamanı!"
+  },
+  {
+   "landmarkId": "keciBurcu",
+   "title": "5/7 · Keçi Burcu’nda Newroz ateşini yak",
+   "desc": "Surların en eski burçlarından birine çık ve Newroz ateşini yak; ışık bütün Amed’e yayılsın.",
+   "doneMsg": "Newroz ateşi yükseldi! Işık Sur İçi’nden Hevsel’e yayıldı."
+  },
+  {
+   "landmarkId": "hevsel",
+   "title": "6/7 · Hevsel Bahçeleri’nde saklanan gençleri bul",
+   "desc": "Dehak’ın yılanlarından kurtulan gençler Hevsel’in kavaklıklarında saklanıyor. Yeni Kapı’dan yamaçtan in ve onlara Newroz haberini ver.",
+   "doneMsg": "Gençler Newroz ateşini görüp saklandıkları yerden çıktı; artık eve dönebilirler."
+  },
+  {
+   "landmarkId": "suleyman",
+   "title": "7/7 · İçkale’ye gizlice gir, Hz. Süleyman Camii’nin avlusuna ulaş",
+   "desc": "Dêw’ler hâlâ İçkale’de. Nöbetçilere görünmeden Artuklu Kemeri’nden geç ve Hz. Süleyman Camii’nin avlusuna sığın; oradan Dehak’ın sarayı görülebiliyor.",
+   "doneMsg": "Kimseye görünmeden İçkale’ye girdin. Avludan Dehak’ın sarayını gözetleyebilirsin."
+  }
+ ],
+ "karakterler": {
+  "kawa": {
+   "id": "kawa",
+   "name": "Demirci Kawa",
+   "kurmanci": "Kawayê Hesinger",
+   "title": "Bakırcılar Çarşısı’nın demircisi",
+   "role": "kahraman",
+   "description": "Siyah-beyaz puşili, kırmızı-altın kuşaklı, kahverengi şalvarlı demirci. Oğullarını Dehak’ın yılanlarına kurban vermiş; çekiciyle zulme son verecek.",
+   "model": "kawa",
+   "stats": {
+    "hp": 650,
+    "attack": 42,
+    "interval": 1,
+    "speed": 3.4,
+    "range": 1.7
+   }
+  },
+  "deriUstasi": {
+   "id": "deriUstasi",
+   "name": "Deri Ustası",
+   "kurmanci": "Hosteyê Çerm",
+   "title": "Çarşı ustası, Kawa’nın yoldaşı",
+   "role": "kahraman",
+   "description": "Bordo puşili, zeytin yeşili işlemeli yelekli, deri önlüklü usta. Direnişin sancağı olacak deri önlüğü o hazırlar.",
+   "model": "deriUstasi",
+   "stats": {
+    "hp": 260,
+    "attack": 16,
+    "interval": 1,
+    "speed": 3.3,
+    "range": 1.5
+   },
+   "uyarlama": true
+  },
+  "dehak": {
+   "id": "dehak",
+   "name": "Dehak",
+   "kurmanci": "Dehak / Zihak",
+   "title": "İçkale’nin yılan omuzlu zalimi",
+   "role": "canavar",
+   "description": "Omuzlarından iki kara yılan çıkan zalim hükümdar. Yılanları her gün iki gencin beyniyle beslenir.",
+   "model": "dehak",
+   "stats": {
+    "hp": 500,
+    "attack": 25,
+    "interval": 1.3,
+    "speed": 1.6,
+    "range": 1.9
+   }
+  },
+  "dew": {
+   "id": "dew",
+   "name": "Dêw",
+   "kurmanci": "Dêw",
+   "title": "Dev muhafız",
+   "role": "canavar",
+   "description": "Boynuzlu, zırhlı, kızıl gözlü devler. Dehak’ın emriyle gençleri İçkale’ye sürüklerler.",
+   "model": "dew",
+   "stats": {
+    "hp": 240,
+    "attack": 17,
+    "interval": 1.4,
+    "speed": 2.4,
+    "range": 2.4
+   }
+  },
+  "sahmaran": {
+   "id": "sahmaran",
+   "name": "Şahmaran",
+   "kurmanci": "Şahmaran",
+   "title": "Yılanların şahı",
+   "role": "muttefik",
+   "description": "Belden yukarısı insan, aşağısı yılan olan bilge kraliçe. Sur İçi’ndeki kadim kuyudan çıkar.",
+   "model": "sahmaran",
+   "stats": {
+    "hp": 300,
+    "attack": 0,
+    "interval": 1,
+    "speed": 1,
+    "range": 1
+   }
+  },
+  "genc": {
+   "id": "genc",
+   "name": "Gençler",
+   "kurmanci": "Ciwan",
+   "title": "Dağlara kaçanlar",
+   "role": "halk",
+   "description": "Yılanlara kurban edilmekten kurtulup Hevsel’den Toros ve Zagros sırtlarına kaçan gençler.",
+   "model": "insan",
+   "stats": {
+    "hp": 60,
+    "attack": 0,
+    "interval": 1,
+    "speed": 4.6,
+    "range": 1
+   }
+  },
+  "halk": {
+   "id": "halk",
+   "name": "Amed Halkı",
+   "kurmanci": "Gelê Amedê",
+   "title": "Sur İçi’nin esnafı ve köylüsü",
+   "role": "halk",
+   "description": "Deri önlük sancağının altında toplanan kadınlar, erkekler, esnaf ve köylüler.",
+   "model": "insan",
+   "stats": {
+    "hp": 95,
+    "attack": 11,
+    "interval": 1.1,
+    "speed": 3.1,
+    "range": 1.4
+   }
+  }
+ },
+ "bolumler": [
+  {
+   "sira": 1,
+   "baslik": "Amed · Sur İçi",
+   "altBaslik": null,
+   "metin": [
+    "Dicle’nin kıyısındaki kara bir bazalt yaylada Amed, bugünkü Diyarbakır yükselirdi. Kara bazalt surların kuzeydoğusunda İçkale ve Hz. Süleyman Camii’nin minaresi, ortada Ulu Cami, doğusunda yamaçtan inilen Hevsel Bahçeleri uzanırdı."
+   ]
+  },
+  {
+   "sira": 2,
+   "baslik": "Dehak’ın Zulmü",
+   "altBaslik": null,
+   "metin": [
+    "Şehri İçkale’deki zalim hükümdar Dehak yönetiyordu. Kötülüğü öyle büyüdü ki omuzlarından iki kara yılan çıktı.",
+    "Yılanlar her gün iki gencin beyniyle beslenmek istiyordu. Dev muhafızlar Dêw’ler, her sabah Sur İçi’nden iki genci İçkale’ye sürüklerdi."
+   ]
+  },
+  {
+   "sira": 3,
+   "baslik": "Demirci Kawa ve Deri Ustası",
+   "altBaslik": null,
+   "metin": [
+    "Bakırcılar Çarşısı’ndaki demirhanede Demirci Kawa örse her çekiç indirdiğinde öfkesi biraz daha büyüyordu. Oğullarının çoğunu Dehak’ın yılanlarına kurban vermişti.",
+    "Yanındaki Deri Ustası ise direnişin sembolü olacak deri önlüğü hazırlıyordu."
+   ]
+  },
+  {
+   "sira": 4,
+   "baslik": "Dağlara Kaçanlar",
+   "altBaslik": null,
+   "metin": [
+    "Saray aşçıları gençlere acıdı. Her gün birini gizlice kurtarıp yılanlara koyun beyni verdiler.",
+    "Kurtulan gençler Yeni Kapı’dan çıkıp Hevsel’in karanlığından geçerek dağlara kaçtı. Anlatılara göre Kürtler, o dağlarda büyüyen gençlerin torunlarıdır."
+   ]
+  },
+  {
+   "sira": 5,
+   "baslik": "Şahmaran",
+   "altBaslik": null,
+   "metin": [
+    "Bir gece Kawa’nın karşısına, Urfa Kapı yakınlarındaki kadim kuyudan yılanların şahı Şahmaran çıktı.",
+    "“Dehak’ın yılanları benim soyumdan değil, onun kötülüğünden doğdu,” dedi. “Kötülüğün kökü kesilince onlar da yok olur.”"
+   ]
+  },
+  {
+   "sira": 6,
+   "baslik": "Ayaklanma",
+   "altBaslik": null,
+   "metin": [
+    "Kawa, Deri Ustası’nın hazırladığı deri önlüğü bir mızrağa bağlayıp sancak yaptı ve halkı çağırdı.",
+    "Amed halkı meşalelerle Yenikapı Caddesi’nde toplandı ve İçkale’nin Artuklu Kemeri önündeki Dêw’lere yürüdü."
+   ]
+  },
+  {
+   "sira": 7,
+   "baslik": "Dehak’ın Sonu",
+   "altBaslik": null,
+   "metin": [
+    "Kawa, Artuklu Kemeri’nden İçkale’ye girdi, Hz. Süleyman Camii’nin minaresinin gölgesinden geçip höyüğün tepesindeki saraya dayandı. Çekicini kaldırdı ve Dehak’ı yere serdi.",
+    "Dehak’la birlikte karanlık yılanları da yok oldu."
+   ]
+  },
+  {
+   "sira": 8,
+   "baslik": "Newroz",
+   "altBaslik": null,
+   "metin": [
+    "Kawa, Deri Ustası ve bütün Amed halkı Keçi Burcu’nda, burçlarda, On Gözlü Köprü’de ve dağların doruklarında ateşler yaktı.",
+    "Ateşler dağdan dağa yayıldı, haber bütün Mezopotamya’ya ulaştı. O gün yeni bir gün oldu: Newroz."
+   ]
+  }
+ ]
+}

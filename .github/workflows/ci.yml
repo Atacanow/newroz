@@ -6,13 +6,20 @@ on:
   pull_request:
 
 jobs:
+  # Unreal derlemesi GitHub'ın sunucularında çalışmaz (motor ~50 GB).
+  # Bu iş, projeyi bozan yaygın hataları yakalar.
   build:
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'hhs' }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+          lfs: false
+
+      - name: Proje dosyası geçerli JSON mu?
+        run: python3 .github/scripts/kontrol.py json
+
+      - name: Unreal varlıkları Git LFS'te mi?
+        run: python3 .github/scripts/kontrol.py lfs
+
+      - name: Üretilen klasörler repoya girmiş mi?
+        run: python3 .github/scripts/kontrol.py klasor

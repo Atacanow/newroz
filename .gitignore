@@ -1,24 +1,32 @@
-# Bağımlılıklar
-node_modules/
+# Unreal Engine: otomatik üretilen klasörler (her bilgisayarda yeniden oluşur)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Build/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
 
-# Build çıktısı
-dist/
-dist-ssr/
-*.local
-
-# Loglar
-npm-debug.log*
-yarn-debug.log*
-pnpm-debug.log*
-
-# Editör / işletim sistemi
-.vscode/*
-!.vscode/extensions.json
+# Visual Studio / Rider
+.vs/
 .idea/
+*.sln
+*.suo
+*.sdf
+*.VC.db
+*.opensdf
+*.opendb
+*.vcxproj*
+
+# Paketlenmiş oyun çıktısı
+Paket/
+*.pak
+
+# İşletim sistemi
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Ortam değişkenleri
 .env
 .env.*
-!.env.example

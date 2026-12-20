@@ -2,7 +2,7 @@
 
 Türkçe · [Kurmancî](README.kmr.md)
 
-**Newroz**, [Happy Hacking Space](https://github.com/HappyHackingSpace) topluluğunun açık kaynak 3D oyunudur.
+**Newroz**, [Happy Hacking Space](https://github.com/HappyHackingSpace) topluluğunun bilgisayar ve telefon için açık kaynak 3D oyunudur.
 Oyun Mezopotamya'da, **Diyarbakır Sur İçi**'nde, kara bazalt surların içinde geçer ve **Demirci Kawa ile zalim Dehak** efsanesini anlatır.
 Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) ([yaşayan belge #70](https://github.com/HappyHackingSpace/newroz/issues/70)) · Oyunun vizyonu: [docs/NOTLAR.md](docs/NOTLAR.md) · Katkı için görevler: [docs/GOREVLER.md](docs/GOREVLER.md)
 
@@ -21,6 +21,18 @@ Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) ([yaşayan belg
 | Ekran kartı | DirectX 12 destekli, 6 GB | 8 GB ve üstü |
 | Disk | ~100 GB boş (motor + proje) | SSD |
 | Git | [Git](https://git-scm.com/) + [Git LFS](https://git-lfs.com/) | |
+| Android'e derlemek için | Launcher → Unreal 5.9 → Seçenekler → **Android** bileşeni, [Android Studio](https://developer.android.com/studio) ve Unreal'ın istediği SDK/NDK | |
+
+Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda Nanite, Lumen ve sanal gölgeler çalışmadığı için her şey düşük ayarda da güzel görünecek şekilde yapılmalı: modellere LOD, dokulara makul boyut, ışıkta ucuz çözümler.
+
+## Kontroller
+
+| | Klavye ve fare | Oyun kolu | Telefon |
+| --- | --- | --- | --- |
+| Yürü | `W A S D` / ok tuşları | Sol çubuk | Ekrandaki sol joystick |
+| Bak | Fare | Sağ çubuk | Ekrandaki sağ joystick |
+| Koş | `Shift` | Sol çubuğa bas | |
+| Zıpla | `Boşluk` | A / ✕ | |
 
 ## Başlarken
 

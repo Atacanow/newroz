@@ -1,8 +1,11 @@
-#include "KawaCharacter.h"
+﻿#include "KawaCharacter.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Animation/AnimSequence.h"
+#include "Engine/SkeletalMesh.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
@@ -68,6 +71,79 @@ AKawaCharacter::AKawaCharacter()
 		Govde->SetMaterial(0, Malzeme.Object);
 		Bas->SetMaterial(0, Malzeme.Object);
 	}
+
+	// Gerçek model: Quaternius'un CC0 köylü kıyafeti (Kaynaklar/Modeller/KAYNAK.md).
+	// Gövde ana parça; kollar, bacaklar, ayaklar, ten, göz, kaş ve sakal aynı iskelete bağlı ayrı parçalar.
+	static const TCHAR* Klasor = TEXT("/Game/Karakterler/Kawa/kawa/SkeletalMeshes/");
+	auto Model = [](const TCHAR* Ad) { return ConstructorHelpers::FObjectFinder<USkeletalMesh>(*FString::Printf(TEXT("%s%s.%s"), Klasor, Ad, Ad)).Object; };
+	auto Anim = [](const TCHAR* Ad) { return ConstructorHelpers::FObjectFinder<UAnimSequence>(*FString::Printf(TEXT("%skawa%s.kawa%s"), Klasor, Ad, Ad)).Object; };
+
+	if (USkeletalMesh* Ana = Model(TEXT("Male_Peasant_Body")))
+	{
+		GetMesh()->SetSkeletalMesh(Ana);
+		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()));
+		GetMesh()->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
+		GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+
+		for (const TCHAR* Ad : { TEXT("Male_Peasant_Arms"), TEXT("Male_Peasant_Legs"), TEXT("Male_Peasant_Feet"), TEXT("Skin"), TEXT("Eyes"), TEXT("Brows"), TEXT("Hair_Beard") })
+		{
+			if (USkeletalMesh* Parca = Model(Ad))
+			{
+				USkeletalMeshComponent* Bilesen = CreateDefaultSubobject<USkeletalMeshComponent>(FName(Ad));
+				Bilesen->SetupAttachment(GetMesh());
+				Bilesen->SetSkeletalMesh(Parca);
+				Bilesen->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Parcalar.Add(Bilesen);
+			}
+		}
+
+		Govde->SetVisibility(false);
+		Bas->SetVisibility(false);
+	}
+
+	BeklemeAnimi = Anim(TEXT("Idle_Loop"));
+	YurumeAnimi = Anim(TEXT("Walk_Loop"));
+	KosuAnimi = Anim(TEXT("Jog_Fwd_Loop"));
+	DeparAnimi = Anim(TEXT("Sprint_Loop"));
+	ZiplamaAnimi = Anim(TEXT("Jump_Loop"));
+
+	PrimaryActorTick.bCanEverTick = true;
+}
+
+void AKawaCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	// Hıza göre animasyon seç: dur → bekleme, yavaş (oyun kolu) → yürüme, normal → koşu, Shift → depar.
+	const float Hiz = GetVelocity().Size2D();
+	UAnimSequence* Secilen = BeklemeAnimi;
+	float OynatmaHizi = 1.f;
+	if (GetCharacterMovement()->IsFalling())
+	{
+		Secilen = ZiplamaAnimi;
+	}
+	else if (Hiz > 520.f)
+	{
+		Secilen = DeparAnimi;
+		OynatmaHizi = Hiz / KosmaHizi;
+	}
+	else if (Hiz > 230.f)
+	{
+		Secilen = KosuAnimi;
+		OynatmaHizi = Hiz / YurumeHizi;
+	}
+	else if (Hiz > 10.f)
+	{
+		Secilen = YurumeAnimi;
+		OynatmaHizi = FMath::Max(0.5f, Hiz / 160.f);
+	}
+
+	if (Secilen && Secilen != SuankiAnim)
+	{
+		GetMesh()->PlayAnimation(Secilen, true);
+		SuankiAnim = Secilen;
+	}
+	GetMesh()->SetPlayRate(OynatmaHizi);
 }
 
 void AKawaCharacter::BeginPlay()
@@ -75,6 +151,21 @@ void AKawaCharacter::BeginPlay()
 	Super::BeginPlay();
 
 	GetCharacterMovement()->MaxWalkSpeed = YurumeHizi;
+
+	// Bütün parçalar gövdenin iskeletini izlesin (tek animasyon hepsini oynatır).
+	for (USkeletalMeshComponent* Parca : Parcalar)
+	{
+		Parca->SetLeaderPoseComponent(GetMesh());
+	}
+
+	// İlk karede T duruşu görünmesin: bekleme animasyonuyla başla.
+	if (BeklemeAnimi)
+	{
+		GetMesh()->PlayAnimation(BeklemeAnimi, true);
+		GetMesh()->TickAnimation(0.f, false);
+		GetMesh()->RefreshBoneTransforms();
+		SuankiAnim = BeklemeAnimi;
+	}
 
 	if (const APlayerController* Oyuncu = Cast<APlayerController>(GetController()))
 	{

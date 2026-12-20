@@ -8,6 +8,8 @@
 class UCameraComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
+class USkeletalMeshComponent;
+class UAnimSequence;
 class UInputAction;
 class UInputMappingContext;
 
@@ -32,6 +34,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawa")
 	float KosmaHizi = 650.f;
 
+	virtual void Tick(float DeltaSeconds) override;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -48,6 +52,28 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Kawa")
 	TObjectPtr<UStaticMeshComponent> Bas;
+
+	/** Gövdeye bağlı model parçaları (kollar, bacaklar, ten, sakal...). */
+	UPROPERTY(VisibleAnywhere, Category = "Kawa")
+	TArray<TObjectPtr<USkeletalMeshComponent>> Parcalar;
+
+	UPROPERTY(EditAnywhere, Category = "Kawa|Animasyon")
+	TObjectPtr<UAnimSequence> BeklemeAnimi;
+
+	UPROPERTY(EditAnywhere, Category = "Kawa|Animasyon")
+	TObjectPtr<UAnimSequence> YurumeAnimi;
+
+	UPROPERTY(EditAnywhere, Category = "Kawa|Animasyon")
+	TObjectPtr<UAnimSequence> KosuAnimi;
+
+	UPROPERTY(EditAnywhere, Category = "Kawa|Animasyon")
+	TObjectPtr<UAnimSequence> DeparAnimi;
+
+	UPROPERTY(EditAnywhere, Category = "Kawa|Animasyon")
+	TObjectPtr<UAnimSequence> ZiplamaAnimi;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UAnimSequence> SuankiAnim;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> Tuslar;

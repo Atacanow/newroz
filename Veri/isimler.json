@@ -1,0 +1,370 @@
+{
+ "aciklama": "Karakter oluşturma ve ad önerici için Kurmancî kadın ve erkek adları, anlamlarıyla. Listeyi Bawer210 hazırladı (#130, #93).",
+ "adlar": [
+  {
+   "ad": "Rojîn",
+   "cinsiyet": "kadin",
+   "anlam": "Güneşli, güneş gibi aydınlık"
+  },
+  {
+   "ad": "Rojda",
+   "cinsiyet": "kadin",
+   "anlam": "Gün doğumu, şafak vakti"
+  },
+  {
+   "ad": "Rojbîn",
+   "cinsiyet": "kadin",
+   "anlam": "Güneşi gören, gün ışığı"
+  },
+  {
+   "ad": "Ronahî",
+   "cinsiyet": "kadin",
+   "anlam": "Aydınlık, ışık"
+  },
+  {
+   "ad": "Ronî",
+   "cinsiyet": "kadin",
+   "anlam": "Işık, nur"
+  },
+  {
+   "ad": "Stêrk",
+   "cinsiyet": "kadin",
+   "anlam": "Yıldız"
+  },
+  {
+   "ad": "Hêvî",
+   "cinsiyet": "kadin",
+   "anlam": "Umut"
+  },
+  {
+   "ad": "Berfîn",
+   "cinsiyet": "kadin",
+   "anlam": "Kardelen çiçeği"
+  },
+  {
+   "ad": "Nûjin",
+   "cinsiyet": "kadin",
+   "anlam": "Yeni yaşam"
+  },
+  {
+   "ad": "Jiyan",
+   "cinsiyet": "kadin",
+   "anlam": "Yaşam, hayat"
+  },
+  {
+   "ad": "Zîn",
+   "cinsiyet": "kadin",
+   "anlam": "Hayat dolu; Mem û Zîn destanının kadın kahramanı"
+  },
+  {
+   "ad": "Xecê",
+   "cinsiyet": "kadin",
+   "anlam": "Siyabend û Xecê destanının kadın kahramanı"
+  },
+  {
+   "ad": "Şîlan",
+   "cinsiyet": "kadin",
+   "anlam": "Yaban gülü, kuşburnu çiçeği"
+  },
+  {
+   "ad": "Gulê",
+   "cinsiyet": "kadin",
+   "anlam": "Gül"
+  },
+  {
+   "ad": "Gulîstan",
+   "cinsiyet": "kadin",
+   "anlam": "Gül bahçesi"
+  },
+  {
+   "ad": "Gulbahar",
+   "cinsiyet": "kadin",
+   "anlam": "Bahar gülü"
+  },
+  {
+   "ad": "Nêrgiz",
+   "cinsiyet": "kadin",
+   "anlam": "Nergis çiçeği"
+  },
+  {
+   "ad": "Bêrîvan",
+   "cinsiyet": "kadin",
+   "anlam": "Süt sağan, yaylacı kadın"
+  },
+  {
+   "ad": "Avşîn",
+   "cinsiyet": "kadin",
+   "anlam": "Mavi ve berrak su"
+  },
+  {
+   "ad": "Zelal",
+   "cinsiyet": "kadin",
+   "anlam": "Duru, berrak"
+  },
+  {
+   "ad": "Dîcle",
+   "cinsiyet": "kadin",
+   "anlam": "Mezopotamya’nın büyük nehri"
+  },
+  {
+   "ad": "Viyan",
+   "cinsiyet": "kadin",
+   "anlam": "Sevgi, istek, irade"
+  },
+  {
+   "ad": "Evîn",
+   "cinsiyet": "kadin",
+   "anlam": "Aşk, sevgi"
+  },
+  {
+   "ad": "Dilovan",
+   "cinsiyet": "kadin",
+   "anlam": "Merhametli, yüreği güzel"
+  },
+  {
+   "ad": "Narîn",
+   "cinsiyet": "kadin",
+   "anlam": "Zarif, ince"
+  },
+  {
+   "ad": "Zozan",
+   "cinsiyet": "kadin",
+   "anlam": "Yüksek yayla, serin dağ düzlüğü"
+  },
+  {
+   "ad": "Kejê",
+   "cinsiyet": "kadin",
+   "anlam": "Kumral, sarışın güzel"
+  },
+  {
+   "ad": "Sosin",
+   "cinsiyet": "kadin",
+   "anlam": "Zambak çiçeği"
+  },
+  {
+   "ad": "Hêlîn",
+   "cinsiyet": "kadin",
+   "anlam": "Kuş yuvası"
+  },
+  {
+   "ad": "Delal",
+   "cinsiyet": "kadin",
+   "anlam": "Değerli, sevgili, aziz"
+  },
+  {
+   "ad": "Havîn",
+   "cinsiyet": "kadin",
+   "anlam": "Yaz mevsimi"
+  },
+  {
+   "ad": "Çîçek",
+   "cinsiyet": "kadin",
+   "anlam": "Çiçek"
+  },
+  {
+   "ad": "Peyman",
+   "cinsiyet": "kadin",
+   "anlam": "Söz, ant, yemin"
+  },
+  {
+   "ad": "Mizgîn",
+   "cinsiyet": "kadin",
+   "anlam": "Müjde, iyi haber"
+  },
+  {
+   "ad": "Xezal",
+   "cinsiyet": "kadin",
+   "anlam": "Ceylan"
+  },
+  {
+   "ad": "Bihar",
+   "cinsiyet": "kadin",
+   "anlam": "İlkbahar"
+  },
+  {
+   "ad": "Arî",
+   "cinsiyet": "kadin",
+   "anlam": "ateşin koru ve külü"
+  },
+  {
+   "ad": "Kawa",
+   "cinsiyet": "erkek",
+   "anlam": "Demirci; zulme karşı Newroz ateşini yakan kahraman"
+  },
+  {
+   "ad": "Rostem",
+   "cinsiyet": "erkek",
+   "anlam": "Destansı yiğit, güçlü kahraman (Rostemê Zal)"
+  },
+  {
+   "ad": "Bawer",
+   "cinsiyet": "erkek",
+   "anlam": "İnanç, güven"
+  },
+  {
+   "ad": "Şêrko",
+   "cinsiyet": "erkek",
+   "anlam": "Dağ aslanı"
+  },
+  {
+   "ad": "Agir",
+   "cinsiyet": "erkek",
+   "anlam": "Ateş"
+  },
+  {
+   "ad": "Azad",
+   "cinsiyet": "erkek",
+   "anlam": "Özgür"
+  },
+  {
+   "ad": "Serhat",
+   "cinsiyet": "erkek",
+   "anlam": "Sınır boyu, serhat bölgesi"
+  },
+  {
+   "ad": "Botan",
+   "cinsiyet": "erkek",
+   "anlam": "Tarihi Cizre ve çevresi bölgesi"
+  },
+  {
+   "ad": "Sîpan",
+   "cinsiyet": "erkek",
+   "anlam": "Görkemli Süphan Dağı"
+  },
+  {
+   "ad": "Çiya",
+   "cinsiyet": "erkek",
+   "anlam": "Dağ"
+  },
+  {
+   "ad": "Baran",
+   "cinsiyet": "erkek",
+   "anlam": "Yağmur"
+  },
+  {
+   "ad": "Diyar",
+   "cinsiyet": "erkek",
+   "anlam": "Ülke, memleket; yüksek yer"
+  },
+  {
+   "ad": "Zana",
+   "cinsiyet": "erkek",
+   "anlam": "Bilge, âlim"
+  },
+  {
+   "ad": "Şiyar",
+   "cinsiyet": "erkek",
+   "anlam": "Uyanık, bilinçli"
+  },
+  {
+   "ad": "Hogir",
+   "cinsiyet": "erkek",
+   "anlam": "Dost, cana yakın yoldaş"
+  },
+  {
+   "ad": "Heval",
+   "cinsiyet": "erkek",
+   "anlam": "Arkadaş, yoldaş"
+  },
+  {
+   "ad": "Pêşeng",
+   "cinsiyet": "erkek",
+   "anlam": "Öncü, önder"
+  },
+  {
+   "ad": "Dildar",
+   "cinsiyet": "erkek",
+   "anlam": "Âşık, gönül veren"
+  },
+  {
+   "ad": "Dilşad",
+   "cinsiyet": "erkek",
+   "anlam": "Gönlü şen, mutlu"
+  },
+  {
+   "ad": "Ferhad",
+   "cinsiyet": "erkek",
+   "anlam": "Ferhad ile Şîrîn destanının dağı delen ustası"
+  },
+  {
+   "ad": "Mem",
+   "cinsiyet": "erkek",
+   "anlam": "Mem û Zîn destanının erkek kahramanı"
+  },
+  {
+   "ad": "Siyabend",
+   "cinsiyet": "erkek",
+   "anlam": "Siyabend û Xecê destanının kahramanı"
+  },
+  {
+   "ad": "Mîrza",
+   "cinsiyet": "erkek",
+   "anlam": "Soylu, beyzade; masal kahramanı"
+  },
+  {
+   "ad": "Mîran",
+   "cinsiyet": "erkek",
+   "anlam": "Beyler, önderler"
+  },
+  {
+   "ad": "Serdar",
+   "cinsiyet": "erkek",
+   "anlam": "Komutan, başbuğ"
+  },
+  {
+   "ad": "Şervan",
+   "cinsiyet": "erkek",
+   "anlam": "Savaşçı, yiğit"
+  },
+  {
+   "ad": "Ciwan",
+   "cinsiyet": "erkek",
+   "anlam": "Genç, delikanlı"
+  },
+  {
+   "ad": "Xebat",
+   "cinsiyet": "erkek",
+   "anlam": "Emek, çalışma, çaba"
+  },
+  {
+   "ad": "Hêmin",
+   "cinsiyet": "erkek",
+   "anlam": "Sakin, ağırbaşlı, huzurlu"
+  },
+  {
+   "ad": "Karwan",
+   "cinsiyet": "erkek",
+   "anlam": "Kervan"
+  },
+  {
+   "ad": "Zîrek",
+   "cinsiyet": "erkek",
+   "anlam": "Zeki, çalışkan, çevik"
+  },
+  {
+   "ad": "Rêber",
+   "cinsiyet": "erkek",
+   "anlam": "Rehber, yol gösteren"
+  },
+  {
+   "ad": "Rêzan",
+   "cinsiyet": "erkek",
+   "anlam": "Yol bilen, öncü"
+  },
+  {
+   "ad": "Aram",
+   "cinsiyet": "erkek",
+   "anlam": "Huzur, sükûnet"
+  },
+  {
+   "ad": "Welat",
+   "cinsiyet": "erkek",
+   "anlam": "Yurt, memleket"
+  },
+  {
+   "ad": "Birûsk",
+   "cinsiyet": "erkek",
+   "anlam": "Şimşek, yıldırım"
+  }
+ ]
+}

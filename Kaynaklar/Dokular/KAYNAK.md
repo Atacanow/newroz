@@ -10,3 +10,9 @@ All photo textures here are from [Poly Haven](https://polyhaven.com) and license
 
 `diff` is the colour map, `nor` the OpenGL normal map, and `arm` packs ambient occlusion (red), roughness (green) and metalness (blue). Colour variants are made at load time with a CSS filter (`src/world/textures.ts`).
 Fabric, ablak stone, wood, kilim and the other textures are generated in code.
+
+## Unreal'a aktarırken
+
+- Unreal WebP içe aktarmayabilir: dosyayı önce PNG'ye çevir ya da [Poly Haven](https://polyhaven.com)'dan aynı dokunun PNG/EXR halini indir (CC0, yeniden dağıtılabilir).
+- `nor` dosyaları **OpenGL** normal haritasıdır. Unreal DirectX biçimini bekler: dokunun ayarlarında **Flip Green Channel** seçeneğini aç.
+- `arm` dokusunda **sRGB** kapalı olmalı (AO, pürüz ve metallik renk değil veri taşır).

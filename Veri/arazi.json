@@ -1,0 +1,16 @@
+{
+ "dosya": "arazi_1009.r16",
+ "boyut": 1009,
+ "aralikMetre": 2,
+ "merkez": [
+  0,
+  0
+ ],
+ "yukseklikAraligiMetre": [
+  -40,
+  88
+ ],
+ "olculenEnDusuk": -19,
+ "olculenEnYuksek": 54.9,
+ "unrealIcin": "Landscape import: 1009x1009, Scale X/Y = 200, Scale Z = 25.00 (yükseklik aralığı 128 m), Location Z = 2400 cm"
+}

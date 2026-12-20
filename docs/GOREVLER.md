@@ -1,5 +1,7 @@
 # Görev Listesi
 
+> ℹ️ Bu listedeki görevler web sürümü (Three.js) için yazıldı. Hikâye, tarih, ses ve tasarım görevleri Unreal'da da geçerli; dosya adları (`src/...`) ve teknik adımlar ise eski sürüme ait. Görevler Unreal'a göre güncelleniyor.
+
 > 🗂️ Görevlerin durumu (Yapılacak / Yapılıyor / İncelemede / Bitti): **[Proje panosu](https://github.com/orgs/HappyHackingSpace/projects/21)**
 >
 > 📌 Kısa liste ve görev alma kuralları: **[Görev Panosu (#69)](https://github.com/HappyHackingSpace/newroz/issues/69)**. Görevler kimseye atanmadı; isteyen istediğini alır.

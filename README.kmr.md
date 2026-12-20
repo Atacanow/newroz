@@ -2,6 +2,8 @@
 
 [Türkçe](README.md) · Kurmancî
 
+> ⚠️ **Not (Türkçe):** Oyun Unreal Engine 5'e geçti. Bu sayfanın kurulum kısmı hâlâ eski web sürümünü anlatıyor; güncel kurulum için [Türkçe README](README.md#başlarken)'ye bak. Kurmancî çeviriye yardım etmek istersen issue aç.
+
 **Newroz** lîstika gerokê ya 3D û çavkaniya vekirî ya civaka [Happy Hacking Space](https://github.com/HappyHackingSpace) e.
 Lîstik li Mezopotamyayê, li **Diyarbakır Sur İçi**, di nav sûrên bazalta reş de derbas dibe û efsaneya **Kawayê Hesinker û Dehaqê zalim** vedibêje.
 Çîrok, cih û karakter: [docs/HIKAYE.md](docs/HIKAYE.md) ([belgeya zindî #70](https://github.com/HappyHackingSpace/newroz/issues/70)) · Vîzyona lîstikê: [docs/NOTLAR.md](docs/NOTLAR.md) · Çawa hat çêkirin: [docs/GELISTIRME_SURECI.md](docs/GELISTIRME_SURECI.md) · Erkên ji bo beşdariyê: [docs/GOREVLER.md](docs/GOREVLER.md)

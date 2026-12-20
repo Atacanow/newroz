@@ -1,5 +1,7 @@
 # Newroz'u Nasıl Yaptım? Geliştirme Süreci
 
+> ℹ️ Bu belge oyunun **Three.js ile yapılan ilk web sürümünü** anlatıyor. O sürümün kodu [`web-surum`](https://github.com/HappyHackingSpace/newroz/tree/web-surum) dalında. Oyun artık Unreal Engine 5 ile geliştiriliyor.
+
 > Hazırlayan: [yakupturhan0](https://github.com/yakupturhan0)
 
 Bu belgede Newroz'un ilk sürümünü **hangi yoldan ilerleyerek, hangi kararları alarak ve hangi sorunları çözerek** yaptığımı adım adım anlatıyorum.

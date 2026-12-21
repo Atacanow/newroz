@@ -1,0 +1,105 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "SurKit.generated.h"
+
+class AActor;
+class UMaterialInterface;
+class UStaticMesh;
+
+/** Kit parts the builders ask for. Each mesh is a metre across, so an instance's scale is its size in metres. */
+namespace SurPart
+{
+	inline const FName Cube("Cube");
+	inline const FName Cylinder("Cylinder");
+	/** The curved top of a pointed arch opening: the two spandrels, a metre wide and SurPart::ArchRise tall. */
+	inline const FName ArchHead("ArchHead");
+
+	/** Height of the arch head over its width. */
+	constexpr double ArchRise = 0.625;
+}
+
+/** What a builder is made of: the kit meshes, the surfaces, and how its instances are grouped. */
+USTRUCT(BlueprintType)
+struct NEWROZ_API FSurKitSettings
+{
+	GENERATED_BODY()
+
+	/** Kit meshes by the part names in SurPart. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kit")
+	TMap<FName, TObjectPtr<UStaticMesh>> Parts;
+
+	/** Surfaces by the names the builders ask for; each builder lists its own. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kit")
+	TMap<FName, TObjectPtr<UMaterialInterface>> Materials;
+
+	/**
+	 * Instances are grouped into square cells this wide (cm). Phones cull whole components,
+	 * not single instances, so one group for the whole city would always draw all of it.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kit", meta = (ClampMin = "100"))
+	double CellSize = 10000.0;
+
+	/** Parts no bigger than a metre cast no shadow and stop drawing beyond this distance (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kit")
+	double DetailCullDistance = 30000.0;
+};
+
+/**
+ * Lays a structure out as instances of the kit meshes: one instanced component per part,
+ * surface and cell, so a whole district costs a handful of draw calls. The components are
+ * saved with the level; nothing is generated while the game runs.
+ */
+class NEWROZ_API FSurKit
+{
+public:
+	/** Starts a build on Owner and removes what an earlier build left there. */
+	FSurKit(AActor* InOwner, const FSurKitSettings& InSettings);
+
+	/** Adds one instance. Transform is relative to the owner; its scale is the part's size in metres. */
+	void Add(FName Part, FName Material, const FTransform& Transform, bool bSolid);
+
+	/** Creates the components. Call once, after everything is added. */
+	void Finish();
+
+private:
+	/** Part, surface, cell, solid, detail. */
+	using FPool = TTuple<FName, FName, FIntPoint, bool, bool>;
+
+	AActor* Owner;
+	const FSurKitSettings& Settings;
+	TMap<FPool, TArray<FTransform>> Pools;
+};
+
+/**
+ * A local frame on the plan, as the web version's building recipes use it: lengths in metres,
+ * Y up, local +Z the front of the building, Rot turning it about the vertical the way three.js does.
+ */
+struct NEWROZ_API FSurPlace
+{
+	FSurKit& Kit;
+	double X = 0;
+	double Z = 0;
+	double Rot = 0;
+	double Y = 0;
+
+	/** Position in Unreal units, relative to the owner, of a local point. */
+	FVector At(double LX, double LY, double LZ) const;
+	/** Plan position of a local point. */
+	FVector2D Ground(double LX, double LZ) const;
+
+	/** Box standing on LY. */
+	void Box(double W, double H, double D, FName Material, double LX, double LY, double LZ, double Ry = 0) const;
+	/** Cylinder standing on LY. */
+	void Cyl(double R, double H, FName Material, double LX, double LY, double LZ) const;
+	/**
+	 * Wall pierced by Count pointed arches, centred on LX/LZ, standing on LY and running
+	 * along local X (turned by Ry). Each opening is ArchW wide and ArchH high.
+	 */
+	void Arches(double Width, double Height, double Depth, double ArchW, double ArchH, int32 Count, FName Material,
+		double LX, double LY, double LZ, double Ry = 0) const;
+
+private:
+	/** Places a part whose mesh origin sits Lift above its base. */
+	void Part(FName Name, FName Material, const FVector& Size, double LX, double LY, double LZ, double Ry, double Lift) const;
+};

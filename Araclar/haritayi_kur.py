@@ -5,7 +5,7 @@ Editörde: Tools → Execute Python Script → bu dosya.
 Komut satırından:
   UnrealEditor-Cmd.exe Newroz.uproject -ExecutePythonScript="Araclar/haritayi_kur.py" -unattended -nosplash
 
-Harita /Game/Haritalar/SurIci olarak kaydedilir. Var olan harita silinip baştan kurulur.
+Harita /Game/Haritalar/SurIci olarak kaydedilir. Rerunning replaces only the actors this script made.
 Web sürümünün ölçüleri kullanılır: sur 12 m yüksek, 3,2 m kalın; burçlar 15-19 m.
 Koordinat: Unreal X = x * 100, Y = z * 100, Z = y * 100 (cm).
 """
@@ -77,7 +77,6 @@ def renk_ornegi(ad, r, g, b, puruz=0.85):
 
 ANA = ana_malzeme()
 BAZALT = renk_ornegi("Bazalt", 0.045, 0.042, 0.04)
-BURC = renk_ornegi("BazaltBurc", 0.06, 0.055, 0.05)
 TOPRAK = renk_ornegi("Toprak", 0.32, 0.26, 0.18)
 YOL = renk_ornegi("Yol", 0.18, 0.17, 0.16)
 SU = renk_ornegi("Su", 0.03, 0.12, 0.16, 0.1)
@@ -86,8 +85,15 @@ ISARET = renk_ornegi("Isaret", 0.9, 0.35, 0.05, 0.5)
 
 
 # --- Yardımcılar -------------------------------------------------------------
+def mesh_aktor(mesh, konum, rot=unreal.Rotator(0, 0, 0)):
+    # spawn_actor_from_object returns None when run headless (-run=pythonscript)
+    a = aktorler.spawn_actor_from_class(unreal.StaticMeshActor, konum, rot)
+    a.static_mesh_component.set_static_mesh(mesh)
+    return a
+
+
 def kutu(ad, klasor, merkez, boyut_m, yaw=0.0, malzeme=BAZALT):
-    a = aktorler.spawn_actor_from_object(KUP, merkez, unreal.Rotator(0, 0, yaw))
+    a = mesh_aktor(KUP, merkez, unreal.Rotator(0, 0, yaw))
     a.set_actor_label(ad)
     a.set_folder_path(klasor)
     a.set_actor_scale3d(unreal.Vector(*boyut_m))  # küp 1 m, ölçek = metre
@@ -102,14 +108,6 @@ def duvar(ad, klasor, ax, az, bx, bz, yukseklik=SUR_Y, kalinlik=SUR_K, malzeme=B
         return
     yaw = math.degrees(math.atan2(dz, dx))
     kutu(ad, klasor, cm((ax + bx) / 2, (az + bz) / 2, taban + yukseklik / 2), (boy, kalinlik, yukseklik), yaw, malzeme)
-
-
-def burc(ad, x, z, yaricap, yukseklik):
-    a = aktorler.spawn_actor_from_object(SILINDIR, cm(x, z, yukseklik / 2))
-    a.set_actor_label(ad)
-    a.set_folder_path("Sur/Burclar")
-    a.set_actor_scale3d(unreal.Vector(yaricap * 2, yaricap * 2, yukseklik))
-    a.static_mesh_component.set_material(0, BURC)
 
 
 def etiket(ad, x, z, y, metin, klasor="Yerler"):
@@ -127,10 +125,27 @@ def etiket(ad, x, z, y, metin, klasor="Yerler"):
     return t
 
 
-# --- Haritayı baştan kur ------------------------------------------------------
+# --- Rebuild what this script owns -------------------------------------------
+# Actors this script spawns carry KURULAN, so a rerun replaces only those and keeps what was
+# added by hand or by other scripts (Landscape, water, crowd spawners).
+KURULAN = "haritayi_kur"
+
+
+def bizim(a):
+    return a.actor_has_tag(KURULAN)
+
+
 if unreal.EditorAssetLibrary.does_asset_exist(HARITA):
-    unreal.EditorAssetLibrary.delete_asset(HARITA)
-seviye.new_level(HARITA)
+    seviye.load_level(HARITA)
+    eski = aktorler.get_all_level_actors()
+    # A map from before the tag existed holds only generated actors, so all of them go
+    etiketli = any(bizim(a) for a in eski)
+    for a in eski:
+        if bizim(a) or not etiketli:
+            aktorler.destroy_actor(a)
+else:
+    seviye.new_level(HARITA)
+korunan = set(a.get_path_name() for a in aktorler.get_all_level_actors())
 
 # Işık ve gökyüzü: güneş, atmosfer, gökyüzü ışığı, sis, bulutlar
 gunes = aktorler.spawn_actor_from_class(unreal.DirectionalLight, cm(0, 0, 30), unreal.Rotator(0, -38, 135))
@@ -147,52 +162,37 @@ gok.light_component.set_editor_property("real_time_capture", True)
 gok.light_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
 
 # Zemin: 3 km'lik düz toprak (arazi daha sonra Veri/arazi_1009.r16'dan Landscape olarak gelecek)
-zemin = aktorler.spawn_actor_from_object(DUZLEM, cm(0, 0, 0))
+zemin = mesh_aktor(DUZLEM, cm(0, 0, 0))
 zemin.set_actor_label("Zemin")
 zemin.set_folder_path("Arazi")
 zemin.set_actor_scale3d(unreal.Vector(3000, 3000, 1))
 zemin.static_mesh_component.set_material(0, TOPRAK)
 
-# Dış sur: her kenar bir duvar, her köşe bir burç; kapı kenarlarında ortada boşluk
-sur = H["disSur"]
-kapi_kenari = {k["edge"]: k for k in H["kapilar"]}
-buyuk = set(H["buyukBurclar"])
-for i, (ax, az) in enumerate(sur):
-    bx, bz = sur[(i + 1) % len(sur)]
-    if i in kapi_kenari:
-        mx, mz = (ax + bx) / 2, (az + bz) / 2
-        boy = math.hypot(bx - ax, bz - az)
-        ux, uz = (bx - ax) / boy, (bz - az) / boy
-        y = KAPI_G / 2
-        duvar(f"Sur_{i:02d}a", "Sur/Duvarlar", ax, az, mx - ux * y, mz - uz * y)
-        duvar(f"Sur_{i:02d}b", "Sur/Duvarlar", mx + ux * y, mz + uz * y, bx, bz)
-        # kapının üstündeki kemer: boşluğun üstünü kapatan 4 m'lik lento
-        duvar(f"Kapi_{kapi_kenari[i]['id']}", "Sur/Kapilar", mx - ux * y, mz - uz * y, mx + ux * y, mz + uz * y, 4.0, SUR_K + 0.6, BURC, SUR_Y - 3.0)
-        etiket(kapi_kenari[i]["id"], mx, mz, SUR_Y + 6, kapi_kenari[i]["name"], "Sur/Kapilar")
-    else:
-        duvar(f"Sur_{i:02d}", "Sur/Duvarlar", ax, az, bx, bz)
-    burc(f"Burc_{i:02d}", ax, az, 9.5 if i in buyuk else 6.0, 19.0 if i in buyuk else 15.0)
-
-# İçkale suru (kapısı İçkale Kapısı / Artuklu Kemeri)
-ic = H["ickaleSuru"]
-kapi = H["ickaleKapisi"]
-for i in range(len(ic) - 1):
-    ax, az = ic[i]
-    bx, bz = ic[i + 1]
-    boy = math.hypot(bx - ax, bz - az)
-    ux, uz = (bx - ax) / boy, (bz - az) / boy
-    t = (kapi["x"] - ax) * ux + (kapi["z"] - az) * uz
-    if 0 < t < boy and abs((kapi["x"] - ax) * uz - (kapi["z"] - az) * ux) < 3:
-        y = KAPI_G / 2
-        duvar(f"Ickale_{i}a", "Sur/Ickale", ax, az, ax + ux * (t - y), az + uz * (t - y), 10)
-        duvar(f"Ickale_{i}b", "Sur/Ickale", ax + ux * (t + y), az + uz * (t + y), bx, bz, 10)
-        etiket("ickaleKapi", kapi["x"], kapi["z"], 14, "İçkale Kapısı")
-    else:
-        duvar(f"Ickale_{i}", "Sur/Ickale", ax, az, bx, bz, 10)
+# Walls: one SurWalls actor lays out the outer wall, its towers and gates and the citadel wall
+# from the plan, as instances of the building kit that Araclar/build_kit.py makes
+plan = unreal.SurPlan()
+plan.set_editor_property("outer_wall", [unreal.Vector2D(x, z) for x, z in H["disSur"]])
+plan.set_editor_property("major_towers", H["buyukBurclar"])
+plan.set_editor_property("gate_edges", [k["edge"] for k in H["kapilar"]])
+plan.set_editor_property("gate_width", KAPI_G)
+plan.set_editor_property("citadel_wall", [unreal.Vector2D(x, z) for x, z in H["ickaleSuru"]])
+plan.set_editor_property("citadel_gate", unreal.Vector2D(H["ickaleKapisi"]["x"], H["ickaleKapisi"]["z"]))
+kit = unreal.SurKitSettings()
+kit.set_editor_property("parts", {"Cube": KUP, "Cylinder": SILINDIR, "ArchHead": unreal.load_asset("/Game/Modeller/Kit/SM_ArchHead")})
+kit.set_editor_property("materials", {name: unreal.load_asset(f"/Game/Malzemeler/MI_{name}") for name in ("Basalt", "DarkBasalt", "Limestone", "Wood")})
+walls = aktorler.spawn_actor_from_class(unreal.SurWalls, cm(0, 0, 0))
+walls.set_actor_label("SurWalls")
+walls.set_folder_path("Sur")
+walls.set_editor_property("plan", plan)
+walls.set_editor_property("kit", kit)
+walls.rebuild()
+for k in H["kapilar"]:
+    etiket(k["id"], k["konum"]["x"], k["konum"]["z"], SUR_Y + 6, k["name"], "Sur/Kapilar")
+etiket("ickaleKapi", H["ickaleKapisi"]["x"], H["ickaleKapisi"]["z"], 14, "İçkale Kapısı")
 
 # Amida Höyük: İçkale'deki tepe (basık silindir)
 hy = H["hoyuk"]
-hoyuk = aktorler.spawn_actor_from_object(SILINDIR, cm(hy["x"], hy["z"], hy["h"] / 2))
+hoyuk = mesh_aktor(SILINDIR, cm(hy["x"], hy["z"], hy["h"] / 2))
 hoyuk.set_actor_label("AmidaHoyuk")
 hoyuk.set_folder_path("Arazi")
 hoyuk.set_actor_scale3d(unreal.Vector(hy["r"] * 2, hy["r"] * 2, hy["h"]))
@@ -225,6 +225,10 @@ dy = H["yerler"]["dortYol"]
 # Dört Yol'un 15 m güneyinde, kuzeye (Dağ Kapı'ya) bakarak başla
 bas = aktorler.spawn_actor_from_class(unreal.PlayerStart, cm(dy["x"], dy["z"] + 15, 1.2), unreal.Rotator(0, 0, -90))
 bas.set_actor_label("OyuncuBaslangici")
+
+for a in aktorler.get_all_level_actors():
+    if a.get_path_name() not in korunan:
+        a.set_editor_property("tags", list(a.tags) + [KURULAN])
 
 seviye.save_current_level()
 unreal.log("Newroz: SurIci haritası kuruldu ve kaydedildi.")

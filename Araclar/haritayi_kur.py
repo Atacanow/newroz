@@ -31,6 +31,9 @@ KUP = unreal.load_asset("/Engine/BasicShapes/Cube.Cube")
 SILINDIR = unreal.load_asset("/Engine/BasicShapes/Cylinder.Cylinder")
 DUZLEM = unreal.load_asset("/Engine/BasicShapes/Plane.Plane")
 
+# Türkçe ve Kurmancî harfli etiket yazı tipi (Araclar/yazitipi_kur.py üretir). Yoksa motorun yazı tipi kalır; ş, ı, ê görünmez.
+ETIKET_YAZITIPI = unreal.load_asset("/Game/Arayuz/Yazitipleri/Font_NotoSans_Etiket")
+
 aktorler = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 seviye = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 varliklar = unreal.AssetToolsHelpers.get_asset_tools()
@@ -118,6 +121,8 @@ def etiket(ad, x, z, y, metin, klasor="Yerler"):
     yazi.set_editor_property("world_size", 220.0)
     yazi.set_editor_property("horizontal_alignment", unreal.HorizTextAligment.EHTA_CENTER)
     yazi.set_editor_property("text_render_color", unreal.Color(255, 210, 80, 255))
+    if ETIKET_YAZITIPI:
+        yazi.set_font(ETIKET_YAZITIPI)
     yazi.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     return t
 

@@ -2,8 +2,6 @@
 
 namespace
 {
-	using namespace SurWall;
-
 	const FName Basalt("Basalt");
 	const FName DarkBasalt("DarkBasalt");
 	const FName Limestone("Limestone");
@@ -25,7 +23,7 @@ namespace
 		for (int32 I = 0; I < Merlons; ++I)
 		{
 			const double Angle = I * UE_TWO_PI / Merlons;
-			Ground.Box(1.15, MerlonHeight, 0.75, Basalt, At.X + FMath::Sin(Angle) * (R - 0.3), H, At.Y + FMath::Cos(Angle) * (R - 0.3), Angle);
+			Ground.Box(1.15, SurWall::MerlonHeight, 0.75, Basalt, At.X + FMath::Sin(Angle) * (R - 0.3), H, At.Y + FMath::Cos(Angle) * (R - 0.3), Angle);
 		}
 	}
 
@@ -52,10 +50,13 @@ namespace
 		}
 		// Merlons stand on the outer edge, which is local +Z or -Z depending on how the wall runs
 		const double OutSide = FVector2D::DotProduct(Stretch.Ground(0, 1) - Mid, Out) > 0 ? 1 : -1;
-		const int32 Merlons = FMath::FloorToInt32(Length / MerlonStep);
+		const int32 Merlons = FMath::FloorToInt32(Length / SurWall::MerlonStep);
+		const double Edge = OutSide * (T / 2 - 0.35);
+		// The gaps between merlons are wide enough to walk through, so a parapet closes them
+		Stretch.Box(Length, SurWall::ParapetHeight, 0.75, Basalt, 0, H, Edge);
 		for (int32 I = 0; I < Merlons; ++I)
 		{
-			Stretch.Box(1.15, MerlonHeight, 0.75, Basalt, ((I + 0.5) / Merlons - 0.5) * Length, H, OutSide * (T / 2 - 0.35));
+			Stretch.Box(1.15, SurWall::MerlonHeight, 0.75, Basalt, ((I + 0.5) / Merlons - 0.5) * Length, H + SurWall::ParapetHeight, Edge);
 		}
 		return Out;
 	}
@@ -64,11 +65,11 @@ namespace
 	void Gate(FSurKit& Kit, const FVector2D& Centre, const FVector2D& Along, double Width, double H, double T)
 	{
 		const FSurPlace Gate{Kit, Centre.X, Centre.Y, YawOf(Along)};
-		Gate.Arches(Width, H, T + 1.6, GateArchWidth, GateArchHeight, 1, Basalt, 0, 0, 0);
+		Gate.Arches(Width, H, T + 1.6, SurWall::GateArchWidth, SurWall::GateArchHeight, 1, Basalt, 0, 0, 0);
 		// Inscription panel over the arch, on both faces
 		for (const int32 Side : {-1, 1})
 		{
-			Gate.Box(4.2, 1.1, 0.3, Limestone, 0, GateArchHeight + 0.5, Side * (T / 2 + 0.85));
+			Gate.Box(4.2, 1.1, 0.3, Limestone, 0, SurWall::GateArchHeight + 0.5, Side * (T / 2 + 0.85));
 		}
 		// The wooden leaves stand open, swung back into the city
 		for (const int32 Side : {-1, 1})
@@ -93,7 +94,7 @@ void ASurWalls::Rebuild()
 	FSurKit Builder(this, Kit);
 	const FSurPlace Ground{Builder};
 	const FVector2D Inside = Plan.Centre();
-	const double GateBlock = Plan.GateWidth + 2 * GatePier;
+	const double GateBlock = Plan.GateWidth + 2 * SurWall::GatePier;
 
 	const int32 Corners = Plan.OuterWall.Num();
 	for (int32 I = 0; I < Corners; ++I)
@@ -101,29 +102,29 @@ void ASurWalls::Rebuild()
 		const FVector2D A = Plan.OuterWall[I];
 		const FVector2D B = Plan.OuterWall[(I + 1) % Corners];
 		const bool bMajor = Plan.MajorTowers.Contains(I);
-		Tower(Ground, A, bMajor ? MajorTowerRadius : CornerTowerRadius, bMajor ? MajorTowerHeight : CornerTowerHeight);
+		Tower(Ground, A, bMajor ? SurWall::MajorTowerRadius : SurWall::CornerTowerRadius, bMajor ? SurWall::MajorTowerHeight : SurWall::CornerTowerHeight);
 
 		const double Length = FVector2D::Distance(A, B);
 		const FVector2D Dir = (B - A) / Length;
 		if (Plan.GateEdges.Contains(I))
 		{
 			const FVector2D Mid = (A + B) * 0.5;
-			Wall(Builder, A, Mid - Dir * GateBlock / 2, Height, Thickness, Inside);
-			Wall(Builder, Mid + Dir * GateBlock / 2, B, Height, Thickness, Inside);
-			Gate(Builder, Mid, Dir, GateBlock, GatehouseHeight, Thickness);
+			Wall(Builder, A, Mid - Dir * GateBlock / 2, SurWall::Height, SurWall::Thickness, Inside);
+			Wall(Builder, Mid + Dir * GateBlock / 2, B, SurWall::Height, SurWall::Thickness, Inside);
+			Gate(Builder, Mid, Dir, GateBlock, SurWall::GatehouseHeight, SurWall::Thickness);
 			for (const int32 Side : {-1, 1})
 			{
-				Tower(Ground, Mid + Dir * Side * (GateBlock / 2 + GateTowerGap), GateTowerRadius, GateTowerHeight);
+				Tower(Ground, Mid + Dir * Side * (GateBlock / 2 + SurWall::GateTowerGap), SurWall::GateTowerRadius, SurWall::GateTowerHeight);
 			}
 			continue;
 		}
 
-		const FVector2D Out = Wall(Builder, A, B, Height, Thickness, Inside);
+		const FVector2D Out = Wall(Builder, A, B, SurWall::Height, SurWall::Thickness, Inside);
 		// The real walls carry 82 towers; long stretches get smaller ones between the corners
-		const int32 Extra = FMath::FloorToInt32(Length / MidTowerSpacing);
+		const int32 Extra = FMath::FloorToInt32(Length / SurWall::MidTowerSpacing);
 		for (int32 K = 1; K <= Extra; ++K)
 		{
-			Tower(Ground, A + (B - A) * (double(K) / (Extra + 1)) + Out * MidTowerOffset, MidTowerRadius, MidTowerHeight);
+			Tower(Ground, A + (B - A) * (double(K) / (Extra + 1)) + Out * SurWall::MidTowerOffset, SurWall::MidTowerRadius, SurWall::MidTowerHeight);
 		}
 	}
 
@@ -137,15 +138,15 @@ void ASurWalls::Rebuild()
 			Tower(Ground, A, 4.4, 11.5);
 		}
 		const FVector2D Gap = Plan.CitadelGate;
-		if (FVector2D::Distance(Gap, FMath::ClosestPointOnSegment2D(Gap, A, B)) > CitadelThickness)
+		if (FVector2D::Distance(Gap, FMath::ClosestPointOnSegment2D(Gap, A, B)) > SurWall::CitadelThickness)
 		{
-			Wall(Builder, A, B, CitadelHeight, CitadelThickness, Inside);
+			Wall(Builder, A, B, SurWall::CitadelHeight, SurWall::CitadelThickness, Inside);
 			continue;
 		}
 		const FVector2D Dir = (B - A).GetSafeNormal();
-		Wall(Builder, A, Gap - Dir * GateBlock / 2, CitadelHeight, CitadelThickness, Inside);
-		Wall(Builder, Gap + Dir * GateBlock / 2, B, CitadelHeight, CitadelThickness, Inside);
-		Gate(Builder, Gap, Dir, GateBlock, CitadelHeight + 2, CitadelThickness);
+		Wall(Builder, A, Gap - Dir * GateBlock / 2, SurWall::CitadelHeight, SurWall::CitadelThickness, Inside);
+		Wall(Builder, Gap + Dir * GateBlock / 2, B, SurWall::CitadelHeight, SurWall::CitadelThickness, Inside);
+		Gate(Builder, Gap, Dir, GateBlock, SurWall::CitadelHeight + 2, SurWall::CitadelThickness);
 		for (const int32 Side : {-1, 1})
 		{
 			Tower(Ground, Gap + Dir * Side * (GateBlock / 2 + 1.2), 3.8, 11.0);

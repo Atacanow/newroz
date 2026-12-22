@@ -8,9 +8,11 @@ namespace SurWall
 {
 	inline constexpr double Height = 12.0;
 	inline constexpr double Thickness = 3.2;
-	/** A merlon every MerlonStep along the outer edge, MerlonHeight above the wall walk. */
+	/** A merlon every MerlonStep along the outer edge, MerlonHeight above the parapet. */
 	inline constexpr double MerlonStep = 2.3;
 	inline constexpr double MerlonHeight = 1.05;
+	/** Solid course under the merlons along the outer edge of the wall walk. */
+	inline constexpr double ParapetHeight = 1.0;
 
 	inline constexpr double CornerTowerRadius = 6.0;
 	inline constexpr double CornerTowerHeight = 15.0;

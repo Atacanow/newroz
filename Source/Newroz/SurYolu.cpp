@@ -313,7 +313,7 @@ void USurYoluKurucu::OnWorldBeginPlay(UWorld& Dunya)
 	{
 		return;
 	}
-	for (TActorIterator<ASurYolu> It(&Dunya); It; ++It)
+	if (TActorIterator<ASurYolu>(&Dunya))
 	{
 		return;   // haritaya elle konmuş
 	}

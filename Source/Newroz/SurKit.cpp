@@ -12,9 +12,6 @@ namespace
 	/** Marks the components a build made, so the next build replaces only those. */
 	const FName KitTag("SurKit");
 
-	/** Nothing that starts above this (m) can be touched from the ground, so it gets no collision. */
-	constexpr double Reach = 3.5;
-
 	/** three.js rotation about the vertical axis, on the plan. */
 	FVector2D Turn(double X, double Z, double Angle)
 	{
@@ -43,6 +40,11 @@ void FSurKit::Add(FName Part, FName Material, const FTransform& Transform, bool 
 	const FIntPoint Cell(FMath::FloorToInt32(Location.X / Settings.CellSize), FMath::FloorToInt32(Location.Y / Settings.CellSize));
 	const bool bDetail = Transform.GetScale3D().GetAbsMax() <= 1.0;
 	Pools.FindOrAdd(FPool(Part, Material, Cell, bSolid, bDetail)).Add(Transform);
+}
+
+bool FSurKit::IsSolid(FName Part, double Base) const
+{
+	return Base < Settings.SolidBelow && (Part == SurPart::Cube || Part == SurPart::Cylinder);
 }
 
 void FSurKit::Finish()
@@ -93,9 +95,8 @@ FVector FSurPlace::At(double LX, double LY, double LZ) const
 
 void FSurPlace::Part(FName Name, FName Material, const FVector& Size, double LX, double LY, double LZ, double Ry, double Lift) const
 {
-	const bool bSolid = LY < Reach && (Name == SurPart::Cube || Name == SurPart::Cylinder);
 	// Unreal's yaw turns the other way from three.js's rotation about the vertical
-	Kit.Add(Name, Material, FTransform(FRotator(0, -FMath::RadiansToDegrees(Rot + Ry), 0), At(LX, LY + Lift, LZ), Size), bSolid);
+	Kit.Add(Name, Material, FTransform(FRotator(0, -FMath::RadiansToDegrees(Rot + Ry), 0), At(LX, LY + Lift, LZ), Size), Kit.IsSolid(Name, LY));
 }
 
 void FSurPlace::Box(double W, double H, double D, FName Material, double LX, double LY, double LZ, double Ry) const

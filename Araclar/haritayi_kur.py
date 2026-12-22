@@ -192,6 +192,8 @@ walls = aktorler.spawn_actor_from_class(unreal.SurWalls, cm(0, 0, 0))
 walls.set_actor_label("SurWalls")
 walls.set_folder_path("Sur")
 walls.set_editor_property("plan", plan)
+# The wall tops are walked on, so the merlons up there must block too
+kit.set_editor_property("solid_below", 100.0)
 walls.set_editor_property("kit", kit)
 walls.rebuild()
 for k in H["kapilar"]:

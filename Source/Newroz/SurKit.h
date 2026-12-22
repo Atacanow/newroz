@@ -40,6 +40,13 @@ struct NEWROZ_API FSurKitSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kit", meta = (ClampMin = "100"))
 	double CellSize = 10000.0;
 
+	/**
+	 * Cubes and cylinders that start below this height (m) block movement; higher ones cannot be
+	 * touched from the ground and get no collision. Raise it for anything the player can climb.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kit")
+	double SolidBelow = 3.5;
+
 	/** Parts no bigger than a metre cast no shadow and stop drawing beyond this distance (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kit")
 	double DetailCullDistance = 30000.0;
@@ -58,6 +65,9 @@ public:
 
 	/** Adds one instance. Transform is relative to the owner; its scale is the part's size in metres. */
 	void Add(FName Part, FName Material, const FTransform& Transform, bool bSolid);
+
+	/** Whether a part of this kind blocks movement when it starts Base metres above its place's ground. */
+	bool IsSolid(FName Part, double Base) const;
 
 	/** Creates the components. Call once, after everything is added. */
 	void Finish();

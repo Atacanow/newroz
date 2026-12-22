@@ -4,6 +4,8 @@
 #include "GameFramework/HUD.h"
 #include "NewrozHUD.generated.h"
 
+class AFotografModu;
+
 /**
  * Ekran yazıları: sol üstte tuşlar, altta etkileşim ("E: Rojîn ile konuş") ve konuşma satırı.
  * Şimdilik Canvas ile çiziliyor; ana menü ve ayarlar gelince UMG'ye taşınabilir (#140).
@@ -18,9 +20,20 @@ public:
 	/** Telefonda görev kutusuna dokununca görev listesi açılır. */
 	virtual void NotifyHitBoxClick(FName BoxName) override;
 
+	/** Bu oyuncunun fotoğraf modu (P). */
+	AFotografModu* GetFotografModu() const { return Foto; }
+
+protected:
+	virtual void BeginPlay() override;
+
 private:
-	void Yaz(const FString& Metin, float X, float Y, const FLinearColor& Renk, UFont* Yazi, float Olcek, bool bOrtala);
+	UPROPERTY(Transient)
+	TObjectPtr<AFotografModu> Foto;
+
+	/** Fotoğraf modunda ayarlar paneli ve çekim bildirimi. */
+	void FotoPaneli(float Olcek);
 	void Kutu(float X, float Y, float G, float Y2, const FLinearColor& Renk);
+	void Yaz(const FString& Metin, float X, float Y, const FLinearColor& Renk, UFont* Yazi, float Olcek, bool bOrtala);
 	/** Metni verilen genişliğe sığacak satırlara böler. */
 	TArray<FString> Sar(const FString& Metin, UFont* Yazi, float Olcek, float Genislik) const;
 	float SatirYuksekligi(UFont* Yazi, float Olcek) const;

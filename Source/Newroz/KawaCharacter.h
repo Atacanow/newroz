@@ -34,6 +34,9 @@ public:
 	/** Önündeki şeyle etkileşir (E). */
 	void Etkiles();
 
+	/** Karakterin tuşlarını açar ya da kapatır (fotoğraf modunda kamera aynı tuşları kullanır). */
+	void TuslariAc(bool bAcik);
+
 	/** Yakındaki etkileşimli şey (yoksa null). */
 	AActor* GetOdak() const { return Odak.Get(); }
 	const FText& GetKonusan() const { return Konusan; }

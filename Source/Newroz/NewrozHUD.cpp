@@ -74,11 +74,13 @@ void ANewrozHUD::DrawHUD()
 		Yaz(Kawa->GetKonusma().ToString(), G * 0.5f, Y * 0.88f, FLinearColor::White, Buyuk, 1.1f * Olcek, true);
 	}
 
-	// Fotoğraf modu ipucu (sağ alt)
+#if !(PLATFORM_ANDROID || PLATFORM_IOS)
+	// Fotoğraf modu ipucu (sağ alt); telefonda P tuşu olmadığından gösterilmez
 	if (Foto)
 	{
 		Yaz(TEXT("P: fotoğraf modu"), G - 190.f * Olcek, Y - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.2f * Olcek, false);
 	}
+#endif
 }
 
 void ANewrozHUD::FotoPaneli(float Olcek)

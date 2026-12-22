@@ -23,6 +23,8 @@ AKitKarakter::AKitKarakter()
 	GetMesh()->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// Kameranın önünden biri geçince kamera Kawa'nın ensesine yapışmasın
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 }
 
 void AKitKarakter::OnConstruction(const FTransform& Transform)

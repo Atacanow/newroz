@@ -28,6 +28,12 @@ public:
 	/** Ekranın altında bir konuşma satırı gösterir (kim, ne dedi, kaç saniye). */
 	void Soyle(const FText& Kim, const FText& Soz, float Sure = 4.f);
 
+	/** Halaya başlar ya da bırakır; yakındaki halk da uyar. */
+	void Halay();
+
+	/** Önündeki şeyle etkileşir (E). */
+	void Etkiles();
+
 	/** Yakındaki etkileşimli şey (yoksa null). */
 	AActor* GetOdak() const { return Odak.Get(); }
 	const FText& GetKonusan() const { return Konusan; }
@@ -71,7 +77,5 @@ private:
 	void Zipla();
 	void Yuvarlan();
 	void Vur();
-	void Halay();
-	void Etkiles();
 	void OdagiBul();
 };

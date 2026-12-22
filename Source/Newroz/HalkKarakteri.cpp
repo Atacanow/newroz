@@ -80,6 +80,7 @@ void AHalkKarakteri::BeginPlay()
 
 void AHalkKarakteri::DurumaGec(EDurum Yeni, float Sure)
 {
+	if (Durum == EDurum::AteseKos) GetCharacterMovement()->MaxWalkSpeed = YurumeHizi;
 	Durum = Yeni;
 	DurumSure = Sure;
 	switch (Durum)
@@ -89,6 +90,7 @@ void AHalkKarakteri::DurumaGec(EDurum Yeni, float Sure)
 	case EDurum::Sohbet: Dongu(TEXT("Idle_Talking_Loop")); break;
 	case EDurum::Konus: Dongu(TEXT("Idle_Talking_Loop")); break;
 	case EDurum::Halay: Dongu(TEXT("Dance_Loop")); break;
+	case EDurum::AteseKos: Dongu(TEXT("")); break;
 	}
 }
 
@@ -132,10 +134,40 @@ void AHalkKarakteri::Tick(float DeltaSeconds)
 		}
 		if (DurumSure <= 0.f) DurumaGec(bSohbetci ? EDurum::Sohbet : EDurum::Dur, bSohbetci ? 1e9f : 2.f);
 		break;
+	case EDurum::AteseKos:
+	{
+		const FVector Fark = HedefYer - GetActorLocation();
+		if (Fark.Size2D() < 60.f || DurumSure <= 0.f)
+		{
+			HalayaKatil(true, Muhatap.Get());
+			break;
+		}
+		// Önü kapanınca biraz yana sapıp tekrar dener
+		TakilmaSure = GetVelocity().Size2D() < 40.f ? TakilmaSure + DeltaSeconds : 0.f;
+		if (TakilmaSure > 0.5f)
+		{
+			TakilmaSure = 0.f;
+			SapmaSure = 0.9f;
+			SapmaAcisi = FMath::RandBool() ? 75.f : -75.f;
+		}
+		SapmaSure -= DeltaSeconds;
+		AddMovementInput(Fark.GetSafeNormal2D().RotateAngleAxis(SapmaSure > 0.f ? SapmaAcisi : 0.f, FVector::UpVector));
+		break;
+	}
 	case EDurum::Halay:
 	case EDurum::Sohbet:
 		break;
 	}
+}
+
+void AHalkKarakteri::AteseGel(AActor* Ates, const FVector& Yer)
+{
+	Muhatap = Ates;
+	HedefYer = Yer;
+	TakilmaSure = 0.f;
+	SapmaSure = 0.f;
+	DurumaGec(EDurum::AteseKos, 25.f);
+	GetCharacterMovement()->MaxWalkSpeed = FMath::FRandRange(280.f, 360.f);
 }
 
 void AHalkKarakteri::HalayaKatil(bool bKatil, AActor* MerkezKisi)

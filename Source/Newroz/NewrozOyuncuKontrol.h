@@ -5,6 +5,8 @@
 #include "NewrozOyuncuKontrol.generated.h"
 
 class UAnaMenu;
+class UInputAction;
+class UInputMappingContext;
 
 /**
  * Oyuncunun kontrolcüsü: ana menüyü (#140) açıp kapatır ve ayarları (ses, tuşlar) oyuna uygular.
@@ -34,6 +36,12 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UAnaMenu> Menu;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> MenuEylemi;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputMappingContext> MenuTuslari;
 
 	bool bOyunBasladi = false;
 };

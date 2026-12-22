@@ -8,6 +8,7 @@ body:
       value: |
         Oyun gerçek bir şehri ve yaşayan bir kültürü anlatıyor; bu yüzden **kaynak** bizim için çok önemli.
         Hikâyenin genel tartışması [yaşayan belge #70](https://github.com/HappyHackingSpace/newroz/issues/70)'te.
+        Neyin kaynak sayıldığı ve kaynağın nasıl yazılacağı: [docs/DOGRULAMA.md](https://github.com/HappyHackingSpace/newroz/blob/main/docs/DOGRULAMA.md).
   - type: dropdown
     id: tur
     attributes:

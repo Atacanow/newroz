@@ -299,3 +299,25 @@ void AKawaCharacter::Tick(float DeltaSeconds)
 	if (KonusmaSure > 0.f) KonusmaSure -= DeltaSeconds;
 	OdagiBul();
 }
+
+void AKawaCharacter::TuslariAc(bool bAcik)
+{
+	const APlayerController* Oyuncu = Cast<APlayerController>(GetController());
+	UEnhancedInputLocalPlayerSubsystem* Girdi = Oyuncu
+		? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Oyuncu->GetLocalPlayer()) : nullptr;
+	if (!Girdi || !Tuslar) return;
+
+	if (bAcik)
+	{
+		if (!Girdi->HasMappingContext(Tuslar))
+		{
+			Girdi->AddMappingContext(Tuslar, 0);
+		}
+	}
+	else
+	{
+		Girdi->RemoveMappingContext(Tuslar);
+		// Kapatılırken basılı kalan koşu bırakılsın
+		KosmayiBirak();
+	}
+}

@@ -22,6 +22,9 @@ enum class ETusEylemi : uint8
 	Sayi UMETA(Hidden)
 };
 
+/** Atanabilir eylem sayısı (Sayi hariç). */
+inline constexpr int32 TusEylemiSayisi = static_cast<int32>(ETusEylemi::Sayi);
+
 /**
  * Oyuncunun ayarları: ses, fare, grafik kalitesi ve tuşlar.
  * Unreal'ın GameUserSettings sistemiyle Saved/Config/<platform>/GameUserSettings.ini dosyasına kaydedilir;

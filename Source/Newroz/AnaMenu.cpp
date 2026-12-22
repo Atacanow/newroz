@@ -20,7 +20,6 @@ namespace
 {
 	const FLinearColor Kehribar(1.f, 0.62f, 0.2f);
 	const FLinearColor Soluk(0.78f, 0.74f, 0.68f);
-	constexpr int32 EylemSayisi = static_cast<int32>(ETusEylemi::Sayi);
 
 	FString Yuzde(float Deger)
 	{
@@ -243,9 +242,9 @@ UWidget* UAnaMenu::TuslarSayfasi()
 	Ipucu->SetAutoWrapText(true);
 	Liste->AddChildToVerticalBox(Ipucu)->SetPadding(FMargin(0.f, 0.f, 0.f, 8.f));
 
-	TusYazilari.SetNum(EylemSayisi);
-	TusDugmeleri.SetNum(EylemSayisi);
-	for (int32 i = 0; i < EylemSayisi; ++i)
+	TusYazilari.SetNum(TusEylemiSayisi);
+	TusDugmeleri.SetNum(TusEylemiSayisi);
+	for (int32 i = 0; i < TusEylemiSayisi; ++i)
 	{
 		const ETusEylemi Eylem = static_cast<ETusEylemi>(i);
 		UHorizontalBox* Satir = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());

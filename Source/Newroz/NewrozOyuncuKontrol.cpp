@@ -1,6 +1,11 @@
 #include "NewrozOyuncuKontrol.h"
 
 #include "AnaMenu.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Engine/LocalPlayer.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
 #include "HAL/IConsoleManager.h"
 #include "KawaCharacter.h"
 #include "NewrozAyarlar.h"
@@ -36,10 +41,23 @@ void ANewrozOyuncuKontrol::SetupInputComponent()
 {
 	Super::SetupInputComponent();
 	// Menü açıkken tuşları menü kendisi işler; bu bağlantılar yalnızca oyundayken çalışır.
-	InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ANewrozOyuncuKontrol::MenuTusu);
-	InputComponent->BindKey(EKeys::Gamepad_Special_Right, IE_Pressed, this, &ANewrozOyuncuKontrol::MenuTusu);
+	// Enhanced Input ile: fotoğraf modu, harita gibi üstteki bağlamlar Esc'yi kendileri kullanınca menü açılmasın
+	// (eski BindKey bağlamların tükettiği tuşu yine de alıyordu)
+	MenuEylemi = NewObject<UInputAction>(this, TEXT("Menu"));
+	MenuEylemi->ValueType = EInputActionValueType::Boolean;
+	MenuTuslari = NewObject<UInputMappingContext>(this, TEXT("MenuTuslari"));
+	MenuTuslari->MapKey(MenuEylemi, EKeys::Escape);
+	MenuTuslari->MapKey(MenuEylemi, EKeys::Gamepad_Special_Right);
 	// Android'in geri tuşu; telefonda ayrıca sol üstte Menü düğmesi var (NewrozHUD)
-	InputComponent->BindKey(EKeys::Android_Back, IE_Pressed, this, &ANewrozOyuncuKontrol::MenuTusu);
+	MenuTuslari->MapKey(MenuEylemi, EKeys::Android_Back);
+	if (UEnhancedInputComponent* Girdi = Cast<UEnhancedInputComponent>(InputComponent))
+	{
+		Girdi->BindAction(MenuEylemi, ETriggerEvent::Started, this, &ANewrozOyuncuKontrol::MenuTusu);
+	}
+	if (UEnhancedInputLocalPlayerSubsystem* Alt = GetLocalPlayer() ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()) : nullptr)
+	{
+		Alt->AddMappingContext(MenuTuslari, 0);
+	}
 }
 
 void ANewrozOyuncuKontrol::MenuTusu()

@@ -7,8 +7,6 @@
 
 namespace
 {
-	constexpr int32 EylemSayisi = static_cast<int32>(ETusEylemi::Sayi);
-
 	// Sesler bu sınıflardan birini seçmeli; ayarlar menüsü bu karışım üzerinden seviyeleri değiştirir.
 	const TCHAR* SesKarisimi = TEXT("/Game/Sesler/SM_Ayarlar.SM_Ayarlar");
 	const TCHAR* OrtamSinifi = TEXT("/Game/Sesler/SC_Ortam.SC_Ortam");
@@ -116,7 +114,7 @@ bool UNewrozAyarlar::TusAta(ETusEylemi Eylem, const FKey& Tus, FText& Mesaj)
 	const int32 Sira = static_cast<int32>(Eylem);
 	const FKey Eski = Tuslar[Sira];
 	Mesaj = FText::GetEmpty();
-	for (int32 i = 0; i < EylemSayisi; ++i)
+	for (int32 i = 0; i < TusEylemiSayisi; ++i)
 	{
 		if (i != Sira && Tuslar[i] == Tus)
 		{
@@ -133,8 +131,8 @@ bool UNewrozAyarlar::TusAta(ETusEylemi Eylem, const FKey& Tus, FText& Mesaj)
 
 void UNewrozAyarlar::TuslariSifirla()
 {
-	Tuslar.SetNum(EylemSayisi);
-	for (int32 i = 0; i < EylemSayisi; ++i)
+	Tuslar.SetNum(TusEylemiSayisi);
+	for (int32 i = 0; i < TusEylemiSayisi; ++i)
 	{
 		Tuslar[i] = VarsayilanTus(static_cast<ETusEylemi>(i));
 	}
@@ -208,9 +206,9 @@ void UNewrozAyarlar::Duzelt()
 	FareHassasiyeti = Sinirla(FareHassasiyeti, 0.25f, 2.f, 1.f);
 
 	// Eksik, atanamaz ya da iki kez kullanılan tuş varsa kayıt bozuktur: tuşları baştan kur.
-	bool bBozuk = Tuslar.Num() != EylemSayisi;
+	bool bBozuk = Tuslar.Num() != TusEylemiSayisi;
 	TSet<FKey> Gorulen;
-	for (int32 i = 0; !bBozuk && i < EylemSayisi; ++i)
+	for (int32 i = 0; !bBozuk && i < TusEylemiSayisi; ++i)
 	{
 		bool bTekrar = false;
 		Gorulen.Add(Tuslar[i], &bTekrar);

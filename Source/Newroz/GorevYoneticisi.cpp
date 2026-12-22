@@ -95,7 +95,14 @@ void UGorevYoneticisi::AtesleriHazirla(UWorld* Dunya)
 	for (int32 i = 0; i < Satirlar.Num(); ++i)
 	{
 		const FGorevSatiri* G = Satir(i);
-		if (!G || G->Kosul != EGorevKosulu::AtesiYak || AGorevHedefi::AtesBul(Dunya, G->Hedef, G->Yaricap)) continue;
+		if (!G || G->Kosul != EGorevKosulu::AtesiYak) continue;
+		// Haritada ateş zaten varsa (Araclar/ates_yerlestir.py) yalnız durumu verilir: görev bittiyse yanık gelsin.
+		// Aktörlerin BeginPlay'inden önce çalışıyoruz; Yak() halkı toplar, burada gerekmez.
+		if (ANewrozAtesi* Var = AGorevHedefi::AtesBul(Dunya, G->Hedef, G->Yaricap))
+		{
+			if (Bitenler.Contains(Satirlar[i])) Var->bYanik = true;
+			continue;
+		}
 
 		// Yükseklik 0; ateş BeginPlay'de altındaki zemine (burcun tepesine) kendisi oturur
 		const FTransform Yer(FVector(G->Hedef.X, G->Hedef.Y, 0.f));

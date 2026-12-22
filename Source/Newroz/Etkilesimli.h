@@ -26,4 +26,11 @@ public:
 
 	/** E'ye basılınca çalışır. */
 	virtual void Etkiles(AKawaCharacter* Kawa) = 0;
+
+	/** Şu an etkileşilebilir mi? Kapalıysa Kawa onu görmezden gelir. */
+	virtual bool EtkilesimeAcik() const { return true; }
+
+	/** Kawa'nın uzaklığı ölçtüğü nokta; varsayılan olarak aktörün yeri. Geniş alanlar (ör. görev hedefi)
+	 *  Kawa'ya en yakın noktalarını verebilir. */
+	virtual FVector EtkilesimYeri(const FVector& Kimden) const;
 };

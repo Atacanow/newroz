@@ -63,6 +63,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> VurusEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> HalayEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> EtkilesimEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> GorevEylemi;
 
 	TWeakObjectPtr<AActor> Odak;
 	FText Konusan;
@@ -78,4 +79,5 @@ private:
 	void Yuvarlan();
 	void Vur();
 	void OdagiBul();
+	void GorevListesi();
 };

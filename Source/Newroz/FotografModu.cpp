@@ -462,11 +462,19 @@ void AFotografModu::Cek()
 	const int32 Y = FMath::Max(1, FMath::RoundToInt(Boyut.Y * Carpan));
 
 	const FString Klasor = FPaths::ConvertRelativePathToFull(FPaths::ScreenShotDir());
-	FString Dosya = Klasor / FString::Printf(TEXT("Newroz_%s.png"), *FDateTime::Now().ToString(TEXT("%Y-%m-%d_%H-%M-%S")));
-	// Aynı saniyede ikinci çekim öncekinin üstüne yazmasın
-	for (int32 i = 2; IFileManager::Get().FileExists(*Dosya); ++i)
+	// Aynı saniyedeki çekimler öncekinin üstüne yazmasın. Önceki dosya henüz diske yazılmamış olabilir,
+	// bu yüzden yalnız diskte olana bakmak yetmez: bu saniyede kaçıncı çekim olduğu da sayılır.
+	const FString Zaman = FDateTime::Now().ToString(TEXT("%Y-%m-%d_%H-%M-%S"));
+	AyniSaniyedeCekim = Zaman == SonCekimZamani ? AyniSaniyedeCekim + 1 : 1;
+	SonCekimZamani = Zaman;
+	auto Ad = [&Klasor, &Zaman](int32 Sira)
 	{
-		Dosya = Klasor / FString::Printf(TEXT("Newroz_%s_%d.png"), *FDateTime::Now().ToString(TEXT("%Y-%m-%d_%H-%M-%S")), i);
+		return Klasor / (Sira <= 1 ? FString::Printf(TEXT("Newroz_%s.png"), *Zaman) : FString::Printf(TEXT("Newroz_%s_%d.png"), *Zaman, Sira));
+	};
+	FString Dosya = Ad(AyniSaniyedeCekim);
+	while (IFileManager::Get().FileExists(*Dosya))
+	{
+		Dosya = Ad(++AyniSaniyedeCekim);
 	}
 	IFileManager::Get().MakeDirectory(*Klasor, true);
 

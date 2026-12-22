@@ -29,6 +29,9 @@ private:
 	void MenuTusu();
 	void AyarlariUygula();
 
+	/** Kawa'nın tuş eşlemesi en son bu atamalarla kuruldu. */
+	TArray<FKey> UygulananTuslar;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UAnaMenu> Menu;
 

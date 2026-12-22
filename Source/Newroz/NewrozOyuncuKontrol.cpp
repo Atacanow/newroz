@@ -38,6 +38,8 @@ void ANewrozOyuncuKontrol::SetupInputComponent()
 	// Menü açıkken tuşları menü kendisi işler; bu bağlantılar yalnızca oyundayken çalışır.
 	InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ANewrozOyuncuKontrol::MenuTusu);
 	InputComponent->BindKey(EKeys::Gamepad_Special_Right, IE_Pressed, this, &ANewrozOyuncuKontrol::MenuTusu);
+	// Android'in geri tuşu; telefonda ayrıca sol üstte Menü düğmesi var (NewrozHUD)
+	InputComponent->BindKey(EKeys::Android_Back, IE_Pressed, this, &ANewrozOyuncuKontrol::MenuTusu);
 }
 
 void ANewrozOyuncuKontrol::MenuTusu()
@@ -101,8 +103,12 @@ void ANewrozOyuncuKontrol::AyarlariUygula()
 	{
 		Ayarlar->SesleriUygula(this);
 	}
+	// Tuş eşlemesi yalnız bir tuş ataması değişince yeniden kurulur (kaydırıcı her adımda buraya gelir)
+	const UNewrozAyarlar* Ayarlar = UNewrozAyarlar::Get();
+	if (Ayarlar && Ayarlar->Tuslar == UygulananTuslar) return;
 	if (AKawaCharacter* Kawa = Cast<AKawaCharacter>(GetPawn()))
 	{
 		Kawa->TuslariYenile();
+		if (Ayarlar) UygulananTuslar = Ayarlar->Tuslar;
 	}
 }

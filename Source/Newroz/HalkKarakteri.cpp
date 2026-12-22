@@ -1,50 +1,12 @@
 #include "HalkKarakteri.h"
 
 #include "AIController.h"
-#include "Dom/JsonObject.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "KawaCharacter.h"
-#include "Misc/FileHelper.h"
-#include "Misc/Paths.h"
-#include "Serialization/JsonReader.h"
-#include "Serialization/JsonSerializer.h"
+#include "KurmanciAdlar.h"
 
 namespace
 {
-	struct FKurmanciAd
-	{
-		FString Ad;
-		FString Anlam;
-	};
-
-	/** Veri/isimler.json'daki adları bir kez okur (Bawer'in listesi, #130). */
-	const TArray<FKurmanciAd>& Adlar(bool bKadin)
-	{
-		static TArray<FKurmanciAd> Kadin, Erkek;
-		static bool bOkundu = false;
-		if (!bOkundu)
-		{
-			bOkundu = true;
-			FString Metin;
-			if (FFileHelper::LoadFileToString(Metin, *(FPaths::ProjectDir() / TEXT("Veri/isimler.json"))))
-			{
-				TSharedPtr<FJsonObject> Kok;
-				if (FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Metin), Kok) && Kok.IsValid())
-				{
-					for (const TSharedPtr<FJsonValue>& Deger : Kok->GetArrayField(TEXT("adlar")))
-					{
-						const TSharedPtr<FJsonObject> O = Deger->AsObject();
-						(O->GetStringField(TEXT("cinsiyet")) == TEXT("kadin") ? Kadin : Erkek)
-							.Add({ O->GetStringField(TEXT("ad")), O->GetStringField(TEXT("anlam")) });
-					}
-				}
-			}
-			if (Kadin.IsEmpty()) Kadin.Add({ TEXT("Rojîn"), TEXT("Güneşli") });
-			if (Erkek.IsEmpty()) Erkek.Add({ TEXT("Azad"), TEXT("Özgür") });
-		}
-		return bKadin ? Kadin : Erkek;
-	}
-
 	/** Halkın Kawa'ya söyledikleri: Kurmancî ve Türkçesi. Kurmancî metinler gözden geçirilmeli (#96). */
 	const TCHAR* Sozler[] = {
 		TEXT("Roj baş, hosta Kawa! (Günaydın, Kawa usta!)"),
@@ -71,8 +33,8 @@ void AHalkKarakteri::BeginPlay()
 	Super::BeginPlay();
 	Merkez = GetActorLocation();
 
-	const TArray<FKurmanciAd>& Liste = Adlar(bKadin);
-	Ad = Liste[FMath::RandRange(0, Liste.Num() - 1)].Ad;
+	const FKurmanciAd Secilen = UKurmanciAdKutuphanesi::RastgeleAdOner(bKadin ? EAdCinsiyet::Kadin : EAdCinsiyet::Erkek);
+	Ad = Secilen.Ad;
 
 	if (bSohbetci) DurumaGec(EDurum::Sohbet, 1e9f);
 	else DurumaGec(FMath::RandBool() ? EDurum::Dolas : EDurum::Dur, FMath::FRandRange(1.f, 6.f));

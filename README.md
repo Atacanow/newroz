@@ -37,6 +37,28 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Çekiçle vur | Sol tık | X / □ | |
 | Etkileşim (konuş, kullan) | `E` | Y / △ | |
 | Halay çek | `H` | Yön tuşu yukarı | |
+| Fotoğraf modu | `P` | Görünüm (Geri) tuşu | |
+
+### Fotoğraf modu
+
+`P` ile zaman durur, arayüz kalkar ve kamera serbest kalır. Çekilen fotoğraf ekranın iki katı çözünürlükte (en çok 4K) PNG olarak `Saved/Screenshots/` klasörüne kaydedilir.
+
+| | Klavye ve fare | Oyun kolu |
+| --- | --- | --- |
+| Gez / yukarı-aşağı | `W A S D`, `E` / `Q` (`Shift` hızlı) | Sol çubuk, tetikler |
+| Bak | Fare | Sağ çubuk |
+| Fotoğraf çek | `Boşluk`, `Enter` ya da sol tık | A / ✕ |
+| Görüş açısı (yakınlaş) | Fare tekeri | Omuz tuşları |
+| Pozlama | `1` / `2` | Yön tuşu aşağı / yukarı |
+| Yatırma | `Z` / `C` | |
+| Filtre (canlı, sıcak, soğuk, siyah-beyaz, sepya, eski film) | `F` | Yön tuşu sağ |
+| Alan derinliği (ortadaki şeye odaklanır) | `O` | Sağ çubuğa bas |
+| Vinyet | `V` | Yön tuşu sol |
+| Kawa'yı gizle | `K` | Y / △ |
+| Zamanı akıt / durdur | `T` | |
+| Paneli gizle | `H` | X / □ |
+| Sıfırla | `R` | |
+| Çık | `P` ya da `Esc` | B / ○ |
 
 ## Başlarken
 

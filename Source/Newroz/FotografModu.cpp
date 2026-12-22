@@ -448,7 +448,8 @@ void AFotografModu::GoruntuyuGuncelle()
 void AFotografModu::Cek()
 {
 	APlayerController* PC = Oyuncu.Get();
-	if (!bAcik || !PC || !BeklenenDosya.IsEmpty() || Cekiliyor()) return;
+	// Önceki çekim hâlâ yazılıyorsa yenisi beklemez; önceki dosya yine diske yazılır, yalnız mesajı çıkmaz
+	if (!bAcik || !PC || Cekiliyor()) return;
 
 	FIntPoint Boyut(1920, 1080);
 	if (const FViewport* Ekran = GEngine && GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr)
@@ -494,7 +495,7 @@ void AFotografModu::KaydiIzle(float Dt)
 		UE_LOG(LogTemp, Log, TEXT("Fotoğraf kaydedildi: %s"), *BeklenenDosya);
 		BeklenenDosya.Reset();
 	}
-	else if (BeklemeSure > 30.f)
+	else if (BeklemeSure > 10.f)
 	{
 		MesajVer(FText::FromString(TEXT("Fotoğraf kaydedilemedi.")));
 		UE_LOG(LogTemp, Warning, TEXT("Fotoğraf kaydedilemedi: %s"), *BeklenenDosya);
@@ -520,8 +521,9 @@ void AFotografModu::KawayiGoster(bool bGoster)
 void AFotografModu::ZamaniAyarla(bool bAkiyor)
 {
 	bZamanAkiyor = bAkiyor;
-	// En küçük izin verilen ölçek (0,0001): sahne donar ama görüntüleme normal çalışır
-	UGameplayStatics::SetGlobalTimeDilation(this, bAkiyor ? EskiZamanOlcegi : 0.f);
+	// En küçük izin verilen ölçek (0,0001): sahne donar ama görüntüleme normal çalışır.
+	// 0 verilirse motor yine 0,0001'e çekip her açılışta uyarı yazıyor.
+	UGameplayStatics::SetGlobalTimeDilation(this, bAkiyor ? EskiZamanOlcegi : 0.0001f);
 }
 
 FText AFotografModu::FiltreAdi(EFotoFiltresi Filtre)

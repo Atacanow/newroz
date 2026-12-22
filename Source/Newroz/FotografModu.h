@@ -159,7 +159,6 @@ private:
 
 	bool TuslariKur();
 	void GirdiBagla();
-	void IlkAyarlar();
 	void GoruntuyuGuncelle();
 	void Hareket(float Dt);
 	void OdagiBul(float Dt);

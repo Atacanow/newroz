@@ -16,6 +16,8 @@ ASokakFeneri::ASokakFeneri()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickInterval = 0.05f;
+	// Gündüz sönükken titreme hesabına gerek yok; SetGuc yakınca açar
+	PrimaryActorTick.bStartWithTickEnabled = false;
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Silindir(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Kup(TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -63,10 +65,11 @@ void ASokakFeneri::BeginPlay()
 
 	if (bZemineOtur)
 	{
+		// Bulunduğu yerin hemen üstünden bakılır: üstteki sur ya da çatıya çıkmasın
 		const FVector Yer = GetActorLocation();
 		FCollisionQueryParams Ayar(SCENE_QUERY_STAT(FenerZemini), false, this);
 		FHitResult Zemin;
-		if (GetWorld()->LineTraceSingleByObjectType(Zemin, Yer + FVector(0.f, 0.f, 5000.f), Yer - FVector(0.f, 0.f, 5000.f),
+		if (GetWorld()->LineTraceSingleByObjectType(Zemin, Yer + FVector(0.f, 0.f, 100.f), Yer - FVector(0.f, 0.f, 5000.f),
 			FCollisionObjectQueryParams(ECC_WorldStatic), Ayar))
 		{
 			SetActorLocation(Zemin.ImpactPoint);
@@ -88,6 +91,7 @@ void ASokakFeneri::SetGuc(float YeniGuc)
 	if (FMath::IsNearlyEqual(YeniGuc, Guc, 0.005f)) return;
 	Guc = YeniGuc;
 	Isik->SetVisibility(Guc > 0.01f);
+	SetActorTickEnabled(Guc > 0.01f);
 	Parlat(1.f);
 }
 

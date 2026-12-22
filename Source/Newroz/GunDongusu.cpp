@@ -87,15 +87,14 @@ void UGunDongusu::IsiklariBul(UWorld& Dunya)
 	Gunes->SetForwardShadingPriority(1);
 	GunesSiddeti = Gunes->Intensity;
 
-	for (TActorIterator<ASkyLight> It(&Dunya); It; ++It)
+	if (TActorIterator<ASkyLight> It(&Dunya); It)
 	{
 		GokIsigi = *It;
 		GokIsigiSiddeti = It->GetLightComponent()->Intensity;
-		break;
 	}
 #if PLATFORM_ANDROID || PLATFORM_IOS
 	// Telefonda gökyüzü sürekli yakalanmasın; Tick'te birkaç saniyede bir yenilenir
-	if (GokIsigi.IsValid()) GokIsigi->GetLightComponent()->bRealTimeCapture = false;
+	if (GokIsigi.IsValid()) GokIsigi->GetLightComponent()->SetRealTimeCapture(false);
 #endif
 
 	// Ay: atmosferin ikinci ışığı, gece güneşin karşısından soluk mavi
@@ -166,7 +165,8 @@ void UGunDongusu::FenerleriKoy(UWorld& Dunya)
 	const TSharedPtr<FJsonObject>* IckaleKapisi = nullptr;
 	if (Harita->TryGetObjectField(TEXT("ickaleKapisi"), IckaleKapisi)) KapiyaKoy(Konum(*IckaleKapisi));
 
-	// Önemli yerler: turuncu direğin 2 m yanına
+	// Önemli yerler: turuncu direğin 2 m yanına. Kapıdaki fenerin birkaç metre yanına ikinci bir fener konmasın.
+	const int32 KapiFeneri = Yerler.Num();
 	const TArray<TSharedPtr<FJsonValue>>* Yerler2 = nullptr;
 	if (Hikaye->TryGetArrayField(TEXT("yerler"), Yerler2))
 	{
@@ -174,20 +174,53 @@ void UGunDongusu::FenerleriKoy(UWorld& Dunya)
 		{
 			const TSharedPtr<FJsonObject>* Yer = nullptr;
 			const TSharedPtr<FJsonObject>* Pos = nullptr;
-			if (Y->TryGetObject(Yer) && (*Yer)->TryGetObjectField(TEXT("pos"), Pos)) Yerler.Add(Konum(*Pos) + FVector(200.f, 0.f, 0.f));
+			if (!Y->TryGetObject(Yer) || !(*Yer)->TryGetObjectField(TEXT("pos"), Pos)) continue;
+			// pos.y yerin yüksekliği (İçkale şehirden 6 m yukarıda; sur dışı bahçeler aşağıda ama arazi henüz düz)
+			const FVector Aday = Konum(*Pos) + FVector(200.f, 0.f, FMath::Max(0.0, (*Pos)->GetNumberField(TEXT("y"))) * 100.0);
+			bool bYakinda = false;
+			for (int32 i = 0; i < KapiFeneri; ++i) bYakinda |= FVector::Dist2D(Yerler[i], Aday) < 1500.f;
+			if (!bYakinda) Yerler.Add(Aday);
 		}
 	}
 
+	// Sokak hizasında zemin ara: yer sur ya da burç altında kalıyorsa şehrin ortasına doğru 2 m'lik adımlarla kaydır
+	auto ZeminBul = [&Dunya, &Orta](const FVector& Yer, FVector& Sonuc)
+	{
+		const FVector Yon = (Orta - Yer).GetSafeNormal2D();
+		for (int32 Adim = 0; Adim <= 10; ++Adim)
+		{
+			const FVector Aday = Yer + Yon * (200.f * Adim);
+			FHitResult Zemin;
+			if (!Dunya.LineTraceSingleByChannel(Zemin, Aday + FVector(0.f, 0.f, 5000.f), Aday - FVector(0.f, 0.f, 5000.f), ECC_Pawn)) continue;
+			// Çatı, sur ya da burç üstü değil, düz sokak olsun
+			if (Zemin.ImpactPoint.Z - Yer.Z > 250.f || Zemin.ImpactNormal.Z < 0.8f) continue;
+			Sonuc = Zemin.ImpactPoint;
+			return true;
+		}
+		return false;
+	};
+
+	int32 Atlanan = 0;
 	FActorSpawnParameters P;
 	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	for (const FVector& Yer : Yerler)
 	{
-		if (ASokakFeneri* F = Dunya.SpawnActor<ASokakFeneri>(Yer, FRotator::ZeroRotator, P))
+		FVector Zemin;
+		if (!ZeminBul(Yer, Zemin))
 		{
+			UE_LOG(LogGunDongusu, Log, TEXT("Fener konmadı, sokak hizasında zemin yok: (%.0f, %.0f) m"), Yer.X / 100.f, Yer.Y / 100.f);
+			++Atlanan;
+			continue;
+		}
+		if (ASokakFeneri* F = Dunya.SpawnActorDeferred<ASokakFeneri>(ASokakFeneri::StaticClass(), FTransform(Zemin), nullptr, nullptr,
+			ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
+		{
+			F->bZemineOtur = false;
+			F->FinishSpawning(FTransform(Zemin));
 			Fenerler.Add(F);
 		}
 	}
-	UE_LOG(LogGunDongusu, Log, TEXT("%d sokak feneri kondu"), Fenerler.Num());
+	UE_LOG(LogGunDongusu, Log, TEXT("%d sokak feneri kondu (%d yerde sokak hizasında zemin bulunamadı)"), Fenerler.Num(), Atlanan);
 }
 
 void UGunDongusu::SaatiAyarla(float YeniSaat)

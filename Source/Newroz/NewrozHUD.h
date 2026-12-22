@@ -6,7 +6,7 @@
 
 /**
  * Ekran yazıları: sol üstte tuşlar, altta etkileşim ("E: Rojîn ile konuş") ve konuşma satırı.
- * Şimdilik Canvas ile çiziliyor; ana menü ve ayarlar gelince UMG'ye taşınabilir (#140).
+ * Canvas ile çiziliyor; ana menü ve ayarlar UMG ile (AnaMenu). Menü açıkken bu yazılar gizlenir.
  */
 UCLASS()
 class NEWROZ_API ANewrozHUD : public AHUD

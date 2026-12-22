@@ -1,0 +1,36 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/PlayerController.h"
+#include "NewrozOyuncuKontrol.generated.h"
+
+class UAnaMenu;
+
+/**
+ * Oyuncunun kontrolcüsü: ana menüyü (#140) açıp kapatır ve ayarları (ses, tuşlar) oyuna uygular.
+ * Oyun açılınca şehir arkada görünürken ana menü gelir; oyunda Esc (oyun kolunda Menü) duraklatıp menüyü açar.
+ * Geliştirirken menüyü atlamak için konsolda: newroz.AnaMenu 0
+ */
+UCLASS()
+class NEWROZ_API ANewrozOyuncuKontrol : public APlayerController
+{
+	GENERATED_BODY()
+
+public:
+	void MenuyuAc();
+	void MenuyuKapat();
+	bool MenuAcik() const;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void SetupInputComponent() override;
+
+private:
+	void MenuTusu();
+	void AyarlariUygula();
+
+	UPROPERTY(Transient)
+	TObjectPtr<UAnaMenu> Menu;
+
+	bool bOyunBasladi = false;
+};

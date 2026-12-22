@@ -100,8 +100,12 @@ def download(name):
             if listing is None:
                 listing = fetch_json(f"https://api.polyhaven.com/files/{name}")
             os.makedirs(CACHE, exist_ok=True)
-            with fetch(listing[key]["1k"]["jpg"]["url"]) as response, open(path, "wb") as f:
-                f.write(response.read())
+            with fetch(listing[key]["1k"]["jpg"]["url"]) as response:
+                data = response.read()
+            # Written whole or not at all: a half-written file would be taken for the cached texture next run
+            with open(path + ".part", "wb") as f:
+                f.write(data)
+            os.replace(path + ".part", path)
         files[short] = path
     return files
 

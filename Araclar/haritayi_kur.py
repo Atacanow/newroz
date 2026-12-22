@@ -131,17 +131,25 @@ def etiket(ad, x, z, y, metin, klasor="Yerler"):
 KURULAN = "haritayi_kur"
 
 
+# What the script made before it tagged its actors: everything in these folders, and the player start
+ESKI_KLASORLER = {"Sur", "Isik", "Arazi", "Yollar", "Dicle", "Hevsel", "Yerler"}
+
+
 def bizim(a):
     return a.actor_has_tag(KURULAN)
 
 
+def eski(a):
+    return str(a.get_folder_path()).split("/")[0] in ESKI_KLASORLER or a.get_actor_label() == "OyuncuBaslangici"
+
+
 if unreal.EditorAssetLibrary.does_asset_exist(HARITA):
     seviye.load_level(HARITA)
-    eski = aktorler.get_all_level_actors()
-    # A map from before the tag existed holds only generated actors, so all of them go
-    etiketli = any(bizim(a) for a in eski)
-    for a in eski:
-        if bizim(a) or not etiketli:
+    mevcut = aktorler.get_all_level_actors()
+    # A map from before the tag existed is recognised by where the old script filed its actors
+    etiketli = any(bizim(a) for a in mevcut)
+    for a in mevcut:
+        if bizim(a) or (not etiketli and eski(a)):
             aktorler.destroy_actor(a)
 else:
     seviye.new_level(HARITA)

@@ -82,8 +82,9 @@ bool UNewrozAyarlar::Atanamaz(const FKey& Tus)
 		return true;
 	}
 	// Ctrl ve Alt tarayıcı/sistem kısayollarına (Alt+F4, Ctrl+W...) karışır; Esc menüyü açar, ok tuşları hep yürür.
+	// P fotoğraf modunu açar; o bağlam önceliklidir, P'ye atanan eylem hiç çalışmazdı.
 	static const FKey Yasak[] = {
-		EKeys::Escape, EKeys::LeftControl, EKeys::RightControl, EKeys::LeftAlt, EKeys::RightAlt,
+		EKeys::Escape, EKeys::P, EKeys::LeftControl, EKeys::RightControl, EKeys::LeftAlt, EKeys::RightAlt,
 		EKeys::LeftCommand, EKeys::RightCommand, EKeys::CapsLock, EKeys::NumLock, EKeys::ScrollLock,
 		EKeys::Pause, EKeys::Tab, EKeys::Up, EKeys::Down, EKeys::Left, EKeys::Right,
 		EKeys::MouseScrollUp, EKeys::MouseScrollDown, EKeys::MouseWheelAxis,

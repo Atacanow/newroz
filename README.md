@@ -38,6 +38,7 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Etkileşim (konuş, kullan) | `E` | Y / △ | |
 | Halay çek | `H` | Yön tuşu yukarı | |
 | Fotoğraf modu | `P` | Görünüm (Geri) tuşu | |
+| Menü (ayarlar, tuş atama) | `Esc` | Menü (Start) tuşu | Sol üstteki **Menü** düğmesi ya da Android'in geri tuşu |
 
 ### Fotoğraf modu
 
@@ -58,7 +59,7 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Zamanı akıt / durdur | `T` | |
 | Paneli gizle | `H` | X / □ |
 | Sıfırla | `R` | |
-| Çık | `P` ya da `Esc` | B / ○ |
+| Çık | `P` ya da `Esc` | B / ○ ya da Menü (Start) tuşu |
 
 ## Başlarken
 

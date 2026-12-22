@@ -18,8 +18,8 @@
 
 namespace
 {
-	const FLinearColor Kehribar(1.f, 0.62f, 0.2f);
-	const FLinearColor Soluk(0.78f, 0.74f, 0.68f);
+	const FLinearColor MenuKehribar(1.f, 0.62f, 0.2f);
+	const FLinearColor MenuSoluk(0.78f, 0.74f, 0.68f);
 
 	FString Yuzde(float Deger)
 	{
@@ -35,8 +35,8 @@ namespace
 	{
 		FButtonStyle Stil;
 		Stil.SetNormal(FSlateRoundedBoxBrush(FLinearColor(0.07f, 0.05f, 0.04f, 0.88f), 6.f, FLinearColor(0.85f, 0.5f, 0.15f, 0.45f), 1.f));
-		Stil.SetHovered(FSlateRoundedBoxBrush(FLinearColor(0.42f, 0.2f, 0.05f, 0.95f), 6.f, Kehribar, 1.5f));
-		Stil.SetPressed(FSlateRoundedBoxBrush(FLinearColor(0.6f, 0.3f, 0.08f, 1.f), 6.f, Kehribar, 1.5f));
+		Stil.SetHovered(FSlateRoundedBoxBrush(FLinearColor(0.42f, 0.2f, 0.05f, 0.95f), 6.f, MenuKehribar, 1.5f));
+		Stil.SetPressed(FSlateRoundedBoxBrush(FLinearColor(0.6f, 0.3f, 0.08f, 1.f), 6.f, MenuKehribar, 1.5f));
 		Stil.SetDisabled(FSlateRoundedBoxBrush(FLinearColor(0.05f, 0.05f, 0.05f, 0.6f), 6.f));
 		// Telefonda parmakla rahat basılsın diye düğmeler en az ~48 px yüksek
 		Stil.SetNormalPadding(FMargin(18.f, 12.f));
@@ -98,7 +98,7 @@ UWidget* UAnaMenu::KaydiriciSatiri(const FString& Ad, float En, float EnCok, flo
 	K->SetStepSize(Adim);
 	K->SetValue(Deger);
 	K->SetSliderBarColor(FLinearColor(0.3f, 0.25f, 0.2f));
-	K->SetSliderHandleColor(Kehribar);
+	K->SetSliderHandleColor(MenuKehribar);
 	K->Degisince = MoveTemp(Is);
 	K->Bagla();
 	Kaydirici = K;
@@ -109,7 +109,7 @@ UWidget* UAnaMenu::KaydiriciSatiri(const FString& Ad, float En, float EnCok, flo
 
 	USizeBox* DegerKutusu = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 	DegerKutusu->SetWidthOverride(72.f);
-	DegerYazisi = Yazi(TEXT(""), 18, Kehribar);
+	DegerYazisi = Yazi(TEXT(""), 18, MenuKehribar);
 	DegerYazisi->SetJustification(ETextJustify::Right);
 	DegerKutusu->AddChild(DegerYazisi);
 	Satir->AddChildToHorizontalBox(DegerKutusu)->SetVerticalAlignment(VAlign_Center);
@@ -141,10 +141,10 @@ void UAnaMenu::Kur()
 	UVerticalBox* Kart = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	Genislik->AddChild(Kart);
 
-	UTextBlock* Baslik = Yazi(TEXT("NEWROZ"), 64, Kehribar);
+	UTextBlock* Baslik = Yazi(TEXT("NEWROZ"), 64, MenuKehribar);
 	Baslik->SetJustification(ETextJustify::Center);
 	Kart->AddChildToVerticalBox(Baslik);
-	UTextBlock* AltBaslik = Yazi(TEXT("Demirci Kawa · Amed · Sur İçi"), 18, Soluk);
+	UTextBlock* AltBaslik = Yazi(TEXT("Demirci Kawa · Amed · Sur İçi"), 18, MenuSoluk);
 	AltBaslik->SetJustification(ETextJustify::Center);
 	Kart->AddChildToVerticalBox(AltBaslik)->SetPadding(FMargin(0.f, 0.f, 0.f, 28.f));
 
@@ -173,7 +173,7 @@ UWidget* UAnaMenu::AyarlarSayfasi()
 	UScrollBox* Kaydirma = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
 	auto Bolum = [this, Kaydirma](const FString& Ad)
 	{
-		UTextBlock* T = Yazi(Ad, 16, Kehribar);
+		UTextBlock* T = Yazi(Ad, 16, MenuKehribar);
 		Kaydirma->AddChild(T);
 		Cast<UScrollBoxSlot>(T->Slot)->SetPadding(FMargin(0.f, 14.f, 0.f, 4.f));
 	};
@@ -238,7 +238,7 @@ UWidget* UAnaMenu::AyarlarSayfasi()
 UWidget* UAnaMenu::TuslarSayfasi()
 {
 	UVerticalBox* Liste = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	UTextBlock* Ipucu = Yazi(TEXT("Değiştirmek istediğin eyleme tıkla, sonra yeni tuşa bas. Esc vazgeçer. Ok tuşları her zaman yürür."), 15, Soluk);
+	UTextBlock* Ipucu = Yazi(TEXT("Değiştirmek istediğin eyleme tıkla, sonra yeni tuşa bas. Esc vazgeçer. Ok tuşları her zaman yürür."), 15, MenuSoluk);
 	Ipucu->SetAutoWrapText(true);
 	Liste->AddChildToVerticalBox(Ipucu)->SetPadding(FMargin(0.f, 0.f, 0.f, 8.f));
 
@@ -260,7 +260,7 @@ UWidget* UAnaMenu::TuslarSayfasi()
 		Liste->AddChildToVerticalBox(Satir)->SetPadding(FMargin(0.f, 3.f));
 	}
 
-	TusMesaji = Yazi(TEXT(""), 15, Kehribar);
+	TusMesaji = Yazi(TEXT(""), 15, MenuKehribar);
 	TusMesaji->SetAutoWrapText(true);
 	Liste->AddChildToVerticalBox(TusMesaji)->SetPadding(FMargin(0.f, 8.f));
 
@@ -354,7 +354,7 @@ void UAnaMenu::YazilariYenile()
 		TusYazilari[i]->SetText(Eylem == Dinlenen
 			? FText::FromString(TEXT("Bir tuşa bas…"))
 			: UNewrozAyarlar::TusAdi(S->Tus(Eylem)));
-		TusYazilari[i]->SetColorAndOpacity(FSlateColor(Eylem == Dinlenen ? Kehribar : FLinearColor::White));
+		TusYazilari[i]->SetColorAndOpacity(FSlateColor(Eylem == Dinlenen ? MenuKehribar : FLinearColor::White));
 	}
 }
 
@@ -403,7 +403,7 @@ FReply UAnaMenu::NativeOnPreviewKeyDown(const FGeometry& Geometri, const FKeyEve
 	const FKey Tus = Olay.GetKey();
 	if (Dinlenen != ETusEylemi::Sayi)
 	{
-		if (Tus == EKeys::Escape || Tus == EKeys::Gamepad_Special_Right)
+		if (Tus == EKeys::Escape || Tus == EKeys::Gamepad_Special_Right || Tus == EKeys::Android_Back)
 		{
 			DinlemeyiBitir();
 			TusMesaji->SetText(FText::FromString(TEXT("Vazgeçildi.")));
@@ -414,7 +414,8 @@ FReply UAnaMenu::NativeOnPreviewKeyDown(const FGeometry& Geometri, const FKeyEve
 		}
 		return FReply::Handled();
 	}
-	if (Tus == EKeys::Escape || Tus == EKeys::Gamepad_FaceButton_Right || Tus == EKeys::Gamepad_Special_Right)
+	// Android'in geri tuşu menüyü açtığı gibi bir adım geri götürür ve kapatır
+	if (Tus == EKeys::Escape || Tus == EKeys::Gamepad_FaceButton_Right || Tus == EKeys::Gamepad_Special_Right || Tus == EKeys::Android_Back)
 	{
 		if (!Olay.IsRepeat()) Geri();
 		return FReply::Handled();

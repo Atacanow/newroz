@@ -137,9 +137,12 @@ void AKawaCharacter::TuslariYenile()
 		? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Oyuncu->GetLocalPlayer()) : nullptr;
 	if (!Girdi) return;
 
-	Girdi->RemoveMappingContext(Tuslar);
+	// Fotoğraf modu gibi bir ekran Kawa'nın tuşlarını kapattıysa yeni eşleme de kapalı kalır;
+	// o ekran kapanınca TuslariAc(true) yeni eşlemeyi ekler.
+	const bool bAcikti = Tuslar && Girdi->HasMappingContext(Tuslar);
+	if (bAcikti) Girdi->RemoveMappingContext(Tuslar);
 	Tuslar = EslemeleriKur();
-	Girdi->AddMappingContext(Tuslar, 0);
+	if (bAcikti) Girdi->AddMappingContext(Tuslar, 0);
 	// Koşu tuşu değişirken basılıysa koşu takılı kalmasın
 	KosmayiBirak();
 }

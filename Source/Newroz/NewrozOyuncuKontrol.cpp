@@ -25,6 +25,9 @@ void ANewrozOyuncuKontrol::BeginPlay()
 	if (UNewrozAyarlar* Ayarlar = UNewrozAyarlar::Get())
 	{
 		Ayarlar->SesleriUygula(this, true);
+		// Kawa tuşlarını bu atamalarla kurar; boş kalırsa menüdeki ilk kaydırıcı hareketi
+		// tuş değişmemişken de eşlemeyi yeniden kurar.
+		UygulananTuslar = Ayarlar->Tuslar;
 	}
 
 	if (CVarAnaMenu.GetValueOnGameThread() != 0)

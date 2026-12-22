@@ -98,7 +98,7 @@ void ANewrozHUD::NotifyHitBoxClick(FName BoxName)
 void ANewrozHUD::Alan(const FVector2D& Yer, const FVector2D& Boyut, FName Ad)
 {
 	Tiklanabilir.Emplace(FBox2D(Yer, Yer + Boyut), Ad);
-	// Telefonda dokunma, HUD tıklama kutularıyla da gelir
+	// Fare Tikla() ile, dokunma HUD tıklama kutusuyla gelir (fare için tıklama olayları kapalı)
 	AddHitBox(Yer, Boyut, Ad, true);
 }
 

@@ -172,8 +172,9 @@ void UHizliSeyahat::ImleciAyarla(bool bGoster)
 	APlayerController* Oyuncu = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
 	if (!Oyuncu) return;
 	Oyuncu->SetShowMouseCursor(bGoster);
-	// Haritadaki kapılara ve satırlara tıklanabilsin (dokunma zaten açık)
-	Oyuncu->bEnableClickEvents = bGoster;
+	// Fare tıklaması yalnız Kawa'nın HaritaTikla eylemiyle işlenir. HUD tıklama kutuları yalnız dokunmayla
+	// tetiklensin (bEnableTouchEvents); ikisi birden aynı tıklamayı işlerse harita kapanıp yeniden açılır.
+	Oyuncu->bEnableClickEvents = false;
 	if (bGoster)
 	{
 		FInputModeGameAndUI Mod;
@@ -251,13 +252,23 @@ bool UHizliSeyahat::KapiOnu(int32 Sira, float Uzaklik, FVector& Yer, FRotator& Y
 	const FVector2D Ice = (Merkez - D.Konum).GetSafeNormal();
 	const FVector2D Nokta2 = D.Konum + Ice * Uzaklik;
 
-	// Zemini bul: kapının içi açık, üstten aşağı ışın
-	const FVector Ust(Nokta2.X * 100.f, Nokta2.Y * 100.f, 3000.f);
-	const FVector Alt(Nokta2.X * 100.f, Nokta2.Y * 100.f, -2000.f);
+	// Zemini bul: arazi (Veri/arazi.json, ~55 m'ye çıkıyor) ve kapı kemerinin üstü de kalsın diye yüksekten başla,
+	// her vuruştan sonra altından aramayı sürdür; en alttaki düz yüzey zemindir (kemer ya da çatı değil)
+	const FVector Ust(Nokta2.X * 100.f, Nokta2.Y * 100.f, 20000.f);
+	const FVector Alt(Nokta2.X * 100.f, Nokta2.Y * 100.f, -20000.f);
 	FCollisionQueryParams Ayar(SCENE_QUERY_STAT(HizliSeyahat), false);
-	if (const AKawaCharacter* K = Kawa(GetWorld())) Ayar.AddIgnoredActor(K);
-	FHitResult Zemin;
-	const float Z = GetWorld()->LineTraceSingleByChannel(Zemin, Ust, Alt, ECC_Pawn, Ayar) ? Zemin.ImpactPoint.Z : 0.f;
+	const AKawaCharacter* K = Kawa(GetWorld());
+	if (K) Ayar.AddIgnoredActor(K);
+	// Hiç zemin bulunmazsa Kawa'nın bulunduğu yükseklik
+	float Z = K ? K->GetActorLocation().Z - 100.f : 0.f;
+	FVector Bas = Ust;
+	for (int32 i = 0; i < 16; ++i)
+	{
+		FHitResult Zemin;
+		if (!GetWorld()->LineTraceSingleByChannel(Zemin, Bas, Alt, ECC_Pawn, Ayar)) break;
+		if (Zemin.ImpactNormal.Z > 0.7f) Z = Zemin.ImpactPoint.Z;
+		Bas = Zemin.ImpactPoint - FVector(0.f, 0.f, 5.f);
+	}
 	Yer = FVector(Ust.X, Ust.Y, Z + 100.f);
 	// Kapıya bakan yön (Uzaklik eksiyse kapıdan dışarı, sur dışına bakar)
 	Yon = FRotator(0.f, FMath::RadiansToDegrees(FMath::Atan2(-Ice.Y, -Ice.X)), 0.f);

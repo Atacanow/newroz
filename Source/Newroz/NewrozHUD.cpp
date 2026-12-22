@@ -31,9 +31,11 @@ void ANewrozHUD::DrawHUD()
 	UFont* Kucuk = GEngine->GetSmallFont();
 	UFont* Buyuk = GEngine->GetLargeFont();
 
-	// Tuşlar (sol üst)
+#if !(PLATFORM_ANDROID || PLATFORM_IOS)
+	// Tuşlar (sol üst); telefonda klavye yok, yerine dokunulacak düğmeler var
 	Yaz(TEXT("WASD yürü · Shift koş · Boşluk zıpla · Q yuvarlan · Sol tık çekiç · H halay · E etkileşim · M harita"),
 		20.f * Olcek, 16.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.75f), Kucuk, 1.2f * Olcek, false);
+#endif
 
 	// Etkileşim (alt orta)
 	if (const IEtkilesimli* Hedef = Cast<IEtkilesimli>(Kawa->GetOdak()))
@@ -53,11 +55,12 @@ void ANewrozHUD::DrawHUD()
 	if (!Seyahat || Seyahat->Duraklar().IsEmpty()) return;
 
 #if PLATFORM_ANDROID || PLATFORM_IOS
-	// Telefonda M tuşu yok: sağ üstte dokunulacak bir harita düğmesi
+	// Telefonda M tuşu yok: sol üstte dokunulacak bir harita düğmesi. Sağ üst görev kutusunun (#154),
+	// en sol menü düğmesinin (#152) yeri; harita düğmesi menü düğmesinin sağında durur.
 	if (!Seyahat->HaritaAcik())
 	{
 		const FVector2D Boyut(150.f * Olcek, 64.f * Olcek);
-		const FVector2D Yer(G - Boyut.X - 24.f * Olcek, 24.f * Olcek);
+		const FVector2D Yer(190.f * Olcek, 24.f * Olcek);
 		FCanvasTileItem Zemin(Yer, Boyut, FLinearColor(0.f, 0.f, 0.f, 0.45f));
 		Zemin.BlendMode = SE_BLEND_Translucent;
 		Canvas->DrawItem(Zemin);

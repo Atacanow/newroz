@@ -37,6 +37,9 @@ public:
 
 	void HalayaKatil(bool bKatil, AActor* Merkez);
 
+	/** Newroz ateşi yanınca halkadaki yerine koşar, varınca halaya durur. */
+	void AteseGel(AActor* Ates, const FVector& Yer);
+
 	// IEtkilesimli
 	virtual FText EtkilesimYazisi() const override;
 	virtual void Etkiles(AKawaCharacter* Kawa) override;
@@ -45,12 +48,15 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	enum class EDurum : uint8 { Dolas, Dur, Sohbet, Konus, Halay };
+	enum class EDurum : uint8 { Dolas, Dur, Sohbet, Konus, Halay, AteseKos };
 	EDurum Durum = EDurum::Dur;
 	float DurumSure = 0.f;
 	float TakilmaSure = 0.f;
 	FVector Merkez = FVector::ZeroVector;
 	FVector Yon = FVector::ForwardVector;
+	FVector HedefYer = FVector::ZeroVector;
+	float SapmaSure = 0.f;
+	float SapmaAcisi = 0.f;
 	TWeakObjectPtr<AActor> Muhatap;
 
 	void YeniYon();

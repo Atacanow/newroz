@@ -15,7 +15,16 @@ class NEWROZ_API ANewrozHUD : public AHUD
 
 public:
 	virtual void DrawHUD() override;
+	virtual void NotifyHitBoxClick(FName BoxName) override;
+
+	/** Harita açıkken ekranda bir yere tıklandı/dokunuldu: altında bir kapı ya da düğme varsa çalıştırır. */
+	bool Tikla(const FVector2D& Konum);
 
 private:
+	/** Bu karede çizilen tıklanabilir alanlar (harita satırları, kapılar, düğmeler). */
+	TArray<TPair<FBox2D, FName>> Tiklanabilir;
+	void Alan(const FVector2D& Yer, const FVector2D& Boyut, FName Ad);
+	/** Hızlı seyahat haritası (M): sur, İçkale, Dicle, Kawa ve kapılar; yanda kapı listesi. */
+	void HaritayiCiz(class UHizliSeyahat& Seyahat, float Olcek);
 	void Yaz(const FString& Metin, float X, float Y, const FLinearColor& Renk, UFont* Yazi, float Olcek, bool bOrtala);
 };

@@ -4,6 +4,7 @@
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Etkilesimli.h"
+#include "GunDongusu.h"
 #include "KawaCharacter.h"
 
 void ANewrozHUD::Yaz(const FString& Metin, float X, float Y, const FLinearColor& Renk, UFont* Yazi, float Olcek, bool bOrtala)
@@ -32,6 +33,17 @@ void ANewrozHUD::DrawHUD()
 	// Tuşlar (sol üst)
 	Yaz(TEXT("WASD yürü · Shift koş · Boşluk zıpla · Q yuvarlan · Sol tık çekiç · H halay · E etkileşim"),
 		20.f * Olcek, 16.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.75f), Kucuk, 1.2f * Olcek, false);
+
+	// Saat (tuşların altında)
+	const UGunDongusu* Gun = GetWorld()->GetSubsystem<UGunDongusu>();
+	if (Gun && Gun->Etkin())
+	{
+		const float S = Gun->Saat();
+		const int32 Saat = FMath::FloorToInt(S);
+		const int32 Dakika = FMath::FloorToInt((S - Saat) * 60.f);
+		Yaz(FString::Printf(TEXT("%02d:%02d  ·  %s"), Saat, Dakika, *Gun->VaktinAdi().ToString()),
+			20.f * Olcek, 40.f * Olcek, FLinearColor(1.f, 0.85f, 0.55f, 0.9f), Kucuk, 1.4f * Olcek, false);
+	}
 
 	// Etkileşim (alt orta)
 	if (const IEtkilesimli* Hedef = Cast<IEtkilesimli>(Kawa->GetOdak()))

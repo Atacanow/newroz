@@ -2,11 +2,14 @@
 //   newroz.AteseGit [n]    Kawa'yı en yakın (ya da yakından uzağa n'inci) Newroz ateşinin önüne götürür
 //   newroz.Etkiles [sn]    E'ye basmış gibi yapar
 //   newroz.Foto [sn]       ekran görüntüsü alır (Saved/Screenshots)
+//   newroz.Saat <saat>     günün saatini ayarlar (ör. newroz.Saat 19.5)
+//   newroz.GunUzunlugu <dk> bir oyun gününün uzunluğu (0: saat durur)
 #if !UE_BUILD_SHIPPING
 
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "GunDongusu.h"
 #include "HAL/IConsoleManager.h"
 #include "KawaCharacter.h"
 #include "NewrozAtesi.h"
@@ -54,6 +57,13 @@ namespace
 	{
 		TWeakObjectPtr<UWorld> W = Dunya;
 		Sonra(Arg, Dunya, [W]() { if (W.IsValid() && W->GetFirstPlayerController()) W->GetFirstPlayerController()->ConsoleCommand(TEXT("HighResShot 1600x900")); });
+	}));
+
+	FAutoConsoleCommandWithWorldAndArgs KomutSaat(TEXT("newroz.Saat"), TEXT("Günün saatini ayarlar (0-24, ör. 19.5)"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Arg, UWorld* Dunya)
+	{
+		UGunDongusu* Gun = Dunya ? Dunya->GetSubsystem<UGunDongusu>() : nullptr;
+		if (Gun && Arg.Num() > 0) Gun->SaatiAyarla(FCString::Atof(*Arg[0]));
 	}));
 }
 

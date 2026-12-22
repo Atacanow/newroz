@@ -38,6 +38,10 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Etkileşim (konuş, kullan) | `E` | Y / △ | |
 | Halay çek | `H` | Yön tuşu yukarı | |
 
+### Gece ve gündüz
+
+Oyunda zaman akar: bir gün varsayılan olarak 20 dakika sürer, oyun sabah 10'da başlar. Akşam kapılardaki ve önemli yerlerdeki fenerler yanar, gece ay ışığı vardır. Gün uzunluğu `Config/DefaultGame.ini` → `[/Script/Newroz.GunDongusu]` ile, oyunda da konsoldan `newroz.GunUzunlugu <dakika>` (0: saat durur) ve `newroz.Saat <saat>` ile değiştirilir.
+
 ## Başlarken
 
 1. **Unreal Engine'i kur:** [Epic Games Launcher](https://store.epicgames.com/download) → Unreal Engine → Kitaplık → Motor Sürümleri → **+**. `Newroz.uproject` içindeki sürümü seç.

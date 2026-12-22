@@ -34,8 +34,14 @@ public:
 	/** Önündeki şeyle etkileşir (E). */
 	void Etkiles();
 
+	/** Oyuncunun yönettiği Kawa (yoksa null). */
+	static AKawaCharacter* Bul(const UWorld* Dunya);
+
 	/** Harita açıkken harita tuşları (seç, git, kapat) öbür tuşların önüne geçer. */
 	void HaritaTuslari(bool bAcik);
+
+	/** Karakterin tuşlarını açar ya da kapatır (fotoğraf modunda kamera aynı tuşları kullanır). */
+	void TuslariAc(bool bAcik);
 
 	/** Yakındaki etkileşimli şey (yoksa null). */
 	AActor* GetOdak() const { return Odak.Get(); }

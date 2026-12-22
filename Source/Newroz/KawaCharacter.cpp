@@ -108,7 +108,8 @@ void AKawaCharacter::TuslariHazirla()
 	Tuslar->MapKey(HalayEylemi, EKeys::H);
 	Tuslar->MapKey(EtkilesimEylemi, EKeys::E);
 	Tuslar->MapKey(HaritaEylemi, EKeys::M);
-	Tuslar->MapKey(HaritaEylemi, EKeys::Gamepad_Special_Left);
+	// Select/View fotoğraf modunun (#56), yön tuşu yukarı halayın; harita yön tuşu sağda
+	Tuslar->MapKey(HaritaEylemi, EKeys::Gamepad_DPad_Right);
 
 	// Oyun kolu ve telefon: ekrandaki sanal joystickler oyun kolu çubukları gibi davranır
 	// (Config/DefaultInput.ini → DefaultTouchInterface). Sol çubuk yürür, sağ çubuk bakar.
@@ -135,8 +136,8 @@ void AKawaCharacter::TuslariHazirla()
 	for (const FKey& Tus : { EKeys::W, EKeys::Up, EKeys::Gamepad_DPad_Up }) HaritaBaglami->MapKey(HaritaYukariEylemi, Tus);
 	for (const FKey& Tus : { EKeys::S, EKeys::Down, EKeys::Gamepad_DPad_Down }) HaritaBaglami->MapKey(HaritaAsagiEylemi, Tus);
 	for (const FKey& Tus : { EKeys::E, EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom }) HaritaBaglami->MapKey(HaritaGitEylemi, Tus);
-	for (const FKey& Tus : { EKeys::M, EKeys::Escape, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_Special_Left }) HaritaBaglami->MapKey(HaritaKapatEylemi, Tus);
-	for (const FKey& Tus : { EKeys::A, EKeys::D, EKeys::Left, EKeys::Right, EKeys::LeftShift, EKeys::Q, EKeys::H, EKeys::Mouse2D,
+	for (const FKey& Tus : { EKeys::M, EKeys::Escape, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_DPad_Right }) HaritaBaglami->MapKey(HaritaKapatEylemi, Tus);
+	for (const FKey& Tus : { EKeys::A, EKeys::D, EKeys::Left, EKeys::Right, EKeys::LeftShift, EKeys::Q, EKeys::H, EKeys::P, EKeys::Gamepad_Special_Left, EKeys::Mouse2D,
 		EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY, EKeys::Gamepad_RightX, EKeys::Gamepad_RightY, EKeys::Gamepad_LeftThumbstick,
 		EKeys::Gamepad_FaceButton_Left, EKeys::Gamepad_FaceButton_Top })
 	{
@@ -204,6 +205,12 @@ void AKawaCharacter::HaritaAsagi()
 void AKawaCharacter::HaritaGit()
 {
 	if (UHizliSeyahat* Seyahat = GetWorld()->GetSubsystem<UHizliSeyahat>()) Seyahat->Git();
+}
+
+AKawaCharacter* AKawaCharacter::Bul(const UWorld* Dunya)
+{
+	const APlayerController* Oyuncu = Dunya ? Dunya->GetFirstPlayerController() : nullptr;
+	return Oyuncu ? Cast<AKawaCharacter>(Oyuncu->GetPawn()) : nullptr;
 }
 
 void AKawaCharacter::HaritaTikla()
@@ -347,4 +354,26 @@ void AKawaCharacter::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (KonusmaSure > 0.f) KonusmaSure -= DeltaSeconds;
 	OdagiBul();
+}
+
+void AKawaCharacter::TuslariAc(bool bAcik)
+{
+	const APlayerController* Oyuncu = Cast<APlayerController>(GetController());
+	UEnhancedInputLocalPlayerSubsystem* Girdi = Oyuncu
+		? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Oyuncu->GetLocalPlayer()) : nullptr;
+	if (!Girdi || !Tuslar) return;
+
+	if (bAcik)
+	{
+		if (!Girdi->HasMappingContext(Tuslar))
+		{
+			Girdi->AddMappingContext(Tuslar, 0);
+		}
+	}
+	else
+	{
+		Girdi->RemoveMappingContext(Tuslar);
+		// Kapatılırken basılı kalan koşu bırakılsın
+		KosmayiBirak();
+	}
 }

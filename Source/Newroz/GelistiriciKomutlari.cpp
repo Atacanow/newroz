@@ -23,8 +23,7 @@ namespace
 {
 	AKawaCharacter* Kawa(UWorld* Dunya)
 	{
-		const APlayerController* Oyuncu = Dunya ? Dunya->GetFirstPlayerController() : nullptr;
-		return Oyuncu ? Cast<AKawaCharacter>(Oyuncu->GetPawn()) : nullptr;
+		return AKawaCharacter::Bul(Dunya);
 	}
 
 	void Sonra(const TArray<FString>& Arg, UWorld* Dunya, TFunction<void()> Is)

@@ -82,7 +82,64 @@ Binalar ve insanlar gerçek boydadır.
 6. Hevsel Bahçeleri'nde saklanan gençleri bul.
 7. İçkale'ye gizlice gir, Hz. Süleyman Camii'nin avlusuna ulaş.
 
+## Doğrulama durumu
+
+Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak sayıldığı [DOGRULAMA.md](DOGRULAMA.md) dosyasında.
+
+✅ **doğrulandı**: kaynağı aşağıda yazılı · ❓ **doğrulanmadı**: kaynak bekleniyor · 🎭 **uyarlama**: oyun için değiştirildi ya da kurgusal
+
+❓ etiketli bir öğenin kaynağını bulursan künyesini ekleyip etiketi ✅ yapabilirsin; bu, kod bilmeden verilebilecek en değerli katkılardan biri.
+
+### Yerler
+
+| Öğe | Durum | Kaynak / not |
+| --- | --- | --- |
+| Bazalt surlar, burçlar, kapılar | ✅ | UNESCO [1] |
+| İçkale (Amida Höyük) | ✅ | UNESCO [1] |
+| Hevsel Bahçeleri | ✅ | UNESCO [1] |
+| Şehir ölçeği ve yapıların konumları | 🎭 | Gerçek surlar ~5,5 km, oyunda ~1,2 km; konumlar yaklaşık |
+| Dağ Kapı, Urfa Kapı, Mardin Kapı, Yeni Kapı | ❓ | Kapıların varlığı UNESCO kaydında geçiyor [1]; adlar ve yönler için kaynak bekleniyor |
+| Artuklu Kemeri, Artuklu Sarayı | ❓ | |
+| Dehak'ın sarayının Artuklu Sarayı'nın yerinde olması | 🎭 | Oyun uyarlaması |
+| Hz. Süleyman (Nasuhiye) Camii, Aziz Giorgis Kilisesi, eski Adliye | ❓ | |
+| Gazi Caddesi, Melik Ahmet / Yenikapı Caddesi, İnönü Caddesi, Dört Yol | ❓ | Sokak planı için OpenStreetMap kullanılacak (#100) |
+| Ulu Cami, Mesudiye ve Zinciriye medreseleri | ❓ | |
+| Hasan Paşa Hanı, Deliller Hanı, Bakırcılar Çarşısı | ❓ | |
+| Dört Ayaklı Minare ve diğer camiler | ❓ | |
+| Surp Giragos, Meryem Ana kiliseleri | ❓ | |
+| Dengbêj Evi, Cahit Sıtkı Tarancı Evi, Ziya Gökalp Evi | ❓ | |
+| Keçi Burcu, Evli Beden, Yedi Kardeş | ❓ | |
+| Burçlardaki kartal ve aslan kabartmaları | ❓ 🎭 | Kabartmalar gerçek; oyundakiler stilize çizim |
+| Burçlardaki kitabe kuşakları | 🎭 | Kûfî tarzı süsleme; gerçek yazıtların metni değil |
+| Avlulu, eyvanlı bazalt evler | ❓ | |
+| On Gözlü Köprü (1065), Gazi Köşkü, Kırklar Dağı | ❓ | Köprünün tarihi için kaynak bekleniyor |
+| Şahmaran Kuyusu | 🎭 | Kurgusal |
+| El-Cezerî'nin Fil Saati | ✅ 🎭 | Saat kitapta anlatılır [4]; İçkale'de durması ve modelin ayrıntıları uyarlama |
+
+### Karakterler
+
+| Öğe | Durum | Kaynak / not |
+| --- | --- | --- |
+| Demirci Kawa | ✅ | *Şehname*'de Kaveh [2]; Kürt halk anlatıları |
+| Dehak ve omuzlarından çıkan yılanlar | ✅ | *Şehname*'de Zahhak [2] |
+| Kaçan gençler (Ciwan) | ✅ | *Şehname* [2]; *Şerefname* [3] |
+| Kawa'nın kıyafeti (puşi, kuşak, şalvar, önlük) | ❓ | Kıyafet kataloğu ile doğrulanacak (#90) |
+| Deri Ustası | 🎭 | Oyun için eklendi |
+| Rostemê Zal | ❓ | *(ileride)* |
+| Şahmaran | ❓ | Hangi yörelerin anlatısında geçtiği için kaynak bekleniyor |
+| Şahmaran'ın Kawa ile karşılaşması | 🎭 | Özgün anlatılarda yok; oyun için yazıldı |
+| Sîmir | ❓ | *(ileride)* |
+| Dêw | ❓ 🎭 | Dêw'ler halk anlatılarında geçer; Dehak'ın muhafızı olmaları uyarlama |
+| Amed Halkı | 🎭 | Oyun için genel bir topluluk |
+
 ## Kaynaklar ve Uyarlamalar
+
+1. UNESCO Dünya Mirası Merkezi, "Diyarbakır Fortress and Hevsel Gardens Cultural Landscape", 2015'te listeye alındı, https://whc.unesco.org/en/list/1488
+2. Firdevsi, *Şehname* (yaklaşık 1010), Zahhak ve Kaveh bölümü.
+3. Şerefxanê Bedlîsî, *Şerefname* (1597).
+4. El-Cezerî, *el-Câmi' beyne'l-ilm ve'l-amel en-nâfi' fî sınâati'l-hiyel* (1206).
+
+Notlar:
 
 - Kawa ile Dehak efsanesi Kürt halk anlatılarında yaygındır; Firdevsi'nin *Şehname*'sinde Kaveh ve Zahhak olarak geçer.
 - Kaçan gençlerin Kürtlerin ataları olduğu anlatısına Şerefxanê Bedlîsî'nin *Şerefname*'sinde (1597) de yer verilir.
@@ -90,4 +147,4 @@ Binalar ve insanlar gerçek boydadır.
 - Deri Ustası oyun için eklenmiş bir karakterdir.
 - El-Cezerî (İsmail bin er-Rezzaz) Artuklu sarayında (Amid / Diyarbakır) çalıştı; makineler üzerine kitabını (*el-Câmi' beyne'l-ilm ve'l-amel en-nâfi' fî sınâati'l-hiyel*) 1206'da Artuklu hükümdarı Nâsırüddin Mahmud için tamamladı. Fil Saati bu kitaptaki düzeneklerden biridir.
 
-Yeni karakter, yer ya da olay eklerken kaynağını ve uyarlama olup olmadığını bu belgeye yazalım.
+Yeni karakter, yer ya da olay eklerken kaynağını ve uyarlama olup olmadığını bu belgeye yazalım ve **Doğrulama durumu** tablosuna ekleyelim. Ayrıntılar: [DOGRULAMA.md](DOGRULAMA.md).

@@ -4,6 +4,8 @@
 #include "GameFramework/HUD.h"
 #include "NewrozHUD.generated.h"
 
+class AFotografModu;
+
 /**
  * Ekran yazıları: sol üstte tuşlar, altta etkileşim ("E: Rojîn ile konuş") ve konuşma satırı.
  * Şimdilik Canvas ile çiziliyor; ana menü ve ayarlar gelince UMG'ye taşınabilir (#140).
@@ -20,7 +22,19 @@ public:
 	/** Harita açıkken ekranda bir yere tıklandı/dokunuldu: altında bir kapı ya da düğme varsa çalıştırır. */
 	bool Tikla(const FVector2D& Konum);
 
+	/** Bu oyuncunun fotoğraf modu (P). */
+	AFotografModu* GetFotografModu() const { return Foto; }
+
+protected:
+	virtual void BeginPlay() override;
+
 private:
+	UPROPERTY(Transient)
+	TObjectPtr<AFotografModu> Foto;
+
+	/** Fotoğraf modunda ayarlar paneli ve çekim bildirimi. */
+	void FotoPaneli(float Olcek);
+	void Kutu(float X, float Y, float G, float Y2, const FLinearColor& Renk);
 	/** Bu karede çizilen tıklanabilir alanlar (harita satırları, kapılar, düğmeler). */
 	TArray<TPair<FBox2D, FName>> Tiklanabilir;
 	void Alan(const FVector2D& Yer, const FVector2D& Boyut, FName Ad);

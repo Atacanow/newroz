@@ -45,12 +45,6 @@ namespace
 		}
 		return Sonuc;
 	}
-
-	AKawaCharacter* Kawa(const UWorld* Dunya)
-	{
-		const APlayerController* Oyuncu = Dunya ? Dunya->GetFirstPlayerController() : nullptr;
-		return Oyuncu ? Cast<AKawaCharacter>(Oyuncu->GetPawn()) : nullptr;
-	}
 }
 
 bool UHizliSeyahat::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -155,7 +149,7 @@ void UHizliSeyahat::Tick(float DeltaTime)
 	if (YoklamaSayaci > 0.f || bYolda) return;
 	YoklamaSayaci = 0.25f;
 
-	const AKawaCharacter* K = Kawa(GetWorld());
+	const AKawaCharacter* K = AKawaCharacter::Bul(GetWorld());
 	if (!K) return;
 	const FVector2D Burasi(K->GetActorLocation().X / 100.f, K->GetActorLocation().Y / 100.f);
 	for (FSeyahatDuragi& D : Liste)
@@ -257,7 +251,7 @@ bool UHizliSeyahat::KapiOnu(int32 Sira, float Uzaklik, FVector& Yer, FRotator& Y
 	const FVector Ust(Nokta2.X * 100.f, Nokta2.Y * 100.f, 20000.f);
 	const FVector Alt(Nokta2.X * 100.f, Nokta2.Y * 100.f, -20000.f);
 	FCollisionQueryParams Ayar(SCENE_QUERY_STAT(HizliSeyahat), false);
-	const AKawaCharacter* K = Kawa(GetWorld());
+	const AKawaCharacter* K = AKawaCharacter::Bul(GetWorld());
 	if (K) Ayar.AddIgnoredActor(K);
 	// Hiç zemin bulunmazsa Kawa'nın bulunduğu yükseklik
 	float Z = K ? K->GetActorLocation().Z - 100.f : 0.f;
@@ -279,7 +273,7 @@ void UHizliSeyahat::Isinla(int32 Sira)
 {
 	FVector Yer;
 	FRotator Yon;
-	AKawaCharacter* K = Kawa(GetWorld());
+	AKawaCharacter* K = AKawaCharacter::Bul(GetWorld());
 	// Varışta şehre baksın (kapıya sırtı dönük)
 	if (K && KapiOnu(Sira, VarisUzakligi, Yer, Yon))
 	{

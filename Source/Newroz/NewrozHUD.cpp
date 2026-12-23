@@ -528,7 +528,12 @@ void ANewrozHUD::HaritayiCiz(UHizliSeyahat& Seyahat, float Olcek)
 		Satir += SatirBoyu;
 	}
 	Satir += 20.f * Olcek;
-	Yaz(TEXT("W/S seç · E git · M kapat · tıkla: git"), X, Satir, FLinearColor(1.f, 1.f, 1.f, 0.7f), Yazi, 1.3f * Olcek, false);
+#if PLATFORM_ANDROID || PLATFORM_IOS
+	const TCHAR* Ipucu = TEXT("Gitmek için bir kapıya dokun");
+#else
+	const TCHAR* Ipucu = TEXT("W/S seç · E git · M kapat · tıkla: git");
+#endif
+	Yaz(Ipucu, X, Satir, FLinearColor(1.f, 1.f, 1.f, 0.7f), Yazi, 1.3f * Olcek, false);
 	const FVector2D KapatBoyut(140.f * Olcek, 50.f * Olcek);
 	const FVector2D KapatYer(X, Satir + 50.f * Olcek);
 	FCanvasTileItem Kapat(KapatYer, KapatBoyut, FLinearColor(0.f, 0.f, 0.f, 0.5f));

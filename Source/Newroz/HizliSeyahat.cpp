@@ -157,7 +157,11 @@ void UHizliSeyahat::Tick(float DeltaTime)
 		if (D.bAcik || FVector2D::Distance(Burasi, D.Konum) > ZiyaretYaricapi) continue;
 		D.bAcik = true;
 		Kaydet();
+#if PLATFORM_ANDROID || PLATFORM_IOS
+		Bildir(FText::Format(NSLOCTEXT("Newroz", "SeyahatAcildiDokunma", "Hızlı seyahat noktası açıldı: {0}"), D.Ad));
+#else
 		Bildir(FText::Format(NSLOCTEXT("Newroz", "SeyahatAcildi", "Hızlı seyahat noktası açıldı: {0}  (M: harita)"), D.Ad));
+#endif
 	}
 }
 
@@ -171,6 +175,8 @@ void UHizliSeyahat::ImleciAyarla(bool bGoster)
 	Oyuncu->bEnableClickEvents = false;
 	// Telefonda ekran joystickleri haritanın düğmelerinin üstünde kalıp dokunuşu almasın
 	Oyuncu->SetVirtualJoystickVisibility(!bGoster);
+	// Haritada sürüklenen parmak ya da fare arkadaki kamerayı döndürmesin
+	Oyuncu->SetIgnoreLookInput(bGoster);
 	if (bGoster)
 	{
 		FInputModeGameAndUI Mod;

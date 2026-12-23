@@ -192,8 +192,8 @@ void UGunDongusu::FenerleriKoy(UWorld& Dunya)
 			const FVector Aday = Yer + Yon * (200.f * Adim);
 			FHitResult Zemin;
 			if (!Dunya.LineTraceSingleByChannel(Zemin, Aday + FVector(0.f, 0.f, 5000.f), Aday - FVector(0.f, 0.f, 5000.f), ECC_Pawn)) continue;
-			// Çatı, sur ya da burç üstü değil, düz sokak olsun
-			if (Zemin.ImpactPoint.Z - Yer.Z > 250.f || Zemin.ImpactNormal.Z < 0.8f) continue;
+			// Çatı, sur ya da burç üstü ya da höyüğün dibi değil, beklenen yükseklikte düz sokak olsun
+			if (FMath::Abs(Zemin.ImpactPoint.Z - Yer.Z) > 250.f || Zemin.ImpactNormal.Z < 0.8f) continue;
 			Sonuc = Zemin.ImpactPoint;
 			return true;
 		}
@@ -201,8 +201,6 @@ void UGunDongusu::FenerleriKoy(UWorld& Dunya)
 	};
 
 	int32 Atlanan = 0;
-	FActorSpawnParameters P;
-	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	for (const FVector& Yer : Yerler)
 	{
 		FVector Zemin;

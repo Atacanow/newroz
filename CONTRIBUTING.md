@@ -41,7 +41,14 @@ docs: README'ye kurulum adımları eklendi
 
 ## Hikâye ve mekân
 
-Yeni bir karakter, yer ya da olay eklerken [docs/HIKAYE.md](docs/HIKAYE.md) dosyasına kaynağını ve uyarlama olup olmadığını yaz.
+Oyun gerçek bir şehri ve yaşayan bir kültürü anlatıyor. Bu yüzden tarihsel içerikte iki kuralımız var:
+
+- **Her tarihsel öğe için kaynak:** Yapı, karakter, efsane, olay, kıyafet ya da yazıt eklerken kaynağını (kitap, makale, kurum kaydı, derleme) künyesiyle [docs/HIKAYE.md](docs/HIKAYE.md) dosyasına yaz.
+- **Uyarlamalar açıkça belirtilir:** Oyun için değiştirdiğin ya da uydurduğun her şeyi "uyarlama" diye işaretle ve neyin değiştiğini bir cümleyle yaz.
+
+`docs/HIKAYE.md` içindeki **Doğrulama durumu** tablosunda her yer ve karakter ✅ doğrulandı, ❓ doğrulanmadı ya da 🎭 uyarlama olarak işaretli. Yeni öğeyi bu tabloya eklemeyi unutma. Kaynağın yoksa öğe ❓ etiketiyle girebilir.
+Neyin kaynak sayıldığı, kaynağın nasıl yazıldığı ve inceleme adımları: [docs/DOGRULAMA.md](docs/DOGRULAMA.md). Kutsal sayılan figürler ve ibadethaneler için [hassasiyet notuna](docs/NOTLAR.md) uy.
+`docs/HIKAYE.md` ve `Veri/hikaye.json` dosyalarına dokunan PR'lar [CODEOWNERS](.github/CODEOWNERS) ile hikâye sorumlularına incelemeye gider.
 Sur İçi'nin planı [`Veri/harita.json`](Veri/harita.json) içinde: sur köşeleri, kapılar, caddeler ve önemli yapıların konumları. Haritayı kurarken bu koordinatlara uy.
 
 ## Kod stili

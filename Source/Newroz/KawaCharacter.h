@@ -34,6 +34,9 @@ public:
 	/** Önündeki şeyle etkileşir (E). */
 	void Etkiles();
 
+	/** Karakterin tuşlarını açar ya da kapatır (fotoğraf modunda kamera aynı tuşları kullanır). */
+	void TuslariAc(bool bAcik);
+
 	/** Yakındaki etkileşimli şey (yoksa null). */
 	AActor* GetOdak() const { return Odak.Get(); }
 	const FText& GetKonusan() const { return Konusan; }
@@ -63,6 +66,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> VurusEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> HalayEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> EtkilesimEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> GorevEylemi;
 
 	TWeakObjectPtr<AActor> Odak;
 	FText Konusan;
@@ -78,4 +82,5 @@ private:
 	void Yuvarlan();
 	void Vur();
 	void OdagiBul();
+	void GorevListesi();
 };

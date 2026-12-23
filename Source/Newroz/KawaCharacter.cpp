@@ -9,6 +9,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "GorevYoneticisi.h"
 #include "HalkKarakteri.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
@@ -72,6 +73,7 @@ void AKawaCharacter::TuslariHazirla()
 	VurusEylemi = Eylem(TEXT("Vurus"), EInputActionValueType::Boolean);
 	HalayEylemi = Eylem(TEXT("Halay"), EInputActionValueType::Boolean);
 	EtkilesimEylemi = Eylem(TEXT("Etkilesim"), EInputActionValueType::Boolean);
+	GorevEylemi = Eylem(TEXT("Gorev"), EInputActionValueType::Boolean);
 
 	Tuslar = NewObject<UInputMappingContext>(this, TEXT("KawaTuslari"));
 
@@ -98,6 +100,7 @@ void AKawaCharacter::TuslariHazirla()
 	Tuslar->MapKey(VurusEylemi, EKeys::LeftMouseButton);
 	Tuslar->MapKey(HalayEylemi, EKeys::H);
 	Tuslar->MapKey(EtkilesimEylemi, EKeys::E);
+	Tuslar->MapKey(GorevEylemi, EKeys::J);
 
 	// Oyun kolu ve telefon: ekrandaki sanal joystickler oyun kolu çubukları gibi davranır
 	// (Config/DefaultInput.ini → DefaultTouchInterface). Sol çubuk yürür, sağ çubuk bakar.
@@ -117,6 +120,7 @@ void AKawaCharacter::TuslariHazirla()
 	Tuslar->MapKey(VurusEylemi, EKeys::Gamepad_FaceButton_Left);
 	Tuslar->MapKey(EtkilesimEylemi, EKeys::Gamepad_FaceButton_Top);
 	Tuslar->MapKey(HalayEylemi, EKeys::Gamepad_DPad_Up);
+	Tuslar->MapKey(GorevEylemi, EKeys::Gamepad_DPad_Down);
 }
 
 void AKawaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -136,6 +140,7 @@ void AKawaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 		Girdi->BindAction(VurusEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Vur);
 		Girdi->BindAction(HalayEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Halay);
 		Girdi->BindAction(EtkilesimEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Etkiles);
+		Girdi->BindAction(GorevEylemi, ETriggerEvent::Started, this, &AKawaCharacter::GorevListesi);
 	}
 }
 
@@ -252,8 +257,9 @@ void AKawaCharacter::OdagiBul()
 	for (const FOverlapResult& Sonuc : Yakindakiler)
 	{
 		AActor* Aday = Sonuc.GetActor();
-		if (!Aday || !Aday->Implements<UEtkilesimli>()) continue;
-		const FVector Fark = Aday->GetActorLocation() - GetActorLocation();
+		const IEtkilesimli* Etkilesimli = Cast<IEtkilesimli>(Aday);
+		if (!Etkilesimli || !Etkilesimli->EtkilesimeAcik()) continue;
+		const FVector Fark = Etkilesimli->EtkilesimYeri(GetActorLocation()) - GetActorLocation();
 		const float Onunde = FVector::DotProduct(Fark.GetSafeNormal2D(), GetActorForwardVector());
 		const float Puan = Onunde + 1.f - Fark.Size() / 300.f;
 		if (Puan > EnIyiPuan)
@@ -270,4 +276,34 @@ void AKawaCharacter::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (KonusmaSure > 0.f) KonusmaSure -= DeltaSeconds;
 	OdagiBul();
+}
+
+void AKawaCharacter::GorevListesi()
+{
+	if (UGorevYoneticisi* Gorevler = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGorevYoneticisi>() : nullptr)
+	{
+		Gorevler->ListeyiAcKapat();
+	}
+}
+
+void AKawaCharacter::TuslariAc(bool bAcik)
+{
+	const APlayerController* Oyuncu = Cast<APlayerController>(GetController());
+	UEnhancedInputLocalPlayerSubsystem* Girdi = Oyuncu
+		? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Oyuncu->GetLocalPlayer()) : nullptr;
+	if (!Girdi || !Tuslar) return;
+
+	if (bAcik)
+	{
+		if (!Girdi->HasMappingContext(Tuslar))
+		{
+			Girdi->AddMappingContext(Tuslar, 0);
+		}
+	}
+	else
+	{
+		Girdi->RemoveMappingContext(Tuslar);
+		// Kapatılırken basılı kalan koşu bırakılsın
+		KosmayiBirak();
+	}
 }

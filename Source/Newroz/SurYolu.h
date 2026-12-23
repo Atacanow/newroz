@@ -8,12 +8,12 @@
 class UInstancedStaticMeshComponent;
 
 /**
- * Sur üstü yürüyüş yolu. Haritadaki dış sur Veri/harita.json'dan kuruluyor (Araclar/haritayi_kur.py);
- * bu aktör de aynı veriden şunları ekler:
- *  - seçili burçların yanına yerden sur üstüne çıkan taş merdiven,
- *  - sur üstünden her burcun tepesine çıkan kısa basamaklar (sur 12 m, burçlar 15-19 m),
- *  - kapı kemerlerinin üstüne basamak (kemer surdan 1 m yüksek),
- *  - surun dış kenarında ve burç tepelerinde mazgallı korkuluk, dışarı düşülmesin.
+ * Sur üstü yürüyüş yolu. Surları ASurWalls kuruyor; bu aktör onun planını ve SurWall ölçülerini okuyup şunları ekler:
+ *  - seçili burçların yakınına yerden sur üstüne çıkan taş merdiven,
+ *  - sur üstünden kulelerin mazgallarını aşan basamaklar: köşe burçlarının tepesine inilir, ara kuleler
+ *    ve kapılar boydan boya geçilir,
+ *  - basamakların dış kenarına, kule tepelerine ve kapı üstüne korkuluk; dışa bakan yerlerde ayrıca
+ *    karakteri durduran görünmez engel (zıplayınca da dışarı düşülmesin).
  * Sur içine doğru korkuluk yok; gerçekte de yok, oradan şehre atlanabilir.
  */
 UCLASS()
@@ -24,14 +24,14 @@ class NEWROZ_API ASurYolu : public AActor
 public:
 	ASurYolu();
 
-	/** Yerden merdiven konacak burçlar (harita.json disSur sırasıyla; 4 Keçi, 7 Yedi Kardeş, 8 Evli Beden). */
+	/** Yakınına yerden merdiven konacak burçlar (harita.json disSur sırasıyla; 4 Keçi, 7 Yedi Kardeş, 8 Evli Beden). */
 	UPROPERTY(EditAnywhere, Category = "Sur")
 	TArray<int32> MerdivenliBurclar = { 4, 7, 8, 11, 12 };
 
 	/** Yerden çıkan merdivenlerin alt ucu ve çıkış yönü (geliştirici komutu newroz.SuraGit için). */
 	TArray<FTransform> MerdivenBaslari;
 
-	/** Kapı kemerlerinin birkaç metre önünde sur üstü, kemere bakarak (geliştirici komutu için). */
+	/** Kapı kulelerinin birkaç metre önünde sur üstü, kapıya bakarak (geliştirici komutu için). */
 	TArray<FTransform> KapiUstleri;
 
 	/** Basamakları ve korkulukları baştan kurar. */
@@ -48,9 +48,13 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Sur")
 	TObjectPtr<UInstancedStaticMeshComponent> Korkuluklar;
 
+	/** Görünmez; yalnız karakteri durdurur. */
+	UPROPERTY(VisibleAnywhere, Category = "Sur")
+	TObjectPtr<UInstancedStaticMeshComponent> Engeller;
+
 private:
-	/** Merkezi (m, harita düzleminde) verilen, Taban'dan Yukseklik kadar yükselen kutu. Boyut: boy, en (m). */
-	void Kutu(UInstancedStaticMeshComponent* Hangi, const FVector2D& Merkez, float YawDerece, float Boy, float En, float Taban, float Yukseklik);
+	/** Merkezi (m, harita düzleminde) verilen, Taban'dan Ust'e kadar kutu. Boyut: boy, en (m). */
+	void Kutu(UInstancedStaticMeshComponent* Hangi, const FVector2D& Merkez, double YawDerece, double Boy, double En, double Taban, double Ust);
 };
 
 /** SurIci haritasında elle konmuş bir ASurYolu yoksa oyun başlarken bir tane koyar (harita kilitli). */

@@ -61,7 +61,7 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Sıfırla | `R` | |
 | Çık | `P` ya da `Esc` | B / ○ |
 
-Surların üstünde yürünebilir: Keçi, Yedi Kardeş ve Evli Beden burçlarının ve iki burcun daha yanında, sur içinden sur üstüne çıkan taş merdivenler var. Sur üstünden her burcun tepesine basamakla çıkılır; dış kenarda mazgallar var, sur içine doğru ise atlanabilir.
+Surların üstünde yürünebilir: Keçi, Yedi Kardeş ve Evli Beden burçlarının ve iki burcun daha yakınında, sur içinden sur üstüne çıkan taş merdivenler var. Yol köşe burçlarının tepesine çıkar, ara kuleleri ve kapıları basamaklarla aşar; dış kenardan düşülmez, sur içine doğru ise atlanabilir.
 
 ## Başlarken
 

@@ -1,5 +1,6 @@
 #include "NewrozHUD.h"
 
+#include "Basarimlar.h"
 #include "CanvasItem.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -16,7 +17,7 @@ void ANewrozHUD::Yaz(const FString& Metin, float X, float Y, const FLinearColor&
 	FCanvasTextItem Oge(FVector2D(X, Y), FText::FromString(Metin), Yazi, Renk);
 	Oge.Scale = FVector2D(Olcek);
 	Oge.bCentreX = bOrtala;
-	Oge.EnableShadow(FLinearColor(0.f, 0.f, 0.f, 0.8f));
+	Oge.EnableShadow(FLinearColor(0.f, 0.f, 0.f, 0.8f * Renk.A));
 	Canvas->DrawItem(Oge);
 }
 
@@ -99,6 +100,7 @@ void ANewrozHUD::DrawHUD()
 #endif
 
 	GoreviCiz(Olcek);
+	BasarimiCiz(Olcek);
 }
 
 float ANewrozHUD::SatirYuksekligi(UFont* Yazi, float Olcek) const
@@ -326,6 +328,45 @@ void ANewrozHUD::GorevListesi(float Olcek)
 		SY += Satir;
 	}
 	Yaz(TEXT("J: kapat"), G * 0.5f, Ust + Yukseklik - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.3f * Olcek, true);
+}
+
+void ANewrozHUD::BasarimiCiz(float Olcek)
+{
+	UBasarimlar* Basarimlar = GetGameInstance() ? GetGameInstance()->GetSubsystem<UBasarimlar>() : nullptr;
+	const FBasarim* B = Basarimlar ? Basarimlar->Bildirim() : nullptr;
+	if (!B) return;
+
+	// Belirir, durur, son saniyede söner
+	const float Yas = Basarimlar->BildirimYasi();
+	const float Saydamlik = FMath::Clamp(FMath::Min(Yas / 0.3f, UBasarimlar::BildirimBoyu - Yas), 0.f, 1.f);
+	UFont* Kucuk = GEngine->GetSmallFont();
+	const FLinearColor Altin(1.f, 0.78f, 0.3f, Saydamlik);
+
+	// Sol üstte, tuş satırının altında: ortadaki görev mesajına ve sağdaki görev kutusuna değmez
+	const float X = 20.f * Olcek;
+	const float Ust = 90.f * Olcek;
+	const float Ic = 14.f * Olcek;
+	const float Genislik = 400.f * Olcek;
+	const float AdOlcek = 1.6f * Olcek;
+	const float YaziOlcek = 1.3f * Olcek;
+	const float AdSatiri = SatirYuksekligi(Kucuk, AdOlcek);
+	const float YaziSatiri = SatirYuksekligi(Kucuk, YaziOlcek);
+	const TArray<FString> Aciklama = Sar(B->Aciklama.ToString(), Kucuk, YaziOlcek, Genislik - 2.f * Ic);
+	const float Yukseklik = 2.f * Ic + YaziSatiri + AdSatiri + Aciklama.Num() * YaziSatiri;
+	Kutu(X, Ust, Genislik, Yukseklik, FLinearColor(0.f, 0.f, 0.f, 0.55f * Saydamlik));
+	Kutu(X, Ust, 4.f * Olcek, Yukseklik, Altin);
+
+	float Satir = Ust + Ic;
+	Yaz(FString::Printf(TEXT("BAŞARIM  ·  %d/%d"), Basarimlar->KazanilanSayisi(), Basarimlar->Hepsi().Num()), X + Ic, Satir, Altin, Kucuk, YaziOlcek, false);
+	Satir += YaziSatiri;
+	Yaz(B->Ad.ToString(), X + Ic, Satir, FLinearColor(1.f, 1.f, 1.f, Saydamlik), Kucuk, AdOlcek, false);
+	Satir += AdSatiri;
+	for (const FString& S : Aciklama)
+	{
+		Yaz(S, X + Ic, Satir, FLinearColor(0.85f, 0.85f, 0.85f, Saydamlik), Kucuk, YaziOlcek, false);
+		Satir += YaziSatiri;
+	}
+	Basarimlar->BildirimCizildi(GetWorld()->GetDeltaSeconds());
 }
 
 void ANewrozHUD::NotifyHitBoxClick(FName BoxName)

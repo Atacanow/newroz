@@ -358,9 +358,10 @@ void ANewrozHUD::BasarimiCiz(float Olcek)
 	UFont* Kucuk = GEngine->GetSmallFont();
 	const FLinearColor Altin(1.f, 0.78f, 0.3f, Saydamlik);
 
-	// Sol üstte, tuş satırının altında: ortadaki görev mesajına ve sağdaki görev kutusuna değmez
+	// Sol üstte; ortadaki görev mesajına ve sağdaki görev kutusuna değmez. Üstünde tuşlar, saat (#155)
+	// ve telefonda düğmeler (#152, #157) için yer kalır
 	const float X = 20.f * Olcek;
-	const float Ust = 90.f * Olcek;
+	const float Ust = 140.f * Olcek;
 	const float Ic = 14.f * Olcek;
 	const float Genislik = 400.f * Olcek;
 	const float AdOlcek = 1.6f * Olcek;

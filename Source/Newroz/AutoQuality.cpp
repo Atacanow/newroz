@@ -2,20 +2,41 @@
 
 #include "Engine/Engine.h"
 #include "GameFramework/GameUserSettings.h"
+#include "Scalability.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogAutoQuality, Log, All);
 
 namespace
 {
-	constexpr float SlowFrame = 1.f / 30.f;
-	constexpr float SlowFor = 3.f;
+	constexpr float SlowBelow = 30.f;
+	constexpr float Window = 3.f;
 	// Loading, shader compiling and the first camera move make the start of every session slow
 	constexpr float SettleAtStart = 10.f;
 	// A new level needs a moment to show what it costs
-	constexpr float SettleAfterStep = 5.f;
-	// A frame this long is a hitch or a debugger, not the speed of the game
+	constexpr double SettleAfterStep = 5.0;
+	// One or two frames this long are a hitch or a debugger; more in a row are the speed of the game
 	constexpr float Hitch = 0.5f;
-	constexpr float SmoothingSeconds = 1.f;
+	constexpr int32 HitchesInARow = 2;
+	// What the engine gives a player who never chose
+	constexpr int32 DefaultLevel = 3;
+
+	// Every world's subsystem lowers the same settings, so they share one clock for the pause after a step
+	double LastStep = 0.0;
+
+	/** Every scalability group but the resolution, which the engine moves on its own. */
+	FString Signature(const Scalability::FQualityLevels& Q)
+	{
+		return FString::Printf(TEXT("%d %d %d %d %d %d %d %d %d %d %d"), Q.ViewDistanceQuality, Q.AntiAliasingQuality, Q.ShadowQuality,
+			Q.GlobalIlluminationQuality, Q.ReflectionQuality, Q.PostProcessQuality, Q.TextureQuality, Q.EffectsQuality, Q.FoliageQuality,
+			Q.ShadingQuality, Q.LandscapeQuality);
+	}
+
+	FString Signature(int32 Level)
+	{
+		Scalability::FQualityLevels Q;
+		Q.SetFromSingleQualityLevel(Level);
+		return Signature(Q);
+	}
 }
 
 bool UAutoQuality::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -27,8 +48,9 @@ void UAutoQuality::OnWorldBeginPlay(UWorld& World)
 {
 	Super::OnWorldBeginPlay(World);
 	Settling = SettleAtStart;
-	Slow = 0.f;
-	Smoothed = 0.f;
+	Measured = 0.f;
+	Frames = 0;
+	LongFrames = 0;
 }
 
 void UAutoQuality::Tick(float DeltaSeconds)
@@ -40,45 +62,48 @@ void UAutoQuality::Tick(float DeltaSeconds)
 	{
 		return;
 	}
+	// Whose levels these are comes first, before any waiting: a choice made in the first seconds counts too
+	const FString Now = Signature(Settings->ScalabilityQuality);
+	if (Auto->Seen.IsEmpty() ? Now != Signature(DefaultLevel) : Now != Auto->Seen)
+	{
+		// Someone else set the levels, and the only someone is the player
+		Auto->bAuto = false;
+		Auto->SaveConfig();
+		UE_LOG(LogAutoQuality, Log, TEXT("Quality was set by hand, automatic quality stands down"));
+		return;
+	}
 	// Real time: slow motion or a paused menu must not read as a slow machine
 	const float Frame = FApp::GetDeltaTime();
-	if (Frame > Hitch)
+	LongFrames = Frame > Hitch ? LongFrames + 1 : 0;
+	if (LongFrames > 0 && LongFrames <= HitchesInARow)
 	{
 		return;
 	}
 	Settling -= Frame;
-	if (Settling > 0.f)
+	if (Settling > 0.f || FPlatformTime::Seconds() - LastStep < SettleAfterStep)
 	{
 		return;
 	}
-	// The lowest group stands for the whole: the engine's own overall level reads as "custom" whenever
-	// the resolution scale is not the one its table gives that level, which is the usual case
+	// Frames over a fixed window, not a running average: one long frame cannot make three seconds look slow
+	Measured += Frame;
+	++Frames;
+	if (Measured < Window)
+	{
+		return;
+	}
+	const float Rate = Frames / Measured;
+	Measured = 0.f;
+	Frames = 0;
 	const int32 Level = Settings->ScalabilityQuality.GetMinQualityLevel();
-	if (Auto->Level == UAutoQualitySettings::Unset)
-	{
-		Auto->Level = Level;
-	}
-	if (Level != Auto->Level)
-	{
-		// Someone else set the level, and the only someone is the player
-		Auto->bAuto = false;
-		Auto->SaveConfig();
-		UE_LOG(LogAutoQuality, Log, TEXT("Quality was set by hand to %d, automatic quality stands down"), Level);
-		return;
-	}
-	Smoothed = Smoothed <= 0.f ? Frame : FMath::Lerp(Smoothed, Frame, FMath::Min(1.f, Frame / SmoothingSeconds));
-	Slow = Smoothed > SlowFrame ? Slow + Frame : 0.f;
-	if (Slow < SlowFor || Level <= 0)
+	if (Rate >= SlowBelow || Level <= 0)
 	{
 		return;
 	}
 	Settings->SetOverallScalabilityLevel(Level - 1);
 	Settings->ApplyNonResolutionSettings();
 	Settings->SaveSettings();
-	Auto->Level = Level - 1;
+	Auto->Seen = Signature(Settings->ScalabilityQuality);
 	Auto->SaveConfig();
-	UE_LOG(LogAutoQuality, Log, TEXT("%.0f FPS for %.0f s: quality lowered from %d to %d"), 1.f / Smoothed, SlowFor, Level, Level - 1);
-	Settling = SettleAfterStep;
-	Slow = 0.f;
-	Smoothed = 0.f;
+	LastStep = FPlatformTime::Seconds();
+	UE_LOG(LogAutoQuality, Log, TEXT("%.0f FPS over %.0f s: quality lowered from %d to %d"), Rate, Window, Level, Level - 1);
 }

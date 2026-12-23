@@ -18,11 +18,13 @@ public:
 	UPROPERTY(config)
 	bool bAuto = true;
 
-	/** The lowest scalability group as this last saw or set it; anything else means the player chose. */
+	/**
+	 * The scalability levels as this last set them, group by group; anything else means the player
+	 * chose. Empty until the first step down: until then the engine's defaults are the only levels
+	 * that are nobody's choice.
+	 */
 	UPROPERTY(config)
-	int32 Level = Unset;
-
-	static constexpr int32 Unset = -2;
+	FString Seen;
 };
 
 /**
@@ -45,10 +47,13 @@ protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
 private:
-	/** Seconds still to wait before measuring, and seconds spent under the limit in a row. */
+	/** Seconds still to wait before measuring. */
 	float Settling = 0.f;
-	float Slow = 0.f;
 
-	/** Frame time smoothed over about a second, so one hitch is not a slow game. */
-	float Smoothed = 0.f;
+	/** The window being measured: its seconds and its frames. */
+	float Measured = 0.f;
+	int32 Frames = 0;
+
+	/** Frames in a row that took longer than a hitch. */
+	int32 LongFrames = 0;
 };

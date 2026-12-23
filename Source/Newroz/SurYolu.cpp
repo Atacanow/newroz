@@ -16,18 +16,17 @@ namespace
 	// Surların ölçüleri SurPlan.h'deki SurWall'dan gelir; buradakiler yalnız yolun kendi ölçüleri (m).
 	// Yanal ölçü sur ortasından, sur içine doğru artı.
 
-	// Yürüyüş yolu: dıştaki korkuluğun (0,75 m) iç yüzünden surun iç kenarına kadar
-	constexpr double YolDis = -(SurWall::Thickness / 2.0 - 0.35 - 0.375) + 0.025;
+	// Yürüyüş yolu: dıştaki korkuluğun iç yüzünden (2,5 cm payla) surun iç kenarına kadar
+	constexpr double YolDis = -(SurWall::Thickness / 2.0 - SurWall::ParapetInset - SurWall::ParapetThickness / 2.0) + 0.025;
 	constexpr double YolIc = SurWall::Thickness / 2.0;
 
 	// Kulelerin tepesi surdan yüksek ve mazgallı: yol basamakla mazgalların üstüne çıkıp aşar
 	constexpr double Riht = 0.3;
 	constexpr double Genislik = 0.4;
-	constexpr double Egim = Riht / Genislik;
 	constexpr double MazgalPayi = SurWall::MerlonHeight + 0.05;
-	// Kule mazgalları (SurWalls.cpp, Tower): merkezleri kenardan 0,3 m içeride, 0,75 m kalın
-	constexpr double MazgalIc = 0.675;
-	constexpr double MazgalDis = 0.12;
+	// Kule mazgallarının iç yüzü kule kenarından bu kadar içeride, dış yüzü (köşeleri için 4,5 cm payla) bu kadar dışarıda
+	constexpr double MazgalIc = SurWall::TowerMerlonInset + SurWall::ParapetThickness / 2.0;
+	constexpr double MazgalDis = SurWall::ParapetThickness / 2.0 - SurWall::TowerMerlonInset + 0.045;
 
 	// Korkuluklar ve dışarı atlamayı önleyen görünmez engel (Kawa 1,4 m zıplıyor)
 	constexpr double KorkulukKalinligi = 0.5;
@@ -178,7 +177,7 @@ void ASurYolu::Kur()
 		};
 		Halka(R, 1.3, [&](const FVector2D& Yon, double Yaw, double Boy)
 		{
-			Kutu(Korkuluklar, T + Yon * (R - 0.3), Yaw, Boy, KorkulukKalinligi, H, H + KuleKorkulukBoyu);
+			Kutu(Korkuluklar, T + Yon * (R - SurWall::TowerMerlonInset), Yaw, Boy, KorkulukKalinligi, H, H + KuleKorkulukBoyu);
 		});
 		// Engel daha kısa parçalarla: yolun açıklığı ile kenarın engeli arasında geçilecek boşluk kalmasın
 		const double EngelYaricapi = R - MazgalIc - EngelKalinligi / 2.0;
@@ -242,7 +241,7 @@ void ASurYolu::Kur()
 			}
 			// Kapı bloğunun üstü düz ve korkuluksuz: iki kulenin arasında dış kenarına korkuluk
 			const double Yarim = KapiKulesi - SurWall::GateTowerRadius + 0.4;
-			const double DisYanal = -(SurWall::Thickness + 1.6) / 2.0 + KorkulukKalinligi / 2.0 + 0.02;
+			const double DisYanal = -(SurWall::Thickness + SurWall::GatehouseExtraDepth) / 2.0 + KorkulukKalinligi / 2.0 + 0.02;
 			Kutu(Korkuluklar, K.Nokta(Orta, DisYanal), K.Yaw, 2.0 * Yarim, KorkulukKalinligi, SurWall::GatehouseHeight, SurWall::GatehouseHeight + KorkulukBoyu);
 			// Yandaki basamaklardan da atlanmasın: engel kule tepesine kadar
 			Kutu(Engeller, K.Nokta(Orta, DisYanal + KorkulukKalinligi / 2.0), K.Yaw, 2.0 * Yarim, EngelKalinligi, SurWall::GatehouseHeight, SurWall::GateTowerHeight + MazgalPayi + EngelBoyu);
@@ -348,9 +347,9 @@ void ASurYolu::Kur()
 			const FKenar K = KenarAl(D.Kenar);
 			const double Alt = D.S + D.Yon * MerdivenBoyu;
 			const double Bas = FMath::Min(D.S, Alt), Son = FMath::Max(D.S, Alt);
-			// Kulelerin dibi gövdelerinden %20 geniş; merdivenin ayağında yürüyecek yer kalsın
-			if (Bas < KoseYaricapi(D.Kenar) * 1.2 + 2.0 || Son > K.Boy - KoseYaricapi((D.Kenar + 1) % N) * 1.2 - 2.0) continue;
-			const double KapiYani = KapiKulesi + SurWall::GateTowerRadius * 1.2 + 2.0;
+			// Kulelerin dibi gövdelerinden geniş; merdivenin ayağında yürüyecek yer kalsın
+			if (Bas < KoseYaricapi(D.Kenar) * SurWall::TowerFootScale + 2.0 || Son > K.Boy - KoseYaricapi((D.Kenar + 1) % N) * SurWall::TowerFootScale - 2.0) continue;
+			const double KapiYani = KapiKulesi + SurWall::GateTowerRadius * SurWall::TowerFootScale + 2.0;
 			if (Plan.GateEdges.Contains(D.Kenar) && Son > K.Boy / 2.0 - KapiYani && Bas < K.Boy / 2.0 + KapiYani) continue;
 			const FVector2D Yer = K.Nokta((Bas + Son) / 2.0, 0.0);
 			if (Konanlar.ContainsByPredicate([&](const FVector2D& O) { return FVector2D::Distance(O, Yer) < 2.0 * MerdivenBoyu; })) continue;

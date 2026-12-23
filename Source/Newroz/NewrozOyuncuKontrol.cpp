@@ -102,6 +102,20 @@ void ANewrozOyuncuKontrol::MenuyuAc()
 	SetInputMode(Mod);
 	SetShowMouseCursor(true);
 	FlushPressedKeys();
+	DokunmalariBirak();
+}
+
+void ANewrozOyuncuKontrol::DokunmalariBirak()
+{
+	if (!PlayerInput) return;
+	for (int32 i = 0; i < EKeys::NUM_TOUCH_KEYS; ++i)
+	{
+		const ETouchIndex::Type Parmak = static_cast<ETouchIndex::Type>(i);
+		FVector2D Yer;
+		bool bBasili = false;
+		GetInputTouchState(Parmak, Yer.X, Yer.Y, bBasili);
+		if (bBasili) PlayerInput->InputTouch(FTouchId(INPUTDEVICEID_NONE, Parmak), ETouchType::Ended, Yer, 0.f, FPlatformTime::Cycles64());
+	}
 }
 
 void ANewrozOyuncuKontrol::MenuyuKapat()

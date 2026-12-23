@@ -29,6 +29,8 @@ protected:
 
 private:
 	void MenuTusu();
+	/** Menü açılınca parmağın kalktığını oyun görmez; basılı kalan dokunmaları bırakır (FlushPressedKeys bunu yapmaz). */
+	void DokunmalariBirak();
 	void AyarlariUygula();
 
 	/** Kawa'nın tuş eşlemesi en son bu atamalarla kuruldu. */

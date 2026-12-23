@@ -107,6 +107,8 @@ private:
 	void Kaydet() const;
 	bool Yokla(float GecenSure);
 	void GorevBitti(const FGorevSatiri& Biten);
+	/** Ateş görevi bittiyse o ateş yanık durur ve yeniden yakılamaz; yakılmış sayılır. */
+	bool AtesGoreviBitti() const;
 	/** Koşulu tamamlananları kazandırır; yeni bir şey kazanıldıysa true. */
 	bool Denetle(bool bBildir);
 };

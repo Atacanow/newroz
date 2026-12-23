@@ -23,12 +23,7 @@ void UBasarimlar::Initialize(FSubsystemCollectionBase& Collection)
 	YerleriOku();
 	Yukle();
 	// Başarımlar gelmeden önce biten görevler de sayılsın; bunlar için bildirim gösterilmez
-	for (int32 i = 0; Gorevler && i < Gorevler->Sira(); ++i)
-	{
-		// O ateş artık yanık geliyor, yeniden yakılamaz
-		const FGorevSatiri* Gorev = Gorevler->Satir(i);
-		bAtesYakildi |= Gorev && Gorev->Kosul == EGorevKosulu::AtesiYak;
-	}
+	bAtesYakildi = AtesGoreviBitti();
 	if (Denetle(false)) Kaydet();
 	UE_LOG(LogBasarim, Log, TEXT("Başarımlar: %d/%d kazanıldı, %d/%d yer gezildi"),
 		Kazanilanlar.Num(), Liste.Num(), Gezilenler.Num(), GezilecekYerler.Num());
@@ -199,6 +194,17 @@ void UBasarimlar::AtesYakildi()
 	if (Denetle(true)) Kaydet();
 }
 
+bool UBasarimlar::AtesGoreviBitti() const
+{
+	const UGorevYoneticisi* Gorevler = GetGameInstance()->GetSubsystem<UGorevYoneticisi>();
+	for (int32 i = 0; Gorevler && i < Gorevler->Sira(); ++i)
+	{
+		const FGorevSatiri* Gorev = Gorevler->Satir(i);
+		if (Gorev && Gorev->Kosul == EGorevKosulu::AtesiYak) return true;
+	}
+	return false;
+}
+
 void UBasarimlar::GorevBitti(const FGorevSatiri& Biten)
 {
 	if (Denetle(true)) Kaydet();
@@ -244,7 +250,7 @@ void UBasarimlar::Sifirla()
 	Gezilenler.Reset();
 	BildirimSirasi.Reset();
 	BildirimSuresi = 0.f;
-	bAtesYakildi = false;
+	bAtesYakildi = AtesGoreviBitti();
 	bHalayCekildi = false;
 	UGameplayStatics::DeleteGameInSlot(KayitAdi, 0);
 }

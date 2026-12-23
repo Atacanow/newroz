@@ -169,6 +169,8 @@ void UHizliSeyahat::ImleciAyarla(bool bGoster)
 	// Fare tıklaması yalnız Kawa'nın HaritaTikla eylemiyle işlenir. HUD tıklama kutuları yalnız dokunmayla
 	// tetiklensin (bEnableTouchEvents); ikisi birden aynı tıklamayı işlerse harita kapanıp yeniden açılır.
 	Oyuncu->bEnableClickEvents = false;
+	// Telefonda ekran joystickleri haritanın düğmelerinin üstünde kalıp dokunuşu almasın
+	Oyuncu->SetVirtualJoystickVisibility(!bGoster);
 	if (bGoster)
 	{
 		FInputModeGameAndUI Mod;

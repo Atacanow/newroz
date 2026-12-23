@@ -3,8 +3,12 @@
 #include "CanvasItem.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "EngineUtils.h"
 #include "Etkilesimli.h"
 #include "FotografModu.h"
+#include "GorevHedefi.h"
+#include "GorevYoneticisi.h"
 #include "HizliSeyahat.h"
 #include "KawaCharacter.h"
 
@@ -58,17 +62,39 @@ void ANewrozHUD::DrawHUD()
 	UFont* Kucuk = GEngine->GetSmallFont();
 	UFont* Buyuk = GEngine->GetLargeFont();
 
+	// Harita bütün ekranı kaplar: oyunun yazıları ve dokunma düğmeleri (görev kutusu, Etkileşim)
+	// altında kalıp haritaya dokunuşları almasın diye o sırada çizilmez.
+	UHizliSeyahat* Seyahat = GetWorld()->GetSubsystem<UHizliSeyahat>();
+	if (Seyahat && Seyahat->HaritaAcik())
+	{
+		HaritayiCiz(*Seyahat, Olcek);
+		SeyahatBildirimi(*Seyahat, 0.93f, Olcek);
+		return;
+	}
+
 #if !(PLATFORM_ANDROID || PLATFORM_IOS)
 	// Tuşlar (sol üst); telefonda klavye yok, yerine dokunulacak düğmeler var
-	Yaz(TEXT("WASD yürü · Shift koş · Boşluk zıpla · Q yuvarlan · Sol tık çekiç · H halay · E etkileşim · M harita"),
+	Yaz(TEXT("WASD yürü · Shift koş · Boşluk zıpla · Q yuvarlan · Sol tık çekiç · H halay · E etkileşim · J görevler · M harita"),
 		20.f * Olcek, 16.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.75f), Kucuk, 1.2f * Olcek, false);
 #endif
 
 	// Etkileşim (alt orta)
 	if (const IEtkilesimli* Hedef = Cast<IEtkilesimli>(Kawa->GetOdak()))
 	{
+#if PLATFORM_ANDROID || PLATFORM_IOS
+		// Telefonda E tuşu yok: sağ çubuğun üstünde dokunulacak bir düğme (Keçi Burcu ateşi, konuşmalar)
+		Yaz(Hedef->EtkilesimYazisi().ToString(), G * 0.5f, Y * 0.78f, FLinearColor(1.f, 0.82f, 0.3f), Buyuk, 1.1f * Olcek, true);
+		const FVector2D Boyut(220.f * Olcek, 90.f * Olcek);
+		const FVector2D Yer(G - Boyut.X - 60.f * Olcek, Y * 0.5f - Boyut.Y * 0.5f);
+		FCanvasTileItem Zemin(Yer, Boyut, FLinearColor(0.f, 0.f, 0.f, 0.5f));
+		Zemin.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Zemin);
+		Yaz(TEXT("Etkileşim"), Yer.X + Boyut.X * 0.5f, Yer.Y + 24.f * Olcek, FLinearColor(1.f, 0.82f, 0.3f), Kucuk, 1.7f * Olcek, true);
+		AddHitBox(Yer, Boyut, TEXT("EtkilesimDugmesi"), true);
+#else
 		Yaz(FString::Printf(TEXT("[E]  %s"), *Hedef->EtkilesimYazisi().ToString()),
 			G * 0.5f, Y * 0.78f, FLinearColor(1.f, 0.82f, 0.3f), Buyuk, 1.1f * Olcek, true);
+#endif
 	}
 
 	// Konuşma satırı (alt)
@@ -86,13 +112,13 @@ void ANewrozHUD::DrawHUD()
 	}
 #endif
 
-	UHizliSeyahat* Seyahat = GetWorld()->GetSubsystem<UHizliSeyahat>();
+	GoreviCiz(Olcek);
+
 	if (!Seyahat || Seyahat->Duraklar().IsEmpty()) return;
 
 #if PLATFORM_ANDROID || PLATFORM_IOS
 	// Telefonda M tuşu yok: sol üstte dokunulacak bir harita düğmesi. Sağ üst görev kutusunun (#154),
 	// en sol menü düğmesinin (#152) yeri; harita düğmesi menü düğmesinin sağında durur.
-	if (!Seyahat->HaritaAcik())
 	{
 		const FVector2D Boyut(150.f * Olcek, 64.f * Olcek);
 		const FVector2D Yer(190.f * Olcek, 24.f * Olcek);
@@ -104,21 +130,257 @@ void ANewrozHUD::DrawHUD()
 	}
 #endif
 
-	if (Seyahat->HaritaAcik())
+	// Üst orta: kapı açıldı, yolda...
+	SeyahatBildirimi(*Seyahat, 0.12f, Olcek);
+}
+
+float ANewrozHUD::SatirYuksekligi(UFont* Yazi, float Olcek) const
+{
+	float W = 0.f, H = 0.f;
+	Canvas->TextSize(Yazi, TEXT("ĞÜgy"), W, H, Olcek, Olcek);
+	return H + 2.f;
+}
+
+TArray<FString> ANewrozHUD::Sar(const FString& Metin, UFont* Yazi, float Olcek, float Genislik) const
+{
+	TArray<FString> Satirlar;
+	TArray<FString> Kelimeler;
+	Metin.ParseIntoArrayWS(Kelimeler);
+	FString Satir;
+	for (const FString& K : Kelimeler)
 	{
-		HaritayiCiz(*Seyahat, Olcek);
+		const FString Aday = Satir.IsEmpty() ? K : Satir + TEXT(" ") + K;
+		float W = 0.f, H = 0.f;
+		Canvas->TextSize(Yazi, Aday, W, H, Olcek, Olcek);
+		if (W > Genislik && !Satir.IsEmpty())
+		{
+			Satirlar.Add(Satir);
+			Satir = K;
+		}
+		else
+		{
+			Satir = Aday;
+		}
+	}
+	if (!Satir.IsEmpty()) Satirlar.Add(Satir);
+	return Satirlar;
+}
+
+void ANewrozHUD::GoreviCiz(float Olcek)
+{
+	const UGorevYoneticisi* Gorevler = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGorevYoneticisi>() : nullptr;
+	if (!Gorevler || Gorevler->Sayi() == 0) return;
+
+	const float G = Canvas->ClipX;
+	const float Y = Canvas->ClipY;
+	UFont* Kucuk = GEngine->GetSmallFont();
+	const FLinearColor Altin(1.f, 0.78f, 0.3f);
+
+	// Görev kutusu (sağ üst)
+	const float Kenar = 20.f * Olcek;
+	const float Ic = 14.f * Olcek;
+	const float Genislik = 430.f * Olcek;
+	const float X = G - Kenar - Genislik;
+	const float Ust = Kenar;
+	// Motorun büyük yazı tipi küçük görünüyor; hepsi küçük yazı tipinin büyütülmüşüyle
+	const float BaslikOlcek = 1.6f * Olcek;
+	const float YaziOlcek = 1.3f * Olcek;
+	const float BaslikSatiri = SatirYuksekligi(Kucuk, BaslikOlcek);
+	const float YaziSatiri = SatirYuksekligi(Kucuk, YaziOlcek);
+
+	const FGorevSatiri* Gorev = Gorevler->Guncel();
+	FString Ust1, Baslik, Aciklama, Alt;
+	if (Gorev)
+	{
+		Ust1 = FString::Printf(TEXT("GÖREV %d/%d  ·  %s"), Gorevler->Sira() + 1, Gorevler->Sayi(), *Gorev->YerAdi.ToString());
+		Baslik = Gorev->Baslik.ToString();
+		Aciklama = Gorev->Aciklama.ToString();
+
+		// Hedefin uzaklığı ve ne yapılacağı
+		bool bIcinde = false;
+		for (TActorIterator<AGorevHedefi> It(GetWorld()); It; ++It) bIcinde |= It->KawaIcinde();
+		const APawn* Kawa = GetOwningPawn();
+		const float Uzaklik = Kawa ? FMath::Max(0.f, FVector::Dist2D(Kawa->GetActorLocation(), Gorev->Hedef) - Gorev->Yaricap) / 100.f : 0.f;
+		if (bIcinde)
+		{
+			Alt = Gorev->Kosul == EGorevKosulu::AtesiYak ? TEXT("Buradasın: Newroz ateşini yak (E)") : TEXT("Buradasın");
+		}
+		else
+		{
+			Alt = FString::Printf(TEXT("Hedefe %.0f m"), Uzaklik);
+			HedefIsareti(Gorev->Hedef, Gorev->YerAdi.ToString(), Olcek);
+		}
+	}
+	else
+	{
+		Ust1 = FString::Printf(TEXT("GÖREVLER %d/%d"), Gorevler->Sayi(), Gorevler->Sayi());
+		Baslik = TEXT("Bütün görevler bitti");
+		Aciklama = TEXT("Newroz pîroz be! Sur İçi'nde dolaşmaya devam edebilirsin.");
 	}
 
-	// Bildirim (üst orta): kapı açıldı, kilitli, yolda...
-	if (Seyahat->BildirimAlfa() > 0.f)
+	const TArray<FString> BaslikSatirlari = Sar(Baslik, Kucuk, BaslikOlcek, Genislik - 2.f * Ic);
+	const TArray<FString> AciklamaSatirlari = Sar(Aciklama, Kucuk, YaziOlcek, Genislik - 2.f * Ic);
+	const float Yukseklik = Ic * 2.f + YaziSatiri + 6.f * Olcek + BaslikSatirlari.Num() * BaslikSatiri
+		+ 4.f * Olcek + AciklamaSatirlari.Num() * YaziSatiri + (Alt.IsEmpty() ? 0.f : 8.f * Olcek + YaziSatiri) + YaziSatiri;
+	Kutu(X, Ust, Genislik, Yukseklik, FLinearColor(0.f, 0.f, 0.f, 0.45f));
+	Kutu(X, Ust, 4.f * Olcek, Yukseklik, Altin);
+	AddHitBox(FVector2D(X, Ust), FVector2D(Genislik, Yukseklik), TEXT("Gorevler"), true);
+
+	float Satir = Ust + Ic;
+	Yaz(Ust1, X + Ic, Satir, Altin, Kucuk, YaziOlcek, false);
+	Satir += YaziSatiri + 6.f * Olcek;
+	for (const FString& S : BaslikSatirlari)
 	{
-		Yaz(Seyahat->Bildirim().ToString(), G * 0.5f, Y * (Seyahat->HaritaAcik() ? 0.93f : 0.12f), FLinearColor(1.f, 0.82f, 0.3f, Seyahat->BildirimAlfa()), Kucuk, 1.7f * Olcek, true);
+		Yaz(S, X + Ic, Satir, FLinearColor::White, Kucuk, BaslikOlcek, false);
+		Satir += BaslikSatiri;
 	}
+	Satir += 4.f * Olcek;
+	for (const FString& S : AciklamaSatirlari)
+	{
+		Yaz(S, X + Ic, Satir, FLinearColor(0.85f, 0.85f, 0.85f), Kucuk, YaziOlcek, false);
+		Satir += YaziSatiri;
+	}
+	if (!Alt.IsEmpty())
+	{
+		Satir += 8.f * Olcek;
+		Yaz(Alt, X + Ic, Satir, Altin, Kucuk, YaziOlcek, false);
+		Satir += YaziSatiri;
+	}
+	Yaz(TEXT("J: bütün görevler"), X + Ic, Satir, FLinearColor(1.f, 1.f, 1.f, 0.5f), Kucuk, YaziOlcek * 0.9f, false);
+
+	// Görev bitince ortada mesaj (6 sn, sonra 1 sn'de söner)
+	const double Yas = Gorevler->BildirimYasi();
+	if (Yas < 7.0 && !Gorevler->Bildirim().IsEmpty())
+	{
+		const float Saydamlik = Yas < 6.0 ? 1.f : static_cast<float>(7.0 - Yas);
+		const float UstOlcek = 1.4f * Olcek;
+		const float MesajOlcek = 1.8f * Olcek;
+		const float MesajSatiri = SatirYuksekligi(Kucuk, MesajOlcek);
+		// Ortada, sağ üstteki görev kutusuna değmeyecek genişlikte
+		const float MesajGenisligi = FMath::Min(G * 0.56f, G - 2.f * (Genislik + 2.f * Kenar));
+		const float MesajX = (G - MesajGenisligi) * 0.5f;
+		const TArray<FString> Mesaj = Sar(Gorevler->Bildirim().ToString(), Kucuk, MesajOlcek, MesajGenisligi - 2.f * Ic);
+		const float MesajY = Y * 0.16f;
+		const float UstSatir = SatirYuksekligi(Kucuk, UstOlcek) + 8.f * Olcek;
+		Kutu(MesajX, MesajY - Ic, MesajGenisligi, UstSatir + Mesaj.Num() * MesajSatiri + 2.f * Ic, FLinearColor(0.f, 0.f, 0.f, 0.5f * Saydamlik));
+		Yaz(Gorevler->BildirimBasligi().ToString(), G * 0.5f, MesajY, Altin.CopyWithNewOpacity(Saydamlik), Kucuk, UstOlcek, true);
+		float MY = MesajY + UstSatir;
+		for (const FString& S : Mesaj)
+		{
+			Yaz(S, G * 0.5f, MY, FLinearColor(1.f, 1.f, 1.f, Saydamlik), Kucuk, MesajOlcek, true);
+			MY += MesajSatiri;
+		}
+	}
+
+	if (Gorevler->ListeAcik())
+	{
+		GorevListesi(Olcek);
+	}
+}
+
+void ANewrozHUD::HedefIsareti(const FVector& Yer, const FString& Ad, float Olcek)
+{
+	if (!PlayerOwner) return;
+	FVector Goz;
+	FRotator Bakis;
+	PlayerOwner->GetPlayerViewPoint(Goz, Bakis);
+
+	// İşaret hedefin biraz üstünde; Kawa'nın göz hizasına yakın tutulur ki yokuşta yere gömülmesin
+	const FVector Nokta(Yer.X, Yer.Y, FMath::Max(Yer.Z, Goz.Z - 300.f) + 300.f);
+	const FVector Yon = Nokta - Goz;
+	const bool bOnde = FVector::DotProduct(Bakis.Vector(), Yon) > 0.f;
+
+	const float G = Canvas->ClipX;
+	const float Y = Canvas->ClipY;
+	const float Kenar = 40.f * Olcek;
+	FVector2D Ekran;
+	if (bOnde)
+	{
+		const FVector P = Canvas->Project(Nokta);
+		Ekran = FVector2D(P.X, P.Y);
+	}
+	else
+	{
+		// Arkadaysa ekranın alt kenarında, hedefin yanında olduğu tarafa
+		const float Sag = FVector::DotProduct(FRotationMatrix(Bakis).GetUnitAxis(EAxis::Y), Yon);
+		Ekran = FVector2D(Sag >= 0.f ? G - Kenar : Kenar, Y * 0.7f);
+	}
+	Ekran.X = FMath::Clamp(Ekran.X, Kenar, G - Kenar);
+	Ekran.Y = FMath::Clamp(Ekran.Y, Kenar + 60.f * Olcek, Y - Kenar - 40.f * Olcek);
+
+	const float Boy = 16.f * Olcek;
+	FCanvasTileItem Elmas(Ekran - FVector2D(Boy * 0.5f), FVector2D(Boy), FLinearColor(1.f, 0.78f, 0.3f, 0.9f));
+	Elmas.Rotation = FRotator(0.f, 45.f, 0.f);
+	Elmas.PivotPoint = FVector2D(0.5f, 0.5f);
+	Elmas.BlendMode = SE_BLEND_Translucent;
+	Canvas->DrawItem(Elmas);
+
+	// Yazı ekrandan taşmasın: ortası kenara yaklaşınca içeri kaydır
+	const APawn* Kawa = GetOwningPawn();
+	const float Metre = Kawa ? FVector::Dist2D(Kawa->GetActorLocation(), Yer) / 100.f : 0.f;
+	const FString Yazi = FString::Printf(TEXT("%s · %.0f m"), *Ad, Metre);
+	UFont* Kucuk = GEngine->GetSmallFont();
+	const float YaziOlcek = 1.3f * Olcek;
+	float YW = 0.f, YH = 0.f;
+	Canvas->TextSize(Kucuk, Yazi, YW, YH, YaziOlcek, YaziOlcek);
+	const float YaziX = FMath::Clamp(Ekran.X, 10.f + YW * 0.5f, G - 10.f - YW * 0.5f);
+	Yaz(Yazi, YaziX, Ekran.Y + Boy, FLinearColor(1.f, 0.9f, 0.6f, 0.95f), Kucuk, YaziOlcek, true);
+}
+
+void ANewrozHUD::GorevListesi(float Olcek)
+{
+	const UGorevYoneticisi* Gorevler = GetGameInstance()->GetSubsystem<UGorevYoneticisi>();
+	const float G = Canvas->ClipX;
+	const float Y = Canvas->ClipY;
+	UFont* Kucuk = GEngine->GetSmallFont();
+	const FLinearColor Altin(1.f, 0.78f, 0.3f);
+
+	const float Genislik = 760.f * Olcek;
+	const float SatirOlcek = 1.45f * Olcek;
+	const float Satir = SatirYuksekligi(Kucuk, SatirOlcek) + 10.f * Olcek;
+	const float Yukseklik = 130.f * Olcek + Gorevler->Sayi() * Satir;
+	const float X = (G - Genislik) * 0.5f;
+	const float Ust = (Y - Yukseklik) * 0.5f;
+	Kutu(X, Ust, Genislik, Yukseklik, FLinearColor(0.f, 0.f, 0.f, 0.75f));
+	Kutu(X, Ust, Genislik, 4.f * Olcek, Altin);
+	Yaz(TEXT("GÖREVLER"), G * 0.5f, Ust + 20.f * Olcek, Altin, Kucuk, 1.8f * Olcek, true);
+
+	float SY = Ust + 70.f * Olcek;
+	for (int32 i = 0; i < Gorevler->Sayi(); ++i)
+	{
+		const FGorevSatiri* S = Gorevler->Satir(i);
+		if (!S) continue;
+		const bool bBitti = i < Gorevler->Sira();
+		const bool bSirada = i == Gorevler->Sira();
+		const FLinearColor Renk = bBitti ? FLinearColor(0.55f, 0.75f, 0.5f) : bSirada ? Altin : FLinearColor(1.f, 1.f, 1.f, 0.55f);
+		Yaz(FString::Printf(TEXT("%d."), i + 1), X + 24.f * Olcek, SY, Renk, Kucuk, SatirOlcek, false);
+		Yaz(S->Baslik.ToString(), X + 60.f * Olcek, SY, Renk, Kucuk, SatirOlcek, false);
+		if (bBitti) Yaz(TEXT("bitti"), X + Genislik - 70.f * Olcek, SY, Renk, Kucuk, SatirOlcek, false);
+		SY += Satir;
+	}
+	Yaz(TEXT("J: kapat"), G * 0.5f, Ust + Yukseklik - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.3f * Olcek, true);
 }
 
 void ANewrozHUD::NotifyHitBoxClick(FName BoxName)
 {
 	Super::NotifyHitBoxClick(BoxName);
+	if (BoxName == TEXT("Gorevler"))
+	{
+		if (UGorevYoneticisi* Gorevler = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGorevYoneticisi>() : nullptr)
+		{
+			Gorevler->ListeyiAcKapat();
+		}
+		return;
+	}
+	if (BoxName == TEXT("EtkilesimDugmesi"))
+	{
+		if (AKawaCharacter* Kawa = Cast<AKawaCharacter>(GetOwningPawn()))
+		{
+			Kawa->Etkiles();
+		}
+		return;
+	}
+
 	UHizliSeyahat* Seyahat = GetWorld()->GetSubsystem<UHizliSeyahat>();
 	if (!Seyahat) return;
 
@@ -131,6 +393,12 @@ void ANewrozHUD::NotifyHitBoxClick(FName BoxName)
 	{
 		Seyahat->Git(FCString::Atoi(*Ad.RightChop(6)));
 	}
+}
+
+void ANewrozHUD::SeyahatBildirimi(const UHizliSeyahat& Seyahat, float YOrani, float Olcek)
+{
+	if (Seyahat.BildirimAlfa() <= 0.f) return;
+	Yaz(Seyahat.Bildirim().ToString(), Canvas->ClipX * 0.5f, Canvas->ClipY * YOrani, FLinearColor(1.f, 0.82f, 0.3f, Seyahat.BildirimAlfa()), GEngine->GetSmallFont(), 1.7f * Olcek, true);
 }
 
 void ANewrozHUD::Alan(const FVector2D& Yer, const FVector2D& Boyut, FName Ad)

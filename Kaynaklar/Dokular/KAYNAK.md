@@ -16,3 +16,12 @@ Fabric, ablak stone, wood, kilim and the other textures are generated in code.
 - Unreal WebP içe aktarmayabilir: dosyayı önce PNG'ye çevir ya da [Poly Haven](https://polyhaven.com)'dan aynı dokunun PNG/EXR halini indir (CC0, yeniden dağıtılabilir).
 - `nor` dosyaları **OpenGL** normal haritasıdır. Unreal DirectX biçimini bekler: dokunun ayarlarında **Flip Green Channel** seçeneğini aç.
 - `arm` dokusunda **sRGB** kapalı olmalı (AO, pürüz ve metallik renk değil veri taşır).
+
+## Unreal textures
+
+`Araclar/build_kit.py` imports the 1K JPG sets below into `Content/Malzemeler/Dokular` (DirectX normal maps, so no green-channel flip is needed). All are CC0 from Poly Haven.
+
+| Assets | Poly Haven asset | Author | Used for |
+| --- | --- | --- | --- |
+| `T_castle_wall_slates_*` | [castle_wall_slates](https://polyhaven.com/a/castle_wall_slates) | Rob Tuytel | Basalt and limestone of the walls |
+| `T_brown_planks_05_*` | [brown_planks_05](https://polyhaven.com/a/brown_planks_05) | Rob Tuytel | Gate doors |

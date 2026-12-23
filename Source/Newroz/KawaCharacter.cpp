@@ -9,6 +9,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "GorevYoneticisi.h"
 #include "HalkKarakteri.h"
 #include "HizliSeyahat.h"
 #include "NewrozHUD.h"
@@ -74,6 +75,7 @@ void AKawaCharacter::TuslariHazirla()
 	VurusEylemi = Eylem(TEXT("Vurus"), EInputActionValueType::Boolean);
 	HalayEylemi = Eylem(TEXT("Halay"), EInputActionValueType::Boolean);
 	EtkilesimEylemi = Eylem(TEXT("Etkilesim"), EInputActionValueType::Boolean);
+	GorevEylemi = Eylem(TEXT("Gorev"), EInputActionValueType::Boolean);
 	HaritaEylemi = Eylem(TEXT("Harita"), EInputActionValueType::Boolean);
 	HaritaYukariEylemi = Eylem(TEXT("HaritaYukari"), EInputActionValueType::Boolean);
 	HaritaAsagiEylemi = Eylem(TEXT("HaritaAsagi"), EInputActionValueType::Boolean);
@@ -107,6 +109,7 @@ void AKawaCharacter::TuslariHazirla()
 	Tuslar->MapKey(VurusEylemi, EKeys::LeftMouseButton);
 	Tuslar->MapKey(HalayEylemi, EKeys::H);
 	Tuslar->MapKey(EtkilesimEylemi, EKeys::E);
+	Tuslar->MapKey(GorevEylemi, EKeys::J);
 	Tuslar->MapKey(HaritaEylemi, EKeys::M);
 	// Select/View fotoğraf modunun (#56), yön tuşu yukarı halayın; harita yön tuşu sağda
 	Tuslar->MapKey(HaritaEylemi, EKeys::Gamepad_DPad_Right);
@@ -129,6 +132,7 @@ void AKawaCharacter::TuslariHazirla()
 	Tuslar->MapKey(VurusEylemi, EKeys::Gamepad_FaceButton_Left);
 	Tuslar->MapKey(EtkilesimEylemi, EKeys::Gamepad_FaceButton_Top);
 	Tuslar->MapKey(HalayEylemi, EKeys::Gamepad_DPad_Up);
+	Tuslar->MapKey(GorevEylemi, EKeys::Gamepad_DPad_Down);
 
 	// Harita ekranı: seç, git, kapat. Kawa'nın öbür tuşları da burada boş bir eyleme bağlı ki
 	// harita açıkken Kawa yürümesin, kamera dönmesin, çekiç vurmasın.
@@ -136,8 +140,9 @@ void AKawaCharacter::TuslariHazirla()
 	for (const FKey& Tus : { EKeys::W, EKeys::Up, EKeys::Gamepad_DPad_Up }) HaritaBaglami->MapKey(HaritaYukariEylemi, Tus);
 	for (const FKey& Tus : { EKeys::S, EKeys::Down, EKeys::Gamepad_DPad_Down }) HaritaBaglami->MapKey(HaritaAsagiEylemi, Tus);
 	for (const FKey& Tus : { EKeys::E, EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom }) HaritaBaglami->MapKey(HaritaGitEylemi, Tus);
-	for (const FKey& Tus : { EKeys::M, EKeys::Escape, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_DPad_Right }) HaritaBaglami->MapKey(HaritaKapatEylemi, Tus);
-	for (const FKey& Tus : { EKeys::A, EKeys::D, EKeys::Left, EKeys::Right, EKeys::LeftShift, EKeys::Q, EKeys::H, EKeys::P, EKeys::Gamepad_Special_Left, EKeys::Mouse2D,
+	for (const FKey& Tus : { EKeys::M, EKeys::Escape, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_DPad_Right,
+		EKeys::Gamepad_Special_Right, EKeys::Android_Back }) HaritaBaglami->MapKey(HaritaKapatEylemi, Tus);
+	for (const FKey& Tus : { EKeys::A, EKeys::D, EKeys::Left, EKeys::Right, EKeys::LeftShift, EKeys::Q, EKeys::H, EKeys::J, EKeys::P, EKeys::Gamepad_Special_Left, EKeys::Mouse2D,
 		EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY, EKeys::Gamepad_RightX, EKeys::Gamepad_RightY, EKeys::Gamepad_LeftThumbstick,
 		EKeys::Gamepad_FaceButton_Left, EKeys::Gamepad_FaceButton_Top })
 	{
@@ -163,6 +168,7 @@ void AKawaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 		Girdi->BindAction(VurusEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Vur);
 		Girdi->BindAction(HalayEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Halay);
 		Girdi->BindAction(EtkilesimEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Etkiles);
+		Girdi->BindAction(GorevEylemi, ETriggerEvent::Started, this, &AKawaCharacter::GorevListesi);
 		Girdi->BindAction(HaritaEylemi, ETriggerEvent::Started, this, &AKawaCharacter::HaritaAcKapat);
 		Girdi->BindAction(HaritaKapatEylemi, ETriggerEvent::Started, this, &AKawaCharacter::HaritaAcKapat);
 		Girdi->BindAction(HaritaYukariEylemi, ETriggerEvent::Started, this, &AKawaCharacter::HaritaYukari);
@@ -336,8 +342,9 @@ void AKawaCharacter::OdagiBul()
 	for (const FOverlapResult& Sonuc : Yakindakiler)
 	{
 		AActor* Aday = Sonuc.GetActor();
-		if (!Aday || !Aday->Implements<UEtkilesimli>()) continue;
-		const FVector Fark = Aday->GetActorLocation() - GetActorLocation();
+		const IEtkilesimli* Etkilesimli = Cast<IEtkilesimli>(Aday);
+		if (!Etkilesimli || !Etkilesimli->EtkilesimeAcik()) continue;
+		const FVector Fark = Etkilesimli->EtkilesimYeri(GetActorLocation()) - GetActorLocation();
 		const float Onunde = FVector::DotProduct(Fark.GetSafeNormal2D(), GetActorForwardVector());
 		const float Puan = Onunde + 1.f - Fark.Size() / 300.f;
 		if (Puan > EnIyiPuan)
@@ -354,6 +361,14 @@ void AKawaCharacter::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (KonusmaSure > 0.f) KonusmaSure -= DeltaSeconds;
 	OdagiBul();
+}
+
+void AKawaCharacter::GorevListesi()
+{
+	if (UGorevYoneticisi* Gorevler = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGorevYoneticisi>() : nullptr)
+	{
+		Gorevler->ListeyiAcKapat();
+	}
 }
 
 void AKawaCharacter::TuslariAc(bool bAcik)

@@ -72,6 +72,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> VurusEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> HalayEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> EtkilesimEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> GorevEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> HaritaEylemi;
 
 	/** Harita ekranının tuşları; açıkken üstte durur, aynı tuşları Kawa'dan alır. */
@@ -97,6 +98,7 @@ private:
 	void Yuvarlan();
 	void Vur();
 	void OdagiBul();
+	void GorevListesi();
 	void HaritaAcKapat();
 	/** Harita açıksa Kawa'nın kendi tuşları (yürüme, bakma, vuruş...) iş görmez. */
 	bool HaritaAcik() const;

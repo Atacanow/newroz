@@ -522,7 +522,7 @@ void ANewrozHUD::HaritayiCiz(UHizliSeyahat& Seyahat, float Olcek)
 		}
 		const FLinearColor Renk = D.bAcik ? (bSecili ? FLinearColor(1.f, 0.82f, 0.3f) : FLinearColor::White) : FLinearColor(0.55f, 0.55f, 0.55f);
 		Yaz(FString::Printf(TEXT("%s  %s"), bSecili ? TEXT("›") : TEXT(" "), *D.Ad.ToString()), X, Satir, Renk, Yazi, 1.6f * Olcek, false);
-		Yaz(D.bAcik ? TEXT("açık") : TEXT("kilitli"), G - 70.f * Olcek, Satir + 4.f * Olcek, Renk, Yazi, 1.3f * Olcek, false);
+		Yaz(D.bAcik ? TEXT("açık") : TEXT("kilitli"), G - 118.f * Olcek, Satir + 4.f * Olcek, Renk, Yazi, 1.3f * Olcek, false);
 		Alan(FVector2D(X - 14.f * Olcek, Satir - 6.f * Olcek), FVector2D(G - X - 40.f * Olcek, SatirBoyu - 6.f * Olcek),
 			FName(*FString::Printf(TEXT("Durak_%d"), i)));
 		Satir += SatirBoyu;

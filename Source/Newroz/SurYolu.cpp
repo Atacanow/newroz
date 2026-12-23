@@ -34,7 +34,8 @@ namespace
 	constexpr double KorkulukBoyu = 1.1;
 	constexpr double KuleKorkulukBoyu = 0.9;
 	constexpr double EngelKalinligi = 0.3;
-	constexpr double EngelBoyu = 2.6;
+	// Mazgalların üstündeki yol kule tepesinden 1,1 m yukarıda: oradan zıplayınca da engelin üstüne konulmasın
+	constexpr double EngelBoyu = 4.5;
 
 	// Yerden sur üstüne çıkan merdiven: 30 cm rıht, 45 cm basamak, 2,4 m sahanlık. Sura bitişik ve geniş:
 	// ara kuleler surdan içeri 1 m taşıyor, yanlarından geçecek yer kalsın.
@@ -163,27 +164,37 @@ void ASurYolu::Kur()
 
 	// Kule tepesinin çevresi: mazgal aralarını kapatan alçak korkuluk, dışa bakan yarıda bir de engel.
 	// Yolun mazgalları aştığı yönlerde (Gelisler) engel yok; korkuluk orada basamağın altında kalır.
-	auto KuleCevresi = [this](const FVector2D& T, double R, double H, const FVector2D& Disari, TConstArrayView<TPair<FVector2D, FVector2D>> Gelisler, double YolKayma)
+	auto KuleCevresi = [this](const FVector2D& T, double R, double H, TConstArrayView<TPair<FVector2D, FVector2D>> Gelisler, double YolKayma)
 	{
-		const int32 Parca = FMath::CeilToInt32(UE_DOUBLE_TWO_PI * R / 1.3);
-		for (int32 j = 0; j < Parca; ++j)
+		// Halkayı kısa düz parçalara böler: Is(birim yön, yaw, parça boyu)
+		auto Halka = [](double Yaricap, double EnUzun, TFunctionRef<void(const FVector2D&, double, double)> Is)
 		{
-			const double Aci = (j + 0.5) * UE_DOUBLE_TWO_PI / Parca;
-			const FVector2D Yon(FMath::Cos(Aci), FMath::Sin(Aci));
-			const double Yaw = FMath::RadiansToDegrees(Aci) + 90.0;
-			const double Boy = UE_DOUBLE_TWO_PI * R / Parca * 1.05;
+			const int32 Parca = FMath::CeilToInt32(UE_DOUBLE_TWO_PI * Yaricap / EnUzun);
+			for (int32 j = 0; j < Parca; ++j)
+			{
+				const double Aci = (j + 0.5) * UE_DOUBLE_TWO_PI / Parca;
+				Is(FVector2D(FMath::Cos(Aci), FMath::Sin(Aci)), FMath::RadiansToDegrees(Aci) + 90.0, UE_DOUBLE_TWO_PI * Yaricap / Parca * 1.05);
+			}
+		};
+		Halka(R, 1.3, [&](const FVector2D& Yon, double Yaw, double Boy)
+		{
 			Kutu(Korkuluklar, T + Yon * (R - 0.3), Yaw, Boy, KorkulukKalinligi, H, H + KuleKorkulukBoyu);
-
-			if (FVector2D::DotProduct(Yon, Disari) < -0.1) continue;
-			const FVector2D Yer = Yon * (R - MazgalIc - EngelKalinligi / 2.0);
-			bool bYolda = false;
+		});
+		// Engel daha kısa parçalarla: yolun açıklığı ile kenarın engeli arasında geçilecek boşluk kalmasın
+		const double EngelYaricapi = R - MazgalIc - EngelKalinligi / 2.0;
+		Halka(EngelYaricapi, 0.5, [&](const FVector2D& Yon, double Yaw, double Boy)
+		{
+			const FVector2D Yer = Yon * EngelYaricapi;
+			// Dışarısı, sur kenarlarından en az birinin dış yanı. Şehrin ortasına göre bakılmaz: kenarlar ona dik değil.
+			bool bSurIci = true;
 			for (const TPair<FVector2D, FVector2D>& G : Gelisler)
 			{
+				bSurIci &= FVector2D::DotProduct(Yon, G.Value) > 0.1;
 				const double Yanal = FVector2D::DotProduct(Yer, G.Value) + YolKayma;
-				bYolda |= FVector2D::DotProduct(Yer, G.Key) > 0.0 && Yanal > YolDis - 0.3 && Yanal < YolIc + 0.3;
+				if (FVector2D::DotProduct(Yer, G.Key) > 0.0 && Yanal > YolDis - EngelKalinligi / 2.0 && Yanal < YolIc + 0.3) return;
 			}
-			if (!bYolda) Kutu(Engeller, T + Yer, Yaw, Boy, EngelKalinligi, H, H + EngelBoyu);
-		}
+			if (!bSurIci) Kutu(Engeller, T + Yer, Yaw, Boy, EngelKalinligi, H, H + EngelBoyu);
+		});
 	};
 
 	// Her kenarın kuleleri, yolun yüksekliği ve merdiven konabilecek düz yerler
@@ -227,7 +238,7 @@ void ASurYolu::Kur()
 			{
 				const FKule Kule{ Orta + Yan * KapiKulesi, 0.0, SurWall::GateTowerRadius, SurWall::GateTowerHeight };
 				KuleEkle(Kule, true);
-				KuleCevresi(K.Nokta(Kule.S, 0.0), Kule.R, Kule.H, -K.Ic, { { K.W, K.Ic }, { -K.W, K.Ic } }, 0.0);
+				KuleCevresi(K.Nokta(Kule.S, 0.0), Kule.R, Kule.H, { { K.W, K.Ic }, { -K.W, K.Ic } }, 0.0);
 			}
 			// Kapı bloğunun üstü düz ve korkuluksuz: iki kulenin arasında dış kenarına korkuluk
 			const double Yarim = KapiKulesi - SurWall::GateTowerRadius + 0.4;
@@ -245,7 +256,7 @@ void ASurYolu::Kur()
 			{
 				const FKule Kule{ K.Boy * k / (Ara + 1), -SurWall::MidTowerOffset, SurWall::MidTowerRadius, SurWall::MidTowerHeight };
 				KuleEkle(Kule, false);
-				KuleCevresi(K.Nokta(Kule.S, Kule.D), Kule.R, Kule.H, -K.Ic, { { K.W, K.Ic }, { -K.W, K.Ic } }, Kule.D);
+				KuleCevresi(K.Nokta(Kule.S, Kule.D), Kule.R, Kule.H, { { K.W, K.Ic }, { -K.W, K.Ic } }, Kule.D);
 				// Köprüden kule tepesine inen iki basamak
 				for (int32 i = 1; i <= 2; ++i)
 				{
@@ -320,8 +331,7 @@ void ASurYolu::Kur()
 	for (int32 t = 0; t < N; ++t)
 	{
 		const FKenar Giden = KenarAl(t), Gelen = KenarAl((t + N - 1) % N);
-		KuleCevresi(Plan.OuterWall[t], KoseYaricapi(t), KoseYuksekligi(t), (Plan.OuterWall[t] - Merkez).GetSafeNormal(),
-			{ { Giden.W, Giden.Ic }, { -Gelen.W, Gelen.Ic } }, 0.0);
+		KuleCevresi(Plan.OuterWall[t], KoseYaricapi(t), KoseYuksekligi(t), { { Giden.W, Giden.Ic }, { -Gelen.W, Gelen.Ic } }, 0.0);
 	}
 
 	// Seçili burçlara en yakın düz sur üstüne yerden merdiven

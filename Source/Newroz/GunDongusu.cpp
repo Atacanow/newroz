@@ -175,8 +175,8 @@ void UGunDongusu::FenerleriKoy(UWorld& Dunya)
 			const TSharedPtr<FJsonObject>* Yer = nullptr;
 			const TSharedPtr<FJsonObject>* Pos = nullptr;
 			if (!Y->TryGetObject(Yer) || !(*Yer)->TryGetObjectField(TEXT("pos"), Pos)) continue;
-			// pos.y yerin yüksekliği (İçkale şehirden 6 m yukarıda; sur dışı bahçeler aşağıda ama arazi henüz düz)
-			const FVector Aday = Konum(*Pos) + FVector(200.f, 0.f, FMath::Max(0.0, (*Pos)->GetNumberField(TEXT("y"))) * 100.0);
+			// pos.y yerin yüksekliği (İçkale şehirden 6 m yukarıda, sur dışı bahçeler aşağıda)
+			const FVector Aday = Konum(*Pos) + FVector(200.f, 0.f, (*Pos)->GetNumberField(TEXT("y")) * 100.0);
 			bool bYakinda = false;
 			for (int32 i = 0; i < KapiFeneri; ++i) bYakinda |= FVector::Dist2D(Yerler[i], Aday) < 1500.f;
 			if (!bYakinda) Yerler.Add(Aday);
@@ -192,8 +192,9 @@ void UGunDongusu::FenerleriKoy(UWorld& Dunya)
 			const FVector Aday = Yer + Yon * (200.f * Adim);
 			FHitResult Zemin;
 			if (!Dunya.LineTraceSingleByChannel(Zemin, Aday + FVector(0.f, 0.f, 5000.f), Aday - FVector(0.f, 0.f, 5000.f), ECC_Pawn)) continue;
-			// Çatı, sur ya da burç üstü ya da höyüğün dibi değil, beklenen yükseklikte düz sokak olsun
-			if (FMath::Abs(Zemin.ImpactPoint.Z - Yer.Z) > 250.f || Zemin.ImpactNormal.Z < 0.8f) continue;
+			// Çatı, sur ya da burç üstü ya da höyüğün dibi değil, beklenen yükseklikte düz sokak olsun.
+			// Şehirden aşağıdaki yerlerde (bahçeler) arazi düzken zemin 0'da: ikisi arası da kabul.
+			if (Zemin.ImpactPoint.Z < Yer.Z - 250.f || Zemin.ImpactPoint.Z > FMath::Max(0.0, Yer.Z) + 250.f || Zemin.ImpactNormal.Z < 0.8f) continue;
 			Sonuc = Zemin.ImpactPoint;
 			return true;
 		}

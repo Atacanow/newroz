@@ -19,6 +19,8 @@ class NEWROZ_API ANewrozOyuncuKontrol : public APlayerController
 	GENERATED_BODY()
 
 public:
+	ANewrozOyuncuKontrol();
+
 	void MenuyuAc();
 	void MenuyuKapat();
 	bool MenuAcik() const;

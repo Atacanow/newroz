@@ -1,7 +1,9 @@
 #include "NewrozAyarlar.h"
 
 #include "Engine/Engine.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Kismet/GameplayStatics.h"
+#include "Rendering/SlateRenderer.h"
 #include "Sound/SoundClass.h"
 #include "Sound/SoundMix.h"
 
@@ -145,6 +147,9 @@ void UNewrozAyarlar::OyunAyarlariniSifirla()
 	EfektSesi = 0.8f;
 	FareHassasiyeti = 1.f;
 	bTersY = false;
+	AltyaziBoyutu = 1;
+	bKameraSarsintisi = true;
+	RenkDuzeltmesi = 0;
 	TuslariSifirla();
 }
 
@@ -184,6 +189,47 @@ void UNewrozAyarlar::SesleriUygula(const UObject* Dunya, bool bKarisimiEtkinlest
 	}
 }
 
+float UNewrozAyarlar::AltyaziOlcegi()
+{
+	const UNewrozAyarlar* A = Get();
+	switch (A ? A->AltyaziBoyutu : 1)
+	{
+	case 0: return 0.85f;
+	case 2: return 1.45f;
+	default: return 1.f;
+	}
+}
+
+FText UNewrozAyarlar::AltyaziAdi(int32 Boyut)
+{
+	switch (Boyut)
+	{
+	case 0: return FText::FromString(TEXT("Küçük"));
+	case 2: return FText::FromString(TEXT("Büyük"));
+	default: return FText::FromString(TEXT("Orta"));
+	}
+}
+
+FText UNewrozAyarlar::RenkDuzeltmesiAdi(int32 Tur)
+{
+	switch (Tur)
+	{
+	case 1: return FText::FromString(TEXT("Kırmızı (protanopi)"));
+	case 2: return FText::FromString(TEXT("Yeşil (döteranopi)"));
+	case 3: return FText::FromString(TEXT("Mavi (tritanopi)"));
+	default: return FText::FromString(TEXT("Kapalı"));
+	}
+}
+
+void UNewrozAyarlar::RenkleriUygula() const
+{
+	if (!FSlateApplication::IsInitialized() || !FSlateApplication::Get().GetRenderer()) return;
+	static constexpr EColorVisionDeficiency Turler[] = {
+		EColorVisionDeficiency::NormalVision, EColorVisionDeficiency::Protanope, EColorVisionDeficiency::Deuteranope, EColorVisionDeficiency::Tritanope };
+	const int32 Tur = FMath::Clamp(RenkDuzeltmesi, 0, 3);
+	FSlateApplication::Get().GetRenderer()->SetColorVisionDeficiencyType(Turler[Tur], Tur == 0 ? 0 : 10, Tur != 0, false);
+}
+
 void UNewrozAyarlar::SetToDefaults()
 {
 	Super::SetToDefaults();
@@ -205,6 +251,8 @@ void UNewrozAyarlar::Duzelt()
 	OrtamSesi = Sinirla(OrtamSesi, 0.f, 1.f, 0.8f);
 	EfektSesi = Sinirla(EfektSesi, 0.f, 1.f, 0.8f);
 	FareHassasiyeti = Sinirla(FareHassasiyeti, 0.25f, 2.f, 1.f);
+	AltyaziBoyutu = FMath::Clamp(AltyaziBoyutu, 0, 2);
+	RenkDuzeltmesi = FMath::Clamp(RenkDuzeltmesi, 0, 3);
 
 	// Eksik, atanamaz ya da iki kez kullanılan tuş varsa kayıt bozuktur: tuşları baştan kur.
 	bool bBozuk = Tuslar.Num() != TusEylemiSayisi;

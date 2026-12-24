@@ -26,7 +26,7 @@ enum class ETusEylemi : uint8
 inline constexpr int32 TusEylemiSayisi = static_cast<int32>(ETusEylemi::Sayi);
 
 /**
- * Oyuncunun ayarları: ses, fare, grafik kalitesi ve tuşlar.
+ * Oyuncunun ayarları: ses, fare, erişilebilirlik, grafik kalitesi ve tuşlar.
  * Unreal'ın GameUserSettings sistemiyle Saved/Config/<platform>/GameUserSettings.ini dosyasına kaydedilir;
  * grafik kalitesi (Scalability) ve çözünürlük üst sınıftan gelir.
  * Config/DefaultEngine.ini → GameUserSettingsClassName ile motora tanıtılır.
@@ -58,6 +58,25 @@ public:
 	UPROPERTY(config)
 	bool bTersY = false;
 
+	/** Konuşma ve hikâye yazılarının boyu: 0 küçük, 1 orta, 2 büyük. */
+	UPROPERTY(config)
+	int32 AltyaziBoyutu = 1;
+
+	/** Kapalıysa hiçbir kamera sarsıntısı başlamaz (ANewrozKamera). */
+	UPROPERTY(config)
+	bool bKameraSarsintisi = true;
+
+	/** Renk körlüğü düzeltmesi: 0 kapalı, 1 kırmızı, 2 yeşil, 3 mavi. */
+	UPROPERTY(config)
+	int32 RenkDuzeltmesi = 0;
+
+	/** Konuşma yazılarının çarpanı (orta boyda 1). */
+	static float AltyaziOlcegi();
+	static FText AltyaziAdi(int32 Boyut);
+	static FText RenkDuzeltmesiAdi(int32 Tur);
+	/** Seçili renk düzeltmesini bütün pencereye uygular. */
+	void RenkleriUygula() const;
+
 	/** ETusEylemi sırasıyla atanan tuşlar. */
 	UPROPERTY(config)
 	TArray<FKey> Tuslar;
@@ -80,7 +99,7 @@ public:
 
 	void TuslariSifirla();
 
-	/** Ses, fare ve tuşları varsayılana döndürür (grafik kalitesine dokunmaz). */
+	/** Ses, fare, erişilebilirlik ve tuşları varsayılana döndürür (grafik kalitesine dokunmaz). */
 	void OyunAyarlariniSifirla();
 
 	/** 0 Düşük, 1 Orta, 2 Yüksek, 3 Çok yüksek; -1 elle ayarlanmış. */

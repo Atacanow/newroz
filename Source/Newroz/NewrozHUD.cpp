@@ -111,8 +111,17 @@ void ANewrozHUD::DrawHUD()
 	// Konuşma satırı (alt)
 	if (Kawa->KonusmaVar())
 	{
-		Yaz(Kawa->GetKonusan().ToString(), G * 0.5f, Y * 0.84f, FLinearColor(1.f, 0.6f, 0.2f), Buyuk, 1.f * Olcek, true);
-		Yaz(Kawa->GetKonusma().ToString(), G * 0.5f, Y * 0.88f, FLinearColor::White, Buyuk, 1.1f * Olcek, true);
+		// Boyu ayarlardan gelir; uzun söz büyük yazıda ekrandan taşmasın diye satırlara bölünür
+		const float SozOlcek = 1.1f * Olcek * UNewrozAyarlar::AltyaziOlcegi();
+		const float SozSatiri = SatirYuksekligi(Buyuk, SozOlcek);
+		const TArray<FString> Sozler = Sar(Kawa->GetKonusma().ToString(), Buyuk, SozOlcek, G * 0.62f);
+		float SozY = FMath::Min(Y * 0.88f, Y * 0.98f - Sozler.Num() * SozSatiri);
+		Yaz(Kawa->GetKonusan().ToString(), G * 0.5f, SozY - SozSatiri - 4.f * Olcek, FLinearColor(1.f, 0.6f, 0.2f), Buyuk, SozOlcek * 0.91f, true);
+		for (const FString& S : Sozler)
+		{
+			Yaz(S, G * 0.5f, SozY, FLinearColor::White, Buyuk, SozOlcek, true);
+			SozY += SozSatiri;
+		}
 	}
 
 #if !(PLATFORM_ANDROID || PLATFORM_IOS)
@@ -313,11 +322,22 @@ void ANewrozHUD::HedefIsareti(const FVector& Yer, const FString& Ad, float Olcek
 	Ekran.Y = FMath::Clamp(Ekran.Y, Kenar + 60.f * Olcek, Y - Kenar - 40.f * Olcek);
 
 	const float Boy = 16.f * Olcek;
-	FCanvasTileItem Elmas(Ekran - FVector2D(Boy * 0.5f), FVector2D(Boy), FLinearColor(1.f, 0.78f, 0.3f, 0.9f));
-	Elmas.Rotation = FRotator(0.f, 45.f, 0.f);
-	Elmas.PivotPoint = FVector2D(0.5f, 0.5f);
-	Elmas.BlendMode = SE_BLEND_Translucent;
-	Canvas->DrawItem(Elmas);
+	// Renk düzeltmesi açıksa o renk körlüğünde çevreden ayrılan bir renk; koyu çerçeve her durumda parlaklıkla ayırır
+	const UNewrozAyarlar* Ayarlar = UNewrozAyarlar::Get();
+	const int32 Duzeltme = Ayarlar ? Ayarlar->RenkDuzeltmesi : 0;
+	const FLinearColor IsaretRengi = Duzeltme == 0 ? FLinearColor(1.f, 0.78f, 0.3f, 0.9f)
+		: Duzeltme == 3 ? FLinearColor(0.85f, 0.12f, 0.05f, 1.f) : FLinearColor(0.1f, 0.45f, 0.95f, 1.f);
+	const auto Elmas = [&](float ElmasBoyu, const FLinearColor& Renk)
+	{
+		FCanvasTileItem Oge(Ekran - FVector2D(ElmasBoyu * 0.5f), FVector2D(ElmasBoyu), Renk);
+		Oge.Rotation = FRotator(0.f, 45.f, 0.f);
+		Oge.PivotPoint = FVector2D(0.5f, 0.5f);
+		Oge.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Oge);
+	};
+	Elmas(Boy * 1.7f, FLinearColor(0.f, 0.f, 0.f, 0.85f));
+	if (Duzeltme != 0) Elmas(Boy * 1.4f, FLinearColor::White);
+	Elmas(Boy, IsaretRengi);
 
 	// Yazı ekrandan taşmasın: ortası kenara yaklaşınca içeri kaydır
 	const APawn* Kawa = GetOwningPawn();

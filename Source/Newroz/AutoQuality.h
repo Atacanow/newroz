@@ -19,12 +19,19 @@ public:
 	bool bAuto = true;
 
 	/**
-	 * The scalability levels as this last set them, group by group; anything else means the player
-	 * chose. Empty until the first step down: until then the engine's defaults are the only levels
-	 * that are nobody's choice.
+	 * The scalability levels found on the first run, group by group: the engine's defaults on a
+	 * computer, the device profile's on a phone. Nobody chose them.
 	 */
 	UPROPERTY(config)
+	FString Start;
+
+	/** The levels as this last set them. Empty until the first step down. */
+	UPROPERTY(config)
 	FString Seen;
+
+	/** The overall level this lowered to, or -1 before the first step. */
+	UPROPERTY(config)
+	int32 Level = INDEX_NONE;
 };
 
 /**
@@ -56,4 +63,8 @@ private:
 
 	/** Frames in a row that took longer than a hitch. */
 	int32 LongFrames = 0;
+
+	/** Whether the levels are still the ones nobody chose or the ones this set; stands down if not. */
+	bool StillOurs(UAutoQualitySettings& Auto) const;
+	void Lower(UAutoQualitySettings& Auto, int32 Level) const;
 };

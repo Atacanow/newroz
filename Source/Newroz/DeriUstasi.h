@@ -138,6 +138,6 @@ private:
 	bool IlkGorevBitti() const;
 	void AdimaGec(ESancakAdimi Yeni);
 	void DunyayiKur();
-	/** Verilen yerin (m, plan) zemini. bSehirde: göz hizasından bakılır ki çatıya konmasın. */
-	FVector Zemin(const FVector2D& Plan, bool bSehirde) const;
+	/** Verilen yerin (m, plan) zemini; üstü örtülü yerde çatı değil, altındaki zemin. */
+	FVector Zemin(const FVector2D& Plan) const;
 };

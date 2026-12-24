@@ -33,15 +33,14 @@ namespace SancakIci
 	struct FMalzemeYeri
 	{
 		FVector2D Plan;
-		bool bSehirde;
 		const TCHAR* Ad;
 	};
 
 	const FMalzemeYeri& Yeri(ESancakAdimi Tur)
 	{
-		static const FMalzemeYeri DeriYeri{ FVector2D(262, 34), false, TEXT("Hevsel tabakhanesi") };
-		static const FMalzemeYeri BoyaYeri{ FVector2D(6, 29), true, TEXT("Dört Yol’daki çarşı") };
-		static const FMalzemeYeri SapYeri{ FVector2D(28, 57), true, TEXT("Demirhane") };
+		static const FMalzemeYeri DeriYeri{ FVector2D(262, 34), TEXT("Hevsel tabakhanesi") };
+		static const FMalzemeYeri BoyaYeri{ FVector2D(6, 29), TEXT("Dört Yol’daki çarşı") };
+		static const FMalzemeYeri SapYeri{ FVector2D(28, 57), TEXT("Demirhane") };
 		return Tur == ESancakAdimi::Deri ? DeriYeri : Tur == ESancakAdimi::Boya ? BoyaYeri : SapYeri;
 	}
 
@@ -245,12 +244,18 @@ bool USancakGorevi::IlkGorevBitti() const
 	return Gorevler && Gorevler->Sayi() > 0 && Gorevler->Sira() > 0;
 }
 
-FVector USancakGorevi::Zemin(const FVector2D& Plan, bool bSehirde) const
+FVector USancakGorevi::Zemin(const FVector2D& Plan) const
 {
 	const FVector Yer(Plan.X * 100.0, Plan.Y * 100.0, 0);
-	FHitResult Vurus;
-	const FVector Bas = Yer + FVector(0, 0, bSehirde ? 150 : 8000);
-	return GetWorld()->LineTraceSingleByObjectType(Vurus, Bas, Yer - FVector(0, 0, 8000), FCollisionObjectQueryParams(ECC_WorldStatic)) ? Vurus.ImpactPoint : Yer;
+	TArray<FHitResult> Vuruslar;
+	GetWorld()->LineTraceMultiByObjectType(Vuruslar, Yer + FVector(0, 0, 8000), Yer - FVector(0, 0, 8000), FCollisionObjectQueryParams(ECC_WorldStatic));
+	// Vuruşlar yukarıdan aşağı sıralı. Çarşının üstü örtülü: en üstteki yüzey çatı olabilir.
+	// Üstünde insan boyu boşluk olan en alttaki yüzey zemindir; arazinin yüksekliği ne olursa olsun.
+	for (int32 i = Vuruslar.Num() - 1; i > 0; --i)
+	{
+		if (Vuruslar[i - 1].ImpactPoint.Z - Vuruslar[i].ImpactPoint.Z > 200.0) return Vuruslar[i].ImpactPoint;
+	}
+	return Vuruslar.IsEmpty() ? Yer : Vuruslar[0].ImpactPoint;
 }
 
 void USancakGorevi::AdimaGec(ESancakAdimi Yeni)
@@ -279,14 +284,14 @@ void USancakGorevi::DunyayiKur()
 
 	if (!Usta.IsValid())
 	{
-		Usta = Dunya->SpawnActor<ADeriUstasi>(Zemin(SancakIci::UstaYeri, true) + FVector(0, 0, 95), FRotator(0, 90, 0), P);
+		Usta = Dunya->SpawnActor<ADeriUstasi>(Zemin(SancakIci::UstaYeri) + FVector(0, 0, 95), FRotator(0, 90, 0), P);
 	}
 
 	if (Malzeme.IsValid() && Malzeme->GetTur() != Adim) Malzeme->Destroy();
 	if (SancakIci::MalzemeMi(Adim) && !Malzeme.IsValid())
 	{
 		const SancakIci::FMalzemeYeri& Yer = SancakIci::Yeri(Adim);
-		Malzeme = Dunya->SpawnActor<ASancakMalzemesi>(Zemin(Yer.Plan, Yer.bSehirde), FRotator::ZeroRotator, P);
+		Malzeme = Dunya->SpawnActor<ASancakMalzemesi>(Zemin(Yer.Plan), FRotator::ZeroRotator, P);
 		if (Malzeme.IsValid()) Malzeme->Kur(Adim);
 	}
 

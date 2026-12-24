@@ -57,8 +57,8 @@ def meadow_material():
     link(uv, up, "")
 
     # Leaves: dark at the root, fresh green at the tip, a little different on every plant
-    root = expr(mat, unreal.MaterialExpressionConstant3Vector, -1100, 300, constant=unreal.LinearColor(0.045, 0.10, 0.02, 1))
-    tip = expr(mat, unreal.MaterialExpressionConstant3Vector, -1100, 500, constant=unreal.LinearColor(0.22, 0.40, 0.07, 1))
+    root = expr(mat, unreal.MaterialExpressionConstant3Vector, -1100, 300, constant=unreal.LinearColor(0.03, 0.07, 0.016, 1))
+    tip = expr(mat, unreal.MaterialExpressionConstant3Vector, -1100, 500, constant=unreal.LinearColor(0.13, 0.26, 0.05, 1))
     green = expr(mat, unreal.MaterialExpressionLinearInterpolate, -850, 350)
     link(root, green, "A")
     link(tip, green, "B")

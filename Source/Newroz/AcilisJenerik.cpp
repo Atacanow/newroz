@@ -9,6 +9,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GorevYoneticisi.h"
 #include "HAL/IConsoleManager.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Rendering/DrawElements.h"
@@ -26,6 +27,7 @@ namespace AcilisIci
 		TEXT("newroz.Acilis"), 1,
 		TEXT("1: yeni oyun açılış uçuşuyla başlar. 0: atlanır (geliştirirken)."));
 
+	const TCHAR* const KayitAdi = TEXT("Acilis");
 	constexpr float HaritaSuresi = 7.f;
 	// Son görevin bitiş mesajı okunsun, jenerik sonra başlasın
 	constexpr float JenerikBeklemesi = 8.f;
@@ -283,7 +285,18 @@ void UAcilisJenerik::Tick(float DeltaTime)
 	if (!bAcilisBakildi && Sinema->Hazir())
 	{
 		bAcilisBakildi = true;
-		if (Gorevler->Sira() == 0 && AcilisIci::CVarAcilis.GetValueOnGameThread() != 0) AcilisiOynat();
+		if (Gorevler->Sira() == 0 && AcilisIci::CVarAcilis.GetValueOnGameThread() != 0
+			&& !UGameplayStatics::DoesSaveGameExist(AcilisIci::KayitAdi, 0) && AcilisiOynat())
+		{
+			UGameplayStatics::SaveGameToSlot(UGameplayStatics::CreateSaveGameObject(UAcilisKaydi::StaticClass()), AcilisIci::KayitAdi, 0);
+		}
+	}
+	// Hikâye ilerledi: baştan başlanırsa açılış yine görünsün
+	if (Gorevler->Sira() == 0) bIzlendiSilindi = false;
+	else if (!bIzlendiSilindi)
+	{
+		bIzlendiSilindi = true;
+		UGameplayStatics::DeleteGameInSlot(AcilisIci::KayitAdi, 0);
 	}
 
 	// Bitmiş kayıtla açıldıysa bir kez bakılır, bekleyecek bir şey yoksa aktörler her karede gezilmez

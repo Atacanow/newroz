@@ -58,10 +58,8 @@ UPigeons::UPigeons()
 {
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> ConeMesh(TEXT("/Engine/BasicShapes/Cone.Cone"));
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> FeatherMaterial(TEXT("/Game/Hayvanlar/M_Feather.M_Feather"));
 	Sphere = SphereMesh.Object;
 	Cone = ConeMesh.Object;
-	Feather = FeatherMaterial.Object;
 }
 
 bool UPigeons::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -80,6 +78,9 @@ void UPigeons::OnWorldBeginPlay(UWorld& World)
 		UE_LOG(LogPigeons, Warning, TEXT("Veri/harita.json could not be read; no pigeons"));
 		return;
 	}
+	// Loaded here and not in the constructor: what a class default holds cannot be rebuilt by
+	// Araclar/build_feather.py in the same editor session. Config/DefaultGame.ini has the folder cooked.
+	Feather = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Hayvanlar/M_Feather.M_Feather"));
 	if (!Sphere || !Cone || !Feather)
 	{
 		UE_LOG(LogPigeons, Warning, TEXT("A pigeon mesh or the feather material is missing; no pigeons"));

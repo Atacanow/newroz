@@ -75,7 +75,7 @@ private:
 	TArray<FFlock> Flocks;
 	FRandomStream Random{1453};
 
-	// Found in the constructor, so the class itself refers to them and a packaged build includes them
+	// Engine shapes, found in the constructor so the class itself refers to them and a packaged build includes them
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> Sphere;
 	UPROPERTY()

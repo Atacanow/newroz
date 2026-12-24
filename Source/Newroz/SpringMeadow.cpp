@@ -258,7 +258,7 @@ USpringMeadow::FCell USpringMeadow::Plant(const FIntPoint& Cell, const AActor* P
 		const double Kind = FRandomStream(DriftSeed).FRand();
 		double Growth, Height;
 		At(In, Growth, Height);
-		if (Kind < 0.4 || Luck > Growth)
+		if (Kind < 0.4 || Luck >= Growth)
 		{
 			continue;
 		}

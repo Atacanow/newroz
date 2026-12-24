@@ -380,6 +380,8 @@ FString ANewrozHUD::EtkilesimTusAdi()
 void ANewrozHUD::NotifyHitBoxClick(FName BoxName)
 {
 	Super::NotifyHitBoxClick(BoxName);
+	// Arayüz gizliyken (açılış filmi) eski düğme alanları duruyor; görünmeyen düğme çalışmasın
+	if (!bShowHUD) return;
 	if (BoxName == TEXT("MenuDugmesi"))
 	{
 		if (ANewrozOyuncuKontrol* Oyuncu = Cast<ANewrozOyuncuKontrol>(PlayerOwner))

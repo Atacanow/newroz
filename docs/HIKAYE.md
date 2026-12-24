@@ -18,6 +18,7 @@ Oyunun adı da buradan gelir: efsaneye göre Dehak'ın yenildiği gün **Newroz*
 | 1 | Amed · Sur İçi | Sur İçi, kuşbakışı | Surlar, İçkale, Hevsel ve Dicle tanıtılır. |
 | 2 | Dehak'ın Zulmü | Gazi yolu → İçkale | Dêw'ler iki genci İçkale'deki Dehak'a götürür. Dehak'ın omuzlarından iki yılan çıkmıştır. |
 | 3 | Demirci Kawa ve Deri Ustası | Bakırcılar Çarşısı | Kawa örse çekiç vurur; Deri Ustası sancak olacak deri önlüğü hazırlar. |
+| 3 (geri dönüş) | Kawa'nın Oğulları | Bakırcılar Çarşısı, yıllar önce | Dêw'ler Kawa'nın elinde kalan oğlunu götürür, Kawa durduramaz. Soluk renklerle anlatılır. *(uyarlama)* |
 | 4 | Dağlara Kaçanlar | İçkale → Yeni Kapı → Hevsel | Aşçıların kurtardığı gençler gece Hevsel'den dağlara kaçar. |
 | 5 | Şahmaran | Şahmaran Kuyusu (Urfa Kapı yakını) | Şahmaran kuyudan yükselir ve Kawa'ya yılanların sırrını söyler. *(uyarlama)* |
 | 6 | Ayaklanma | Dört Yol → İçkale önü | Kawa deri önlüğü sancak yapar; meşaleli halk Dêw'lerle savaşır. *(savaş simülasyonu)* |
@@ -122,6 +123,8 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | --- | --- | --- |
 | Demirci Kawa | ✅ | *Şehname*'de Kaveh [2]; Kürt halk anlatıları |
 | Dehak ve omuzlarından çıkan yılanlar | ✅ | *Şehname*'de Zahhak [2] |
+| Kawa'nın oğullarını Dehak'ın yılanlarına kaybetmesi | ✅ | *Şehname*'nin Kaveh bölümü [2] |
+| Oğlunun çarşıdan götürülmesi | 🎭 | *Şehname*'de Kaveh saraya çıkıp son oğlunu geri ister ve alır; çarşıdaki sahne oyun için yazıldı |
 | Kaçan gençler (Ciwan) | ✅ | *Şehname* [2]; *Şerefname* [3] |
 | Kawa'nın kıyafeti (puşi, kuşak, şalvar, önlük) | ❓ | Kıyafet kataloğu ile doğrulanacak (#90) |
 | Deri Ustası | 🎭 | Oyun için eklendi |

@@ -6,5 +6,6 @@ public class Newroz : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "AIModule", "AssetRegistry", "Json", "UMG", "Slate", "SlateCore" });
+		PrivateDependencyModuleNames.Add("ProceduralMeshComponent");
 	}
 }

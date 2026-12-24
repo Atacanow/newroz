@@ -37,6 +37,8 @@ Cami, kilise, sinagog, cemevi, türbe ve mezarlıkların hepsi için aynı kural
 
 Görevler bir ibadethanenin avlusundan geçebilir, oraya sığınılabilir, buluşma yeri olabilir. Şehirde de öyledir.
 
+Bugün cemaati kalmamış eski tapınaklar, örneğin Zerzevan'daki Mitra tapınağı, bu listeye girmiyor; içinde görev geçebilir. Yine de gerçek bir miras: yağmalanacak ya da kırılacak yer yapmıyoruz. Orada bir ayin uyduruyorsak uyarlama (🎭) diye yazıyoruz.
+
 ## 3. Halklar ve inançlar
 
 - Kötülük bir kişiye aittir, bir halka değil. Dehak zalim bir hükümdar. Onu ya da Dêw'leri bugünkü bir halkla, inançla ya da devletle eşleştirmiyoruz.

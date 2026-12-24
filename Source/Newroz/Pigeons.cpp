@@ -11,6 +11,7 @@
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "UObject/ConstructorHelpers.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPigeons, Log, All);
 
@@ -53,6 +54,16 @@ namespace
 	}
 }
 
+UPigeons::UPigeons()
+{
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> ConeMesh(TEXT("/Engine/BasicShapes/Cone.Cone"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> FeatherMaterial(TEXT("/Game/Hayvanlar/M_Feather.M_Feather"));
+	Sphere = SphereMesh.Object;
+	Cone = ConeMesh.Object;
+	Feather = FeatherMaterial.Object;
+}
+
 bool UPigeons::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
 	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
@@ -69,9 +80,6 @@ void UPigeons::OnWorldBeginPlay(UWorld& World)
 		UE_LOG(LogPigeons, Warning, TEXT("Veri/harita.json could not be read; no pigeons"));
 		return;
 	}
-	UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-	UStaticMesh* Cone = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cone.Cone"));
-	UMaterialInterface* Feather = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Hayvanlar/M_Feather.M_Feather"));
 	if (!Sphere || !Cone || !Feather)
 	{
 		UE_LOG(LogPigeons, Warning, TEXT("A pigeon mesh or the feather material is missing; no pigeons"));
@@ -157,8 +165,8 @@ void UPigeons::OnWorldBeginPlay(UWorld& World)
 			Pose(Flock, Bird, Index++);
 		}
 	}
-	Rounds->BatchUpdateInstancesTransforms(0, RoundFrames, true, true, true);
-	Flats->BatchUpdateInstancesTransforms(0, FlatFrames, true, true, true);
+	Rounds->BatchUpdateInstancesTransforms(0, RoundFrames, true, false, true);
+	Flats->BatchUpdateInstancesTransforms(0, FlatFrames, true, false, true);
 	UE_LOG(LogPigeons, Log, TEXT("%d pigeons in %d flocks"), Birds, Flocks.Num());
 }
 
@@ -218,6 +226,7 @@ void UPigeons::Tick(float DeltaSeconds)
 	}
 	const FVector2D Walker(Pawn->GetActorLocation());
 	int32 Index = 0;
+	bool bMoved = false;
 	for (FFlock& Flock : Flocks)
 	{
 		const int32 FlockIndex = &Flock - Flocks.GetData();
@@ -274,14 +283,20 @@ void UPigeons::Tick(float DeltaSeconds)
 		{
 			Flock.Turn += OrbitSpeed * DeltaSeconds;
 		}
+		bMoved = true;
 		for (FBird& Bird : Flock.Birds)
 		{
 			Move(Flock, Bird, DeltaSeconds);
 			Pose(Flock, Bird, Index++);
 		}
 	}
-	Rounds->BatchUpdateInstancesTransforms(0, RoundFrames, true, true, true);
-	Flats->BatchUpdateInstancesTransforms(0, FlatFrames, true, true, true);
+	if (bMoved)
+	{
+		// Not marking the render state dirty: the instance data goes to the renderer on its own,
+		// and the mark would rebuild both components' scene proxies every frame
+		Rounds->BatchUpdateInstancesTransforms(0, RoundFrames, true, false, true);
+		Flats->BatchUpdateInstancesTransforms(0, FlatFrames, true, false, true);
+	}
 }
 
 void UPigeons::Move(FFlock& Flock, FBird& Bird, double DeltaSeconds)

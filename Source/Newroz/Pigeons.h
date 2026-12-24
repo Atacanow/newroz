@@ -5,6 +5,8 @@
 #include "Pigeons.generated.h"
 
 class UInstancedStaticMeshComponent;
+class UMaterialInterface;
+class UStaticMesh;
 
 /**
  * Flocks of pigeons at the crossroads and along the streets of the plan. They peck and wander,
@@ -18,6 +20,8 @@ class NEWROZ_API UPigeons : public UTickableWorldSubsystem
 	GENERATED_BODY()
 
 public:
+	UPigeons();
+
 	virtual void OnWorldBeginPlay(UWorld& World) override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual TStatId GetStatId() const override { RETURN_QUICK_DECLARE_CYCLE_STAT(UPigeons, STATGROUP_Tickables); }
@@ -70,6 +74,14 @@ private:
 
 	TArray<FFlock> Flocks;
 	FRandomStream Random{1453};
+
+	// Found in the constructor, so the class itself refers to them and a packaged build includes them
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> Sphere;
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> Cone;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> Feather;
 
 	/** Body and head of every bird, then both wings and the tail. */
 	UPROPERTY()

@@ -23,9 +23,9 @@ Bu bölüm bitince gençlerin yolu başka mitolojilere çıkıyor. Her mitolojid
 
 Oyuncu oyun sırasında beş genç arasında geçiş yapabiliyor. O an oynamadıkları yanında yoldaş olarak yürüyor.
 
-Bir oyuna 10 kişiye kadar bağlanılabilecek. Hikâyede karar anı gelince herkes oy veriyor, en çok oyu alan oluyor ve hikâye oradan devam ediyor. The Quarry'deki gibi düşünün. Tek başına oynayan kararı kendi veriyor.
+Bir oyuna 10 kişiye kadar bağlanılabilecek. Bir kişi oynuyor, diğerleri izleyip oy veriyor. Hikâyede karar anı gelince herkes oyunu kullanıyor, en çok oyu alan oluyor ve hikâye oradan devam ediyor. The Quarry'deki gibi düşünün. Tek başına oynayan kararı kendi veriyor.
 
-Daha konuşmadığımız yerler de var. 10 kişi bağlanınca karakterleri kim oynayacak, oylar eşit çıkarsa ne olacak, gençler sonunda 2027'ye dönecek mi? Fikri olan [#70](https://github.com/HappyHackingSpace/newroz/issues/70)'e yazsın.
+Daha konuşmadığımız yerler de var. Oynayan kişi arada değişecek mi, oylar eşit çıkarsa ne olacak, gençler sonunda 2027'ye dönecek mi? Fikri olan [#70](https://github.com/HappyHackingSpace/newroz/issues/70)'e yazsın.
 
 > Yukarıdakiler oyunun gideceği yer, çoğu daha oyunda yok. Şu an oyunda hâlâ Kawa oynanıyor.
 
@@ -77,7 +77,7 @@ Binalar ve insanlar gerçek boydadır.
 
 ### Kahramanlar
 - **Beş genç**: 2027'den gelen arkadaşlar, oyunda bunları oynuyoruz. Kim oldukları [#147](https://github.com/HappyHackingSpace/newroz/issues/147)'de yazılacak. *(oyun için eklendi)*
-- **Demirci Kawa** (Kawayê Hesinger): Bakırcılar Çarşısı'nın demircisi, ilk bölümün kahramanı. Onu oynamıyoruz, yanında savaşıyoruz. Siyah-beyaz puşi, kırmızı-altın kuşak, kahverengi şalvar, deri önlük, çekiç.
+- **Demirci Kawa** (Kawayê Hesinger): Bakırcılar Çarşısı'nın demircisi, ilk bölümün kahramanı. Onu oynamıyoruz, yanında savaşıyoruz. Örs de çekiç de onda, oyuncu demir döverken ona yardım ediyor. Siyah-beyaz puşi, kırmızı-altın kuşak, kahverengi şalvar, deri önlük, çekiç.
 - **Deri Ustası** (Hosteyê Çerm) *(oyun için eklendi)*: Bordo puşi, zeytin yeşili işlemeli yelek, deri önlük. Sancağı o hazırlar.
 - **Rostemê Zal** *(ileride)*: Dengbêj anlatılarındaki güçlü savaşçı.
 

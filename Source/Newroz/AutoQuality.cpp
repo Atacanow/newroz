@@ -9,16 +9,17 @@ DEFINE_LOG_CATEGORY_STATIC(LogAutoQuality, Log, All);
 
 namespace
 {
-	// Under the 30 a phone or a console is often locked to, so a game holding its lock is not "slow"
-	constexpr float SlowBelow = 25.f;
+	// A hair under 30: a phone locked to 30 measures a little either side of it, and holding its lock is not slow
+	constexpr float SlowBelow = 29.f;
 	constexpr float Window = 3.f;
 	// Loading, shader compiling and the first camera move make the start of every session slow
 	constexpr float SettleAtStart = 10.f;
 	// A new level needs a moment to show what it costs
 	constexpr double SettleAfterStep = 5.0;
-	// One or two frames this long are a hitch or a debugger; more in a row are the speed of the game
+	// A few frames this long in a window are hitches or a debugger; more are the speed of the game,
+	// whether they come in a row or keep coming back between fast frames
 	constexpr float Hitch = 0.5f;
-	constexpr int32 HitchesInARow = 2;
+	constexpr int32 HitchesExcused = 3;
 
 	// Every world's subsystem lowers the same settings, so they share one clock for the pause after a step
 	double LastStep = 0.0;
@@ -68,7 +69,7 @@ void UAutoQuality::OnWorldBeginPlay(UWorld& World)
 	Settling = SettleAtStart;
 	Measured = 0.f;
 	Frames = 0;
-	LongFrames = 0;
+	Excused = 0;
 	UAutoQualitySettings* Auto = GetMutableDefault<UAutoQualitySettings>();
 	if (Auto->bAuto)
 	{
@@ -146,9 +147,9 @@ void UAutoQuality::Tick(float DeltaSeconds)
 	}
 	// Real time: slow motion or a paused menu must not read as a slow machine
 	const float Frame = FApp::GetDeltaTime();
-	LongFrames = Frame > Hitch ? LongFrames + 1 : 0;
-	if (LongFrames > 0 && LongFrames <= HitchesInARow)
+	if (Frame > Hitch && Excused < HitchesExcused)
 	{
+		++Excused;
 		return;
 	}
 	Settling -= Frame;
@@ -166,6 +167,7 @@ void UAutoQuality::Tick(float DeltaSeconds)
 	const float Rate = Frames / Measured;
 	Measured = 0.f;
 	Frames = 0;
+	Excused = 0;
 	// Whose levels these are is asked once a window, and always before a step
 	if (!StillOurs(*Auto))
 	{

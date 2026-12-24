@@ -61,8 +61,8 @@ private:
 	float Measured = 0.f;
 	int32 Frames = 0;
 
-	/** Frames in a row that took longer than a hitch. */
-	int32 LongFrames = 0;
+	/** Long frames let off as hitches in the window being measured. */
+	int32 Excused = 0;
 
 	/** Whether the levels are still the ones nobody chose or the ones this set; stands down if not. */
 	bool StillOurs(UAutoQualitySettings& Auto) const;

@@ -9,6 +9,7 @@
 #include "FotografModu.h"
 #include "GorevHedefi.h"
 #include "GorevYoneticisi.h"
+#include "HaritaKesfi.h"
 #include "HizliSeyahat.h"
 #include "KawaCharacter.h"
 
@@ -447,9 +448,7 @@ void ANewrozHUD::HaritayiCiz(UHizliSeyahat& Seyahat, float Olcek)
 	};
 	auto Icinde = [&](const FVector2D& P) { return FMath::Abs(P.X - Orta.X) < Yaricap && FMath::Abs(P.Y - Orta.Y) < Yaricap; };
 
-	FCanvasTileItem Kutu(Sol, FVector2D(Kenar), FLinearColor(0.32f, 0.26f, 0.18f, 0.55f));
-	Kutu.BlendMode = SE_BLEND_Translucent;
-	Canvas->DrawItem(Kutu);
+	Kutu(Sol.X, Sol.Y, Kenar, Kenar, FLinearColor(0.32f, 0.26f, 0.18f, 0.55f));
 
 	auto Cokgen = [&](const TArray<FVector2D>& Noktalar, const FLinearColor& Renk, float Kalinlik, bool bKapali)
 	{
@@ -468,6 +467,28 @@ void ANewrozHUD::HaritayiCiz(UHizliSeyahat& Seyahat, float Olcek)
 	Cokgen(Seyahat.DicleCizgisi(), FLinearColor(0.2f, 0.5f, 0.75f), 5.f * Olcek, false);
 	Cokgen(Seyahat.SurCizgisi(), FLinearColor(0.08f, 0.07f, 0.06f), 6.f * Olcek, true);
 	Cokgen(Seyahat.IckaleCizgisi(), FLinearColor(0.12f, 0.1f, 0.08f), 3.f * Olcek, true);
+
+	// Gezilmemiş yerler karanlık; kapılar gidilecek yer olarak üstte görünür kalır
+	if (const UHaritaKesfi* Kesif = GetWorld()->GetSubsystem<UHaritaKesfi>())
+	{
+		const FBox2D Cerceve(Sol, Sol + FVector2D(Kenar));
+		for (int32 Z = 0; Z < UHaritaKesfi::KenarSayisi; ++Z)
+		{
+			for (int32 X = 0; X < UHaritaKesfi::KenarSayisi; ++X)
+			{
+				if (Kesif->Acik(X, Z)) continue;
+				// Yan yana karanlık hücreler tek şerit çizilir
+				const int32 Bas = X;
+				while (X + 1 < UHaritaKesfi::KenarSayisi && !Kesif->Acik(X + 1, Z)) ++X;
+				FVector2D Ust = FVector2D::Max(Ekrana(UHaritaKesfi::Kose(Bas, Z)), Cerceve.Min);
+				FVector2D Alt = FVector2D::Min(Ekrana(UHaritaKesfi::Kose(X + 1, Z + 1)), Cerceve.Max);
+				// Şeritlerin arasında açık ya da çift koyu çizgi kalmasın diye tam piksele oturur
+				Ust = FVector2D(FMath::RoundToDouble(Ust.X), FMath::RoundToDouble(Ust.Y));
+				Alt = FVector2D(FMath::RoundToDouble(Alt.X), FMath::RoundToDouble(Alt.Y));
+				if (Alt.X > Ust.X && Alt.Y > Ust.Y) Kutu(Ust.X, Ust.Y, Alt.X - Ust.X, Alt.Y - Ust.Y, FLinearColor(0.01f, 0.008f, 0.006f, 0.82f));
+			}
+		}
+	}
 
 	// Kapılar
 	const TArray<FSeyahatDuragi>& Duraklar = Seyahat.Duraklar();
@@ -507,7 +528,7 @@ void ANewrozHUD::HaritayiCiz(UHizliSeyahat& Seyahat, float Olcek)
 	float Satir = Sol.Y;
 	Yaz(TEXT("Hızlı seyahat"), X, Satir, FLinearColor(1.f, 0.82f, 0.3f), Yazi, 2.2f * Olcek, false);
 	Satir += 60.f * Olcek;
-	Yaz(TEXT("Bir kapıya yürüyerek gidince açılır."), X, Satir, FLinearColor(1.f, 1.f, 1.f, 0.7f), Yazi, 1.3f * Olcek, false);
+	Yaz(TEXT("Harita gezdikçe, kapılar yanına gidince açılır."), X, Satir, FLinearColor(1.f, 1.f, 1.f, 0.7f), Yazi, 1.3f * Olcek, false);
 	Satir += 50.f * Olcek;
 	const float SatirBoyu = 52.f * Olcek;
 	for (int32 i = 0; i < Duraklar.Num(); ++i)

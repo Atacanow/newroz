@@ -11,7 +11,27 @@ Oyun, Mezopotamya'da, Dicle kıyısındaki **Amed'de (bugünkü Diyarbakır)**, 
 Ana olay örgüsü, Kürt halk anlatılarında yaşayan **Demirci Kawa ile zalim Dehak** efsanesidir.
 Oyunun adı da buradan gelir: efsaneye göre Dehak'ın yenildiği gün **Newroz**, yani "yeni gün" olarak anılır.
 
+## Hikâyenin gidişatı
+
+Oyunda Kawa'yı oynamıyoruz. Kawa hikâyenin kahramanı, yolda tanışıp yanında savaştığımız kişi. Oynadığımız kişiler 2027'den gelen beş genç.
+
+2027'nin Newroz akşamı altı arkadaş surlarda hiçbir haritada olmayan eski bir taş kapı bulup içinden geçiyor. Çıktıkları yer Amed ama onların bildiği Amed değil, burada Dehak hüküm sürüyor. Beşi uyanıyor, altıncısı Dehak'ın elinde.
+
+Kawa ile Dehak oyunun ilk bölümü, aşağıdaki sekiz parça bu bölümün içinde geçiyor. Gençler Kawa'nın yanında yer alıyor, sonunda arkadaşlarını kurtarıyorlar. Dehak'ı yere seren yine Kawa.
+
+Bu bölüm bitince gençlerin yolu başka mitolojilere çıkıyor. Her mitolojide harita, mekân ve düşman değişiyor, her birinin sonunda büyük bir düşman var. Sırada hangisinin olduğu daha belli değil, akla gelenler [#75](https://github.com/HappyHackingSpace/newroz/issues/75)'te. Oynanış olarak God of War tarzını düşünüyoruz, kamera omuz arkasında, dövüş yakından.
+
+Oyuncu oyun sırasında beş genç arasında geçiş yapabiliyor. O an oynamadıkları yanında yoldaş olarak yürüyor.
+
+Bir oyuna 10 kişiye kadar bağlanılabilecek. Bir kişi oynuyor, diğerleri izleyip oy veriyor. Hikâyede karar anı gelince herkes oyunu kullanıyor, en çok oyu alan oluyor ve hikâye oradan devam ediyor. The Quarry'deki gibi düşünün. Tek başına oynayan kararı kendi veriyor.
+
+Daha konuşmadığımız yerler de var. Oynayan kişi arada değişecek mi, oylar eşit çıkarsa ne olacak, gençler sonunda 2027'ye dönecek mi? Fikri olan [#70](https://github.com/HappyHackingSpace/newroz/issues/70)'e yazsın.
+
+> Yukarıdakiler oyunun gideceği yer, çoğu daha oyunda yok. Şu an oyunda hâlâ Kawa oynanıyor.
+
 ## Bölümler
+
+Bunlar ilk bölümün, yani Kawa ile Dehak'ın parçaları.
 
 | # | Bölüm | Nerede? | Ne olur? |
 | --- | --- | --- | --- |
@@ -57,7 +77,8 @@ Binalar ve insanlar gerçek boydadır.
 ## Karakterler
 
 ### Kahramanlar
-- **Demirci Kawa** (Kawayê Hesinger): Bakırcılar Çarşısı'nın demircisi. Siyah-beyaz puşi, kırmızı-altın kuşak, kahverengi şalvar, deri önlük, çekiç.
+- **Beş genç**: 2027'den gelen arkadaşlar, oyunda bunları oynuyoruz. Kim oldukları [#147](https://github.com/HappyHackingSpace/newroz/issues/147)'de yazılacak. *(oyun için eklendi)*
+- **Demirci Kawa** (Kawayê Hesinger): Bakırcılar Çarşısı'nın demircisi, ilk bölümün kahramanı. Onu oynamıyoruz, yanında savaşıyoruz. Örs de çekiç de onda, oyuncu demir döverken ona yardım ediyor. Siyah-beyaz puşi, kırmızı-altın kuşak, kahverengi şalvar, deri önlük, çekiç.
 - **Deri Ustası** (Hosteyê Çerm) *(oyun için eklendi)*: Bordo puşi, zeytin yeşili işlemeli yelek, deri önlük. Sancağı o hazırlar.
 - **Rostemê Zal** *(ileride)*: Dengbêj anlatılarındaki güçlü savaşçı.
 

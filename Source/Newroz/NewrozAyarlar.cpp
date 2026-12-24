@@ -147,7 +147,7 @@ void UNewrozAyarlar::OyunAyarlariniSifirla()
 	EfektSesi = 0.8f;
 	FareHassasiyeti = 1.f;
 	bTersY = false;
-	AltyaziBoyutu = 1;
+	AltyaziBoyutu = 0;
 	bKameraSarsintisi = true;
 	RenkDuzeltmesi = 0;
 	TuslariSifirla();
@@ -192,10 +192,10 @@ void UNewrozAyarlar::SesleriUygula(const UObject* Dunya, bool bKarisimiEtkinlest
 float UNewrozAyarlar::AltyaziOlcegi()
 {
 	const UNewrozAyarlar* A = Get();
-	switch (A ? A->AltyaziBoyutu : 1)
+	switch (A ? A->AltyaziBoyutu : 0)
 	{
-	case 0: return 0.85f;
-	case 2: return 1.45f;
+	case 1: return 1.3f;
+	case 2: return 1.6f;
 	default: return 1.f;
 	}
 }
@@ -204,9 +204,9 @@ FText UNewrozAyarlar::AltyaziAdi(int32 Boyut)
 {
 	switch (Boyut)
 	{
-	case 0: return FText::FromString(TEXT("Küçük"));
-	case 2: return FText::FromString(TEXT("Büyük"));
-	default: return FText::FromString(TEXT("Orta"));
+	case 1: return FText::FromString(TEXT("Büyük"));
+	case 2: return FText::FromString(TEXT("Daha büyük"));
+	default: return FText::FromString(TEXT("Normal"));
 	}
 }
 

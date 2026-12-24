@@ -58,9 +58,9 @@ public:
 	UPROPERTY(config)
 	bool bTersY = false;
 
-	/** Konuşma ve hikâye yazılarının boyu: 0 küçük, 1 orta, 2 büyük. */
+	/** Konuşma ve hikâye yazılarının boyu: 0 normal, 1 büyük, 2 daha büyük. */
 	UPROPERTY(config)
-	int32 AltyaziBoyutu = 1;
+	int32 AltyaziBoyutu = 0;
 
 	/** Kapalıysa hiçbir kamera sarsıntısı başlamaz (ANewrozKamera). */
 	UPROPERTY(config)
@@ -70,7 +70,7 @@ public:
 	UPROPERTY(config)
 	int32 RenkDuzeltmesi = 0;
 
-	/** Konuşma yazılarının çarpanı (orta boyda 1). */
+	/** Konuşma yazılarının çarpanı (normal boyda 1). */
 	static float AltyaziOlcegi();
 	static FText AltyaziAdi(int32 Boyut);
 	static FText RenkDuzeltmesiAdi(int32 Tur);

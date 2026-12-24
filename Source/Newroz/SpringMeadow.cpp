@@ -16,7 +16,8 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogMeadow, Log, All);
 
-namespace
+// Named, not anonymous: the module is compiled as one unit, and other files have helpers of the same names
+namespace Meadow
 {
 	/** Metres. */
 	constexpr double CellSize = 24.0;
@@ -116,12 +117,12 @@ void USpringMeadow::OnWorldBeginPlay(UWorld& World)
 		UE_LOG(LogMeadow, Warning, TEXT("Veri/harita.json could not be read, no meadow"));
 		return;
 	}
-	River = PlanPoints(*Root, TEXT("dicle"));
-	Wall = PlanPoints(*Root, TEXT("disSur"));
+	River = Meadow::PlanPoints(*Root, TEXT("dicle"));
+	Wall = Meadow::PlanPoints(*Root, TEXT("disSur"));
 	const TSharedPtr<FJsonObject>* Hoyuk = nullptr;
 	if (Root->TryGetObjectField(TEXT("hoyuk"), Hoyuk))
 	{
-		Mound = PlanPoint(**Hoyuk);
+		Mound = Meadow::PlanPoint(**Hoyuk);
 		MoundRadius = (*Hoyuk)->GetNumberField(TEXT("r"));
 	}
 	// Loaded here and not in the constructor: what a class default holds can never be rebuilt by
@@ -142,7 +143,7 @@ void USpringMeadow::OnWorldBeginPlay(UWorld& World)
 
 double USpringMeadow::Green(const FVector2D& Metres) const
 {
-	if (InPolygon(Metres, Wall))
+	if (Meadow::InPolygon(Metres, Wall))
 	{
 		// Inside the walls everything is stone, but for the grass on the mound
 		return FVector2D::Distance(Metres, Mound) < MoundRadius + 4 ? 0.8 : 0.0;
@@ -153,7 +154,7 @@ double USpringMeadow::Green(const FVector2D& Metres) const
 		ToRiver = FMath::Min(ToRiver, FVector2D::Distance(Metres, FMath::ClosestPointOnSegment2D(Metres, River[I], River[I + 1])));
 	}
 	// Green on the valley floor, fading up the slope; mud and water by the channel
-	return Step(150, 60, ToRiver) * Step(24, 34, ToRiver);
+	return Meadow::Step(150, 60, ToRiver) * Meadow::Step(24, 34, ToRiver);
 }
 
 UInstancedStaticMeshComponent* USpringMeadow::Patch(UStaticMesh* Mesh, double DrawnWithin, int32 CustomFloats)
@@ -175,14 +176,14 @@ UInstancedStaticMeshComponent* USpringMeadow::Patch(UStaticMesh* Mesh, double Dr
 
 USpringMeadow::FCell USpringMeadow::Plant(const FIntPoint& Cell, const AActor* Player)
 {
-	const FVector2D Origin(Cell.X * CellSize, Cell.Y * CellSize);
-	const double Spacing = CellSize / (Samples - 1);
-	double Greens[Samples][Samples];
-	double Heights[Samples][Samples] = {};
+	const FVector2D Origin(Cell.X * Meadow::CellSize, Cell.Y * Meadow::CellSize);
+	const double Spacing = Meadow::CellSize / (Meadow::Samples - 1);
+	double Greens[Meadow::Samples][Meadow::Samples];
+	double Heights[Meadow::Samples][Meadow::Samples] = {};
 	double Greenest = 0.0;
-	for (int32 X = 0; X < Samples; ++X)
+	for (int32 X = 0; X < Meadow::Samples; ++X)
 	{
-		for (int32 Y = 0; Y < Samples; ++Y)
+		for (int32 Y = 0; Y < Meadow::Samples; ++Y)
 		{
 			Greens[X][Y] = Green(Origin + FVector2D(X, Y) * Spacing);
 			Greenest = FMath::Max(Greenest, Greens[X][Y]);
@@ -194,9 +195,9 @@ USpringMeadow::FCell USpringMeadow::Plant(const FIntPoint& Cell, const AActor* P
 		return {};
 	}
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(Meadow), false, Player);
-	for (int32 X = 0; X < Samples; ++X)
+	for (int32 X = 0; X < Meadow::Samples; ++X)
 	{
-		for (int32 Y = 0; Y < Samples; ++Y)
+		for (int32 Y = 0; Y < Meadow::Samples; ++Y)
 		{
 			if (Greens[X][Y] <= 0.0)
 			{
@@ -211,13 +212,13 @@ USpringMeadow::FCell USpringMeadow::Plant(const FIntPoint& Cell, const AActor* P
 			Heights[X][Y] = Hit.ImpactPoint.Z;
 		}
 	}
-	const double Kept = Share[Quality];
+	const double Kept = Meadow::Share[Quality];
 
 	// Blends the four samples around a spot; a plant next to a sample with no ground is left out
 	const auto At = [&](const FVector2D& In, double& OutGreen, double& OutHeight)
 	{
-		const int32 X = FMath::Min(int32(In.X / Spacing), Samples - 2);
-		const int32 Y = FMath::Min(int32(In.Y / Spacing), Samples - 2);
+		const int32 X = FMath::Min(int32(In.X / Spacing), Meadow::Samples - 2);
+		const int32 Y = FMath::Min(int32(In.Y / Spacing), Meadow::Samples - 2);
 		const double U = In.X / Spacing - X, V = In.Y / Spacing - Y;
 		const double Lowest = FMath::Min(FMath::Min(Greens[X][Y], Greens[X + 1][Y]), FMath::Min(Greens[X][Y + 1], Greens[X + 1][Y + 1]));
 		const double Corners[] = {Heights[X][Y], Heights[X + 1][Y], Heights[X][Y + 1], Heights[X + 1][Y + 1]};
@@ -234,11 +235,11 @@ USpringMeadow::FCell USpringMeadow::Plant(const FIntPoint& Cell, const AActor* P
 
 	TArray<FTransform> Near, Far, Blooms;
 	TArray<const float*> Colours;
-	FRandomStream Grass(Seed(Cell, 1));
-	for (int32 I = 0; I < FMath::RoundToInt32(TuftsPerCell * Kept); ++I)
+	FRandomStream Grass(Meadow::Seed(Cell, 1));
+	for (int32 I = 0; I < FMath::RoundToInt32(Meadow::TuftsPerCell * Kept); ++I)
 	{
-		const FVector2D In(Grass.FRand() * CellSize, Grass.FRand() * CellSize);
-		const bool bNear = Grass.FRand() < NearShare;
+		const FVector2D In(Grass.FRand() * Meadow::CellSize, Grass.FRand() * Meadow::CellSize);
+		const bool bNear = Grass.FRand() < Meadow::NearShare;
 		const double Luck = Grass.FRand();
 		double Growth, Height;
 		At(In, Growth, Height);
@@ -247,14 +248,14 @@ USpringMeadow::FCell USpringMeadow::Plant(const FIntPoint& Cell, const AActor* P
 			(bNear ? Near : Far).Add(Stand(Grass, In, Height, 0.9, 1.7));
 		}
 	}
-	FRandomStream Bloom(Seed(Cell, 2));
-	for (int32 I = 0; I < FMath::RoundToInt32(FlowersPerCell * Kept); ++I)
+	FRandomStream Bloom(Meadow::Seed(Cell, 2));
+	for (int32 I = 0; I < FMath::RoundToInt32(Meadow::FlowersPerCell * Kept); ++I)
 	{
-		const FVector2D In(Bloom.FRand() * CellSize, Bloom.FRand() * CellSize);
+		const FVector2D In(Bloom.FRand() * Meadow::CellSize, Bloom.FRand() * Meadow::CellSize);
 		const double Luck = Bloom.FRand();
 		// Which drift the spot falls in decides the species; four drifts in ten have no flowers at all
 		const FVector2D World = Origin + In;
-		const int32 DriftSeed = Seed(FIntPoint(FMath::FloorToInt32(World.X / Drift), FMath::FloorToInt32(World.Y / Drift)), 3);
+		const int32 DriftSeed = Meadow::Seed(FIntPoint(FMath::FloorToInt32(World.X / Meadow::Drift), FMath::FloorToInt32(World.Y / Meadow::Drift)), 3);
 		const double Kind = FRandomStream(DriftSeed).FRand();
 		double Growth, Height;
 		At(In, Growth, Height);
@@ -264,23 +265,23 @@ USpringMeadow::FCell USpringMeadow::Plant(const FIntPoint& Cell, const AActor* P
 		}
 		const bool bNergis = Kind < 0.72;
 		Blooms.Add(Stand(Bloom, In, Height, bNergis ? 0.8 : 0.95, bNergis ? 1.15 : 1.4));
-		Colours.Add(bNergis ? Nergis : Gelincik);
+		Colours.Add(bNergis ? Meadow::Nergis : Meadow::Gelincik);
 	}
 
 	FCell Planted;
 	if (Near.Num() > 0)
 	{
-		Planted.Near = Patch(Tuft, NearGrass, 0);
+		Planted.Near = Patch(Tuft, Meadow::NearGrass, 0);
 		Planted.Near->AddInstances(Near, false, true);
 	}
 	if (Far.Num() > 0)
 	{
-		Planted.Far = Patch(Tuft, Keep, 0);
+		Planted.Far = Patch(Tuft, Meadow::Keep, 0);
 		Planted.Far->AddInstances(Far, false, true);
 	}
 	if (Blooms.Num() > 0)
 	{
-		UInstancedStaticMeshComponent* Flowers = Patch(Flower, Keep, 6);
+		UInstancedStaticMeshComponent* Flowers = Patch(Flower, Meadow::Keep, 6);
 		Flowers->AddInstances(Blooms, false, true);
 		for (int32 I = 0; I < Colours.Num(); ++I)
 		{
@@ -328,11 +329,11 @@ void USpringMeadow::Tick(float DeltaSeconds)
 	const FVector2D Here(Player->GetActorLocation().X / 100, Player->GetActorLocation().Y / 100);
 	const auto Away = [&Here](const FIntPoint& Cell)
 	{
-		return FVector2D::Distance(Here, FVector2D(Cell.X + 0.5, Cell.Y + 0.5) * CellSize);
+		return FVector2D::Distance(Here, FVector2D(Cell.X + 0.5, Cell.Y + 0.5) * Meadow::CellSize);
 	};
 	for (auto It = Cells.CreateIterator(); It; ++It)
 	{
-		if (Away(It.Key()) > Keep)
+		if (Away(It.Key()) > Meadow::Keep)
 		{
 			Clear(It.Value());
 			It.RemoveCurrent();
@@ -340,15 +341,15 @@ void USpringMeadow::Tick(float DeltaSeconds)
 	}
 	// One planted cell a look, the closest first: planting a ring of them in one frame would be felt.
 	// Bare cells cost nothing and are all settled at once.
-	const FIntPoint Home(FMath::FloorToInt32(Here.X / CellSize), FMath::FloorToInt32(Here.Y / CellSize));
-	const int32 Ring = FMath::CeilToInt32(Reach / CellSize);
+	const FIntPoint Home(FMath::FloorToInt32(Here.X / Meadow::CellSize), FMath::FloorToInt32(Here.Y / Meadow::CellSize));
+	const int32 Ring = FMath::CeilToInt32(Meadow::Reach / Meadow::CellSize);
 	TArray<FIntPoint> Missing;
 	for (int32 X = -Ring; X <= Ring; ++X)
 	{
 		for (int32 Y = -Ring; Y <= Ring; ++Y)
 		{
 			const FIntPoint Cell = Home + FIntPoint(X, Y);
-			if (Away(Cell) <= Reach && !Cells.Contains(Cell))
+			if (Away(Cell) <= Meadow::Reach && !Cells.Contains(Cell))
 			{
 				Missing.Add(Cell);
 			}

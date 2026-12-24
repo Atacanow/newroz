@@ -29,6 +29,13 @@ struct FG {
       + n(float2(p.x * 1.3 + t * 0.12, p.y * 0.8 - t * 0.9)) * 0.28
       + n(float2(p.x * 3.1 - t * 0.2, p.y * 2.3 - t * 1.7)) * 0.12;
   }
+  // Zaman 600 saniyede bir başa sarar; son beş saniyede başa doğru kayar ki su sıçramasın
+  float sar(float t) { return saturate((t - 595.0) / 5.0); }
+  float akan(float2 p, float t) {
+    float a = dalga(p, t);
+    [branch] if (t > 595.0) a = lerp(a, dalga(p, t - 600.0), sar(t));
+    return a;
+  }
 } g;
 """
 
@@ -36,8 +43,8 @@ struct FG {
 NORMAL = GURULTU + """
 float t = fmod(Zaman, 600.0);
 float e = 0.12;
-float h0 = g.dalga(UV, t);
-float2 egim = float2(g.dalga(UV + float2(e, 0), t) - h0, g.dalga(UV + float2(0, e), t) - h0) / e;
+float h0 = g.akan(UV, t);
+float2 egim = float2(g.akan(UV + float2(e, 0), t) - h0, g.akan(UV + float2(0, e), t) - h0) / e;
 float guc = Dalga * saturate(1.0 - Uzaklik / 30000.0);
 return normalize(float3(-egim * guc, 1.0));
 """
@@ -47,7 +54,7 @@ float t = fmod(Zaman, 600.0);
 float kiyi = smoothstep(11.0, 21.0, abs(UV.x) + (g.n(UV * 0.15) - 0.5) * 5.0);
 float3 c = lerp(Derin, Sig, kiyi);
 // Akıntı çizgileri: boyuna uzamış, akışla giden açık lekeler
-float cizgi = g.n(float2(UV.x * 0.9, UV.y * 0.06 - t * 0.12));
+float cizgi = lerp(g.n(float2(UV.x * 0.9, UV.y * 0.06 - t * 0.12)), g.n(float2(UV.x * 0.9, UV.y * 0.06 - (t - 600.0) * 0.12)), g.sar(t));
 return c * (0.8 + 0.45 * cizgi);
 """
 

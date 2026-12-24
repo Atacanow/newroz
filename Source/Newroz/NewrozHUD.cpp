@@ -364,6 +364,8 @@ void ANewrozHUD::GorevListesi(float Olcek)
 void ANewrozHUD::NotifyHitBoxClick(FName BoxName)
 {
 	Super::NotifyHitBoxClick(BoxName);
+	// Arayüz gizliyken (açılış filmi) eski düğme alanları duruyor; görünmeyen düğme çalışmasın
+	if (!bShowHUD) return;
 	if (BoxName == TEXT("Gorevler"))
 	{
 		if (UGorevYoneticisi* Gorevler = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGorevYoneticisi>() : nullptr)

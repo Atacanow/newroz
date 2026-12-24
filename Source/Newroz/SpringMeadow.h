@@ -58,5 +58,7 @@ private:
 	double MoundRadius = 0.0;
 
 	TMap<FIntPoint, FCell> Cells;
+	/** The sg.FoliageQuality the planted cells were grown at. */
+	int32 Quality = 3;
 	float SinceLook = 0.f;
 };

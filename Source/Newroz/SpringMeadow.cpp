@@ -1,5 +1,7 @@
 #include "SpringMeadow.h"
 
+#include "Algo/MaxElement.h"
+#include "Algo/MinElement.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
@@ -209,8 +211,7 @@ USpringMeadow::FCell USpringMeadow::Plant(const FIntPoint& Cell, const AActor* P
 			Heights[X][Y] = Hit.ImpactPoint.Z;
 		}
 	}
-	static const IConsoleVariable* Foliage = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.FoliageQuality"));
-	const double Kept = Share[FMath::Clamp(Foliage ? Foliage->GetInt() : 3, 0, 3)];
+	const double Kept = Share[Quality];
 
 	// Blends the four samples around a spot; a plant next to a sample with no ground is left out
 	const auto At = [&](const FVector2D& In, double& OutGreen, double& OutHeight)
@@ -219,7 +220,10 @@ USpringMeadow::FCell USpringMeadow::Plant(const FIntPoint& Cell, const AActor* P
 		const int32 Y = FMath::Min(int32(In.Y / Spacing), Samples - 2);
 		const double U = In.X / Spacing - X, V = In.Y / Spacing - Y;
 		const double Lowest = FMath::Min(FMath::Min(Greens[X][Y], Greens[X + 1][Y]), FMath::Min(Greens[X][Y + 1], Greens[X + 1][Y + 1]));
-		OutGreen = Lowest <= 0.0 ? 0.0 : FMath::BiLerp(Greens[X][Y], Greens[X + 1][Y], Greens[X][Y + 1], Greens[X + 1][Y + 1], U, V);
+		const double Corners[] = {Heights[X][Y], Heights[X + 1][Y], Heights[X][Y + 1], Heights[X + 1][Y + 1]};
+		// A drop between samples (the edge of the mound) has no height in between worth blending: plants there would float or be buried
+		const bool bStep = *Algo::MaxElement(Corners) - *Algo::MinElement(Corners) > Spacing * 100;
+		OutGreen = Lowest <= 0.0 || bStep ? 0.0 : FMath::BiLerp(Greens[X][Y], Greens[X + 1][Y], Greens[X][Y + 1], Greens[X + 1][Y + 1], U, V);
 		OutHeight = FMath::BiLerp(Heights[X][Y], Heights[X + 1][Y], Heights[X][Y + 1], Heights[X + 1][Y + 1], U, V);
 	};
 	const auto Stand = [&](FRandomStream& Random, const FVector2D& In, double Height, double Small, double Large)
@@ -309,6 +313,18 @@ void USpringMeadow::Tick(float DeltaSeconds)
 		return;
 	}
 	SinceLook = 0.f;
+	static const IConsoleVariable* Foliage = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.FoliageQuality"));
+	const int32 Wanted = FMath::Clamp(Foliage ? Foliage->GetInt() : 3, 0, 3);
+	if (Wanted != Quality)
+	{
+		// Grown at another density: everything goes and comes back a cell a look, like ground walked into
+		for (TPair<FIntPoint, FCell>& Cell : Cells)
+		{
+			Clear(Cell.Value);
+		}
+		Cells.Reset();
+		Quality = Wanted;
+	}
 	const FVector2D Here(Player->GetActorLocation().X / 100, Player->GetActorLocation().Y / 100);
 	const auto Away = [&Here](const FIntPoint& Cell)
 	{

@@ -72,7 +72,7 @@ Oyunun ana dili Kurmancî, yan dilleri İngilizce ve Türkçe. Aynı yerin bir e
 | --- | --- | --- | --- | --- |
 | Demirci Kawa | Kawayê Hesinger | Kawa the Blacksmith | 🎮 | Oyundaki yazım. "Kawayê Hesinkar" da yaygın (Vikipedi ikisini de verir) |
 | Deri Ustası | Hosteyê Çerm | The Leatherworker | 🎮 | Oyun için eklendi |
-| Dehak | Dehak | Dehak (Zahhak) | 🔎 V | "Dehaq", "Zehak" da yazılır. Oyunda hep "Dehak" |
+| Dehak | Dehak | Dehak (Zahhak) | 🎮 | "Zihak", "Dehaq", "Zehak" da yazılır. Oyun verisinde "Dehak / Zihak"; ekranda hep "Dehak" |
 | Dêw | Dêw | Dêw (giant) | 🎮 | Çevrilmez. Türkçede ek alırken: Dêw'ler |
 | Şahmaran | Şahmaran | Şahmaran | 🔎 V | "Şaha maran", yılanların şahı. İngilizcede de aynı |
 | Gençler | Ciwan | The Youths | 🎮 |  |

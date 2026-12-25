@@ -12,6 +12,8 @@
 #include "HaritaKesfi.h"
 #include "HizliSeyahat.h"
 #include "KawaCharacter.h"
+#include "PadHints.h"
+#include "SonSavas.h"
 
 void ANewrozHUD::Yaz(const FString& Metin, float X, float Y, const FLinearColor& Renk, UFont* Yazi, float Olcek, bool bOrtala)
 {
@@ -75,7 +77,10 @@ void ANewrozHUD::DrawHUD()
 
 #if !(PLATFORM_ANDROID || PLATFORM_IOS)
 	// Tuşlar (sol üst); telefonda klavye yok, yerine dokunulacak düğmeler var
-	Yaz(TEXT("WASD yürü · Shift koş · Boşluk zıpla · Q yuvarlan · Sol tık çekiç · H halay · E etkileşim · J görevler · M harita"),
+	// With a pad in the hands the hints name its buttons (#54)
+	Yaz(UPadHints::Pick(this,
+			TEXT("WASD yürü · Shift koş · Boşluk zıpla · Q yuvarlan · Sol tık çekiç (basılı tut: ağır) · Sağ tık savunma · H halay · E etkileşim · J görevler · M harita"),
+			TEXT("Sol çubuk yürü · L3 koş · A zıpla · B yuvarlan · X çekiç (basılı tut: ağır) · LT savunma · D-pad ↑ halay · Y etkileşim · D-pad ↓ görevler · D-pad → harita")),
 		20.f * Olcek, 16.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.75f), Kucuk, 1.2f * Olcek, false);
 #endif
 
@@ -83,17 +88,10 @@ void ANewrozHUD::DrawHUD()
 	if (const IEtkilesimli* Hedef = Cast<IEtkilesimli>(Kawa->GetOdak()))
 	{
 #if PLATFORM_ANDROID || PLATFORM_IOS
-		// Telefonda E tuşu yok: sağ çubuğun üstünde dokunulacak bir düğme (Keçi Burcu ateşi, konuşmalar)
+		// A phone has no E key: the on-screen Interact button does it, and this only says what it will do
 		Yaz(Hedef->EtkilesimYazisi().ToString(), G * 0.5f, Y * 0.78f, FLinearColor(1.f, 0.82f, 0.3f), Buyuk, 1.1f * Olcek, true);
-		const FVector2D Boyut(220.f * Olcek, 90.f * Olcek);
-		const FVector2D Yer(G - Boyut.X - 60.f * Olcek, Y * 0.5f - Boyut.Y * 0.5f);
-		FCanvasTileItem Zemin(Yer, Boyut, FLinearColor(0.f, 0.f, 0.f, 0.5f));
-		Zemin.BlendMode = SE_BLEND_Translucent;
-		Canvas->DrawItem(Zemin);
-		Yaz(TEXT("Etkileşim"), Yer.X + Boyut.X * 0.5f, Yer.Y + 24.f * Olcek, FLinearColor(1.f, 0.82f, 0.3f), Kucuk, 1.7f * Olcek, true);
-		AddHitBox(Yer, Boyut, TEXT("EtkilesimDugmesi"), true);
 #else
-		Yaz(FString::Printf(TEXT("[E]  %s"), *Hedef->EtkilesimYazisi().ToString()),
+		Yaz(FString::Printf(TEXT("[%s]  %s"), UPadHints::Pick(this, TEXT("E"), TEXT("Y")), *Hedef->EtkilesimYazisi().ToString()),
 			G * 0.5f, Y * 0.78f, FLinearColor(1.f, 0.82f, 0.3f), Buyuk, 1.1f * Olcek, true);
 #endif
 	}
@@ -109,7 +107,7 @@ void ANewrozHUD::DrawHUD()
 	// Fotoğraf modu ipucu (sağ alt); telefonda P tuşu olmadığından gösterilmez
 	if (Foto)
 	{
-		Yaz(TEXT("P: fotoğraf modu"), G - 190.f * Olcek, Y - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.2f * Olcek, false);
+		Yaz(UPadHints::Pick(this, TEXT("P: fotoğraf modu"), TEXT("View: fotoğraf modu")), G - 190.f * Olcek, Y - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.2f * Olcek, false);
 	}
 #endif
 
@@ -131,8 +129,14 @@ void ANewrozHUD::DrawHUD()
 	}
 #endif
 
-	// Üst orta: kapı açıldı, yolda...
-	SeyahatBildirimi(*Seyahat, 0.12f, Olcek);
+	// Kapı açıldı, yolda... (üst ortada yer adı, görev, şenlik ve çanta yazıları var; onların altında)
+	SeyahatBildirimi(*Seyahat, 0.3f, Olcek);
+}
+
+bool ANewrozHUD::EkraniKapliyor() const
+{
+	const UHizliSeyahat* Seyahat = GetWorld()->GetSubsystem<UHizliSeyahat>();
+	return (Foto && Foto->Acik()) || (Seyahat && Seyahat->HaritaAcik());
 }
 
 float ANewrozHUD::SatirYuksekligi(UFont* Yazi, float Olcek) const
@@ -217,6 +221,17 @@ void ANewrozHUD::GoreviCiz(float Olcek)
 		Ust1 = FString::Printf(TEXT("GÖREVLER %d/%d"), Gorevler->Sayi(), Gorevler->Sayi());
 		Baslik = TEXT("Bütün görevler bitti");
 		Aciklama = TEXT("Newroz pîroz be! Sur İçi'nde dolaşmaya devam edebilirsin.");
+		const USonSavas* Son = GetWorld()->GetSubsystem<USonSavas>();
+		if (const TOptional<FSonHedef> Hedef = Son ? Son->Hedef() : TOptional<FSonHedef>())
+		{
+			Baslik = Hedef->Baslik;
+			Aciklama = Hedef->Aciklama;
+			if (Hedef->bIsaret && GetOwningPawn())
+			{
+				Alt = FString::Printf(TEXT("Hedefe %.0f m"), FVector::Dist2D(GetOwningPawn()->GetActorLocation(), Hedef->Yer) / 100.0);
+				HedefIsareti(Hedef->Yer, Hedef->YerAdi, Olcek);
+			}
+		}
 	}
 
 	const TArray<FString> BaslikSatirlari = Sar(Baslik, Kucuk, BaslikOlcek, Genislik - 2.f * Ic);
@@ -247,7 +262,7 @@ void ANewrozHUD::GoreviCiz(float Olcek)
 		Yaz(Alt, X + Ic, Satir, Altin, Kucuk, YaziOlcek, false);
 		Satir += YaziSatiri;
 	}
-	Yaz(TEXT("J: bütün görevler"), X + Ic, Satir, FLinearColor(1.f, 1.f, 1.f, 0.5f), Kucuk, YaziOlcek * 0.9f, false);
+	Yaz(UPadHints::Pick(this, TEXT("J: bütün görevler"), TEXT("D-pad ↓: bütün görevler")), X + Ic, Satir, FLinearColor(1.f, 1.f, 1.f, 0.5f), Kucuk, YaziOlcek * 0.9f, false);
 
 	// Görev bitince ortada mesaj (6 sn, sonra 1 sn'de söner)
 	const double Yas = Gorevler->BildirimYasi();
@@ -359,7 +374,7 @@ void ANewrozHUD::GorevListesi(float Olcek)
 		if (bBitti) Yaz(TEXT("bitti"), X + Genislik - 70.f * Olcek, SY, Renk, Kucuk, SatirOlcek, false);
 		SY += Satir;
 	}
-	Yaz(TEXT("J: kapat"), G * 0.5f, Ust + Yukseklik - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.3f * Olcek, true);
+	Yaz(UPadHints::Pick(this, TEXT("J: kapat"), TEXT("D-pad ↓: kapat")), G * 0.5f, Ust + Yukseklik - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.3f * Olcek, true);
 }
 
 void ANewrozHUD::NotifyHitBoxClick(FName BoxName)
@@ -375,15 +390,6 @@ void ANewrozHUD::NotifyHitBoxClick(FName BoxName)
 		}
 		return;
 	}
-	if (BoxName == TEXT("EtkilesimDugmesi"))
-	{
-		if (AKawaCharacter* Kawa = Cast<AKawaCharacter>(GetOwningPawn()))
-		{
-			Kawa->Etkiles();
-		}
-		return;
-	}
-
 	UHizliSeyahat* Seyahat = GetWorld()->GetSubsystem<UHizliSeyahat>();
 	if (!Seyahat) return;
 
@@ -515,7 +521,9 @@ void ANewrozHUD::HaritayiCiz(UHizliSeyahat& Seyahat, float Olcek)
 	if (const APawn* Kawa = GetOwningPawn())
 	{
 		const FVector Yer = Kawa->GetActorLocation() / 100.f;
-		const FVector2D P = Ekrana(FVector2D(Yer.X, Yer.Y));
+		// Haritanın dışındaysa (son savaşın tapınağı) kenarında kalsın
+		const FVector2D Burasi(FMath::Clamp(Yer.X, Orta.X - Yaricap, Orta.X + Yaricap), FMath::Clamp(Yer.Y, Orta.Y - Yaricap, Orta.Y + Yaricap));
+		const FVector2D P = Ekrana(Burasi);
 		const float Aci = FMath::DegreesToRadians(Kawa->GetActorRotation().Yaw);
 		const FVector2D Ileri(FMath::Cos(Aci), FMath::Sin(Aci));   // Unreal X → ekran sağ, Y → ekran aşağı
 		const FVector2D Yan(-Ileri.Y, Ileri.X);
@@ -554,7 +562,7 @@ void ANewrozHUD::HaritayiCiz(UHizliSeyahat& Seyahat, float Olcek)
 #if PLATFORM_ANDROID || PLATFORM_IOS
 	const TCHAR* Ipucu = TEXT("Gitmek için bir kapıya dokun");
 #else
-	const TCHAR* Ipucu = TEXT("W/S seç · E git · M kapat · tıkla: git");
+	const TCHAR* Ipucu = UPadHints::Pick(this, TEXT("W/S seç · E git · M kapat · tıkla: git"), TEXT("D-pad ↑ ↓ seç · A git · B kapat"));
 #endif
 	Yaz(Ipucu, X, Satir, FLinearColor(1.f, 1.f, 1.f, 0.7f), Yazi, 1.3f * Olcek, false);
 	const FVector2D KapatBoyut(140.f * Olcek, 50.f * Olcek);

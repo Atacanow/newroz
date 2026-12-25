@@ -26,6 +26,9 @@ public:
 	/** Bu oyuncunun fotoğraf modu (P). */
 	AFotografModu* GetFotografModu() const { return Foto; }
 
+	/** Fotoğraf modu ya da harita bütün ekranı kaplıyor: can, çanta, tarihçe kartı gibi öbür paneller gizlenir. */
+	bool EkraniKapliyor() const;
+
 protected:
 	virtual void BeginPlay() override;
 

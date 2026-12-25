@@ -166,6 +166,7 @@ void UGorevYoneticisi::Sifirla()
 	BildirimZamani = -1000.0;
 	UWorld* Dunya = Hedef.IsValid() ? Hedef->GetWorld() : GetGameInstance()->GetWorld();
 	HedefiKur(Dunya);
+	StartedOver.Broadcast();
 	// Oyun baştan başlayınca harita da yeniden kararır
 	if (UHaritaKesfi* Kesif = Dunya ? Dunya->GetSubsystem<UHaritaKesfi>() : nullptr) Kesif->Sifirla();
 }

@@ -5,6 +5,7 @@
 #include "HizliSeyahat.h"
 #include "KawaCharacter.h"
 #include "Kismet/GameplayStatics.h"
+#include "SonSavas.h"
 
 namespace KesifIci
 {
@@ -75,7 +76,9 @@ void UHaritaKesfi::Tick(float DeltaTime)
 	YoklamaSayaci = 0.25f;
 
 	bool bYeni = false;
-	if (const AKawaCharacter* K = AKawaCharacter::Bul(GetWorld()))
+	// Son savaşın tapınağı şehrin çok üstünde; orada altındaki sokaklar gezilmiş sayılmaz
+	const USonSavas* Son = GetWorld()->GetSubsystem<USonSavas>();
+	if (const AKawaCharacter* K = AKawaCharacter::Bul(GetWorld()); K && !(Son && Son->Tapinakta()))
 	{
 		bYeni = Ac(FVector2D(K->GetActorLocation()) / 100.0, KesifIci::GorusYaricapi);
 	}

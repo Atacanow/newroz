@@ -1,15 +1,21 @@
 #include "HizliSeyahat.h"
 
 #include "Camera/PlayerCameraManager.h"
+#include "Combat.h"
+#include "DewPatrol.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "HalayRound.h"
 #include "KawaCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "PadHints.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "SonSavas.h"
 #include "TimerManager.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogHizliSeyahat, Log, All);
@@ -144,6 +150,10 @@ void UHizliSeyahat::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 	BildirimSure = FMath::Max(0.f, BildirimSure - DeltaTime);
 
+	// Kawa darbe yerse ya da yakalanırsa oyuncu haritaya bakakalmasın
+	const UCombat* Dovus = GetWorld()->GetSubsystem<UCombat>();
+	if (bHaritaAcik && (!HaritaAcilabilir() || (Dovus && Dovus->Health() < AcilistaCan))) HaritayiKapat();
+
 	// Kapıların yakınına gelindi mi? Saniyede dört kez bakmak yeter
 	YoklamaSayaci -= DeltaTime;
 	if (YoklamaSayaci > 0.f || bYolda) return;
@@ -160,7 +170,8 @@ void UHizliSeyahat::Tick(float DeltaTime)
 #if PLATFORM_ANDROID || PLATFORM_IOS
 		Bildir(FText::Format(NSLOCTEXT("Newroz", "SeyahatAcildiDokunma", "Hızlı seyahat noktası açıldı: {0}"), D.Ad));
 #else
-		Bildir(FText::Format(NSLOCTEXT("Newroz", "SeyahatAcildi", "Hızlı seyahat noktası açıldı: {0}  (M: harita)"), D.Ad));
+		Bildir(FText::Format(NSLOCTEXT("Newroz", "SeyahatAcildi", "Hızlı seyahat noktası açıldı: {0}  ({1}: harita)"), D.Ad,
+			FText::FromString(UPadHints::Pick(this, TEXT("M"), TEXT("D-pad →")))));
 #endif
 	}
 }
@@ -201,8 +212,10 @@ void UHizliSeyahat::HaritaAcKapat()
 		HaritayiKapat();
 		return;
 	}
-	if (Liste.IsEmpty() || bYolda) return;
+	if (Liste.IsEmpty() || bYolda || !HaritaAcilabilir()) return;
 	bHaritaAcik = true;
+	const UCombat* Dovus = GetWorld()->GetSubsystem<UCombat>();
+	AcilistaCan = Dovus ? Dovus->Health() : 0.f;
 	// Seçim açık bir kapıdan başlasın
 	const int32 Acik = Liste.IndexOfByPredicate([](const FSeyahatDuragi& D) { return D.bAcik; });
 	if (!Liste.IsValidIndex(SeciliDurak) || (!Liste[SeciliDurak].bAcik && Acik != INDEX_NONE)) SeciliDurak = FMath::Max(0, Acik);
@@ -222,6 +235,26 @@ void UHizliSeyahat::SecimiKaydir(int32 Yon)
 	SeciliDurak = (SeciliDurak + Yon + Liste.Num()) % Liste.Num();
 }
 
+bool UHizliSeyahat::HaritaAcilabilir() const
+{
+	const APlayerController* Oyuncu = GetWorld()->GetFirstPlayerController();
+	const UHalayRound* Halay = GetWorld()->GetSubsystem<UHalayRound>();
+	const UDewPatrols* Devriye = GetWorld()->GetSubsystem<UDewPatrols>();
+	return Oyuncu && Oyuncu->GetPawn() && Oyuncu->GetViewTarget() == Oyuncu->GetPawn()
+		&& !(Halay && Halay->Dancing()) && !(Devriye && Devriye->Busy());
+}
+
+FText UHizliSeyahat::Engel() const
+{
+	const USonSavas* Son = GetWorld()->GetSubsystem<USonSavas>();
+	if (Son && Son->Tapinakta()) return NSLOCTEXT("Newroz", "SeyahatTapinak", "Tapınaktan hızlı seyahatle çıkılmaz");
+	for (TActorIterator<ADewGuard> It(GetWorld()); It; ++It)
+	{
+		if (It->Alive() && It->Mind() == EDewMind::Chase) return NSLOCTEXT("Newroz", "SeyahatDew", "Peşinde dêw varken yola çıkılmaz");
+	}
+	return FText::GetEmpty();
+}
+
 bool UHizliSeyahat::Git(int32 Sira)
 {
 	if (Sira == INDEX_NONE) Sira = SeciliDurak;
@@ -230,6 +263,12 @@ bool UHizliSeyahat::Git(int32 Sira)
 	if (!Liste[Sira].bAcik)
 	{
 		Bildir(FText::Format(NSLOCTEXT("Newroz", "SeyahatKilitli", "{0} kilitli: önce oraya yürüyerek git"), Liste[Sira].Ad), 3.f);
+		return false;
+	}
+
+	if (const FText Neden = Engel(); !Neden.IsEmpty())
+	{
+		Bildir(Neden, 3.f);
 		return false;
 	}
 

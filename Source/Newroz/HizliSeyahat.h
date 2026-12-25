@@ -88,6 +88,13 @@ private:
 	float BildirimSure = 0.f;
 	float YoklamaSayaci = 0.f;
 
+	/** Şu an yola çıkılamıyorsa nedeni; çıkılabiliyorsa boş. */
+	FText Engel() const;
+	/** Film, örs, tavla, halay ya da kararan ekran sürerken harita açılmaz. */
+	bool HaritaAcilabilir() const;
+	/** Harita açılırken Kawa'nın canı; azalırsa harita kapanır. */
+	float AcilistaCan = 0.f;
+
 	void HaritayiOku();
 	void Kaydet() const;
 	void Bildir(const FText& Yazi, float Sure = 4.f);

@@ -375,7 +375,8 @@ void ANewrozHUD::BasarimiCiz(float Olcek)
 	// Sol üstte; ortadaki görev mesajına ve sağdaki görev kutusuna değmez. Üstünde tuşlar, saat (#155)
 	// ve telefonda düğmeler (Çanta, #152, #157), altında şenliğin ve son savaşın kutusu için yer kalır
 	const float X = 20.f * Olcek;
-	const float Ust = 165.f * Olcek;
+	// (son savaşın kutusu küçük ekranda yukarı kayıyor, orada bildirim onun altına iner)
+	const float Ust = (Olcek < 0.8f ? 330.f : 165.f) * Olcek;
 	const float Ic = 14.f * Olcek;
 	const float Genislik = 400.f * Olcek;
 	const float AdOlcek = 1.6f * Olcek;

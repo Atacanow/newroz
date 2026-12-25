@@ -257,21 +257,30 @@ UWidget* UAnaMenu::TuslarSayfasi()
 		TusDugmeleri[i] = Dugme(TEXT(""), [this, Eylem]() { TusuDinle(Eylem); }, &TusYazilari[i]);
 		TusKutusu->AddChild(TusDugmeleri[i]);
 		Satir->AddChildToHorizontalBox(TusKutusu);
-		Liste->AddChildToVerticalBox(Satir)->SetPadding(FMargin(0.f, 3.f));
+		Liste->AddChildToVerticalBox(Satir)->SetPadding(FMargin(0.f, 1.f));
 	}
 
 	TusMesaji = Yazi(TEXT(""), 15, MenuKehribar);
 	TusMesaji->SetAutoWrapText(true);
 	Liste->AddChildToVerticalBox(TusMesaji)->SetPadding(FMargin(0.f, 8.f));
 
-	Liste->AddChildToVerticalBox(Dugme(TEXT("Varsayılan tuşlar"), [this]()
+	// Yan yana: on bir satırla birlikte alt alta 16:9 ekrana sığmıyordu
+	UHorizontalBox* AltSatir = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	auto YanYana = [AltSatir](UWidget* W, const FMargin& Bosluk)
+	{
+		UHorizontalBoxSlot* Yer = AltSatir->AddChildToHorizontalBox(W);
+		Yer->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		Yer->SetPadding(Bosluk);
+	};
+	YanYana(Dugme(TEXT("Varsayılan tuşlar"), [this]()
 	{
 		DinlemeyiBitir();
 		if (UNewrozAyarlar* S = Ayarlar()) { S->TuslariSifirla(); }
 		TusMesaji->SetText(FText::FromString(TEXT("Tuşlar varsayılana döndü.")));
 		Degisti();
-	}))->SetPadding(FMargin(0.f, 4.f));
-	Liste->AddChildToVerticalBox(Dugme(TEXT("Geri"), [this]() { Geri(); }))->SetPadding(FMargin(0.f, 4.f));
+	}), FMargin(0.f, 0.f, 4.f, 0.f));
+	YanYana(Dugme(TEXT("Geri"), [this]() { Geri(); }), FMargin(4.f, 0.f, 0.f, 0.f));
+	Liste->AddChildToVerticalBox(AltSatir)->SetPadding(FMargin(0.f, 4.f));
 	return Liste;
 }
 

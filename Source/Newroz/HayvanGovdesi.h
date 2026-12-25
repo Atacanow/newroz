@@ -15,8 +15,17 @@ struct FHayvanDurusu
 	FVector Omuz = FVector::ZeroVector;
 	/** Sırtın kamburluğu (derece). */
 	double Kambur = 0;
+	/** Kalçanın ve omzun yana yatışı (derece; artı değerde sol yan yukarıda). */
+	double KalcaYatma = 0;
+	double OmuzYatma = 0;
 	/** Ayakların yere bastığı yer: sol ön, sağ ön, sol arka, sağ arka. */
 	FVector Ayak[4] = {};
+	/** Bacağın gövdeye bağlandığı yerin ileri kayması (cm): kürek kemiği adımla birlikte gidip gelir. */
+	double Kurek[4] = {};
+	/** Açıksa dizden aşağısı ayağın yüksekliğinden kestirilmez, verilen açılarda durur (derece; artı değer ucu öne götürür). */
+	bool bBacakAcili = false;
+	double Bilek[4] = {};
+	double Toynak[4] = {};
 	/** Ön ve arka bileklerin yatıklığı (derece): 0 ayakta, 80 dolayında bilekten aşağısı yere serilir. */
 	double OnBilek = 0;
 	double ArkaBilek = 0;
@@ -30,8 +39,9 @@ struct FHayvanDurusu
 	double KuyrukYana = 0;
 	/** 1: gözler açık, 0: kapalı. */
 	double Goz = 1;
-	/** Kulakların geriye yatıklığı (derece); iskeletinde kulak olmayanda etkisiz. */
-	double Kulak = 0;
+	/** Sol ve sağ kulağın geriye yatıklığı ve dışa dönüklüğü (derece); iskeletinde kulak olmayanda etkisiz. */
+	double Kulak[2] = {};
+	double KulakYana[2] = {};
 
 	void Karistir(const FHayvanDurusu& Hedef, double Oran);
 
@@ -75,6 +85,8 @@ private:
 	TArray<int32> Boyun;
 	int32 Bas = INDEX_NONE;
 	int32 Kapak[2] = { INDEX_NONE, INDEX_NONE };
+	/** Kapanırken üst kapağın çevresinde döndüğü eksen; boşsa kapak modelde kapalı durur. */
+	FVector KapakEkseni[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	int32 Kulak[2] = { INDEX_NONE, INDEX_NONE };
 	FBacak Bacak[4] = {};
 	TArray<int32> Kuyruk;

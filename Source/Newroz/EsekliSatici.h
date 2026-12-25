@@ -70,6 +70,8 @@ private:
 	void Yuru(float DeltaSeconds);
 	void EsegiYurut(float DeltaSeconds);
 	void EsegiDurusla();
+	/** Bir ayağın iki basışı arasındaki yol (cm), eşeğin o anki hızına göre. */
+	double AdimBoyu() const;
 	void IpiGer();
 	bool OnuAcik(const FVector& Yon) const;
 	/** İzin ucundan (satıcıdan) geriye doğru bu kadar uzaktaki nokta. */

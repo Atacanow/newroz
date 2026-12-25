@@ -27,9 +27,44 @@ namespace
 	/** Eşeğin ön ve arka ayakları ize göre satıcının bu kadar gerisinde (cm). */
 	constexpr double OnUzaklik = 175.0;
 	constexpr double AyakArasi = 74.0;
-	constexpr double EsekAdimBoyu = 54.0;
-	constexpr double YerdePay = 0.64;
+	/** Eşeğin olağan yürüyüşünde bir ayağın iki basışı arasında aldığı yol; yavaşladıkça adımını kısaltır. */
+	constexpr double EsekAdimBoyu = 118.0;
+	constexpr double OlaganHiz = 105.0;
+	/** Ayağın yerde geçirdiği pay. */
+	constexpr double YerdePay = 0.62;
 	constexpr int32 IpBogumu = 10;
+
+	/** Adım evresine bağlı açı eğrisinin düğümü; eğri evre 1'de başa döner. */
+	struct FAdimDugumu { double Evre, Aci; };
+
+	// Yürüyen eşeğin dizden aşağısı ve toynağı (derece; artı değer ucu öne götürür). Evre 0'da ayak yere basar.
+	const FAdimDugumu OnBilekAcilari[] = { { 0, 31 }, { 0.15, 19 }, { 0.31, 4 }, { 0.46, -11 }, { 0.56, -24 }, { 0.64, -42 }, { 0.73, -54 }, { 0.82, -34 }, { 0.91, 14 }, { 0.96, 30 } };
+	const FAdimDugumu OnToynakAcilari[] = { { 0, 4 }, { 0.06, 0 }, { 0.30, 0 }, { 0.46, 0 }, { 0.55, -16 }, { 0.63, -52 }, { 0.72, -92 }, { 0.82, -58 }, { 0.92, 2 }, { 0.97, 7 } };
+	const FAdimDugumu ArkaBilekAcilari[] = { { 0, 20 }, { 0.12, 13 }, { 0.31, 3 }, { 0.46, -10 }, { 0.56, -27 }, { 0.64, -42 }, { 0.73, -45 }, { 0.83, -20 }, { 0.93, 13 }, { 0.97, 20 } };
+	const FAdimDugumu ArkaToynakAcilari[] = { { 0, 4 }, { 0.06, 0 }, { 0.30, 0 }, { 0.46, 0 }, { 0.55, -18 }, { 0.63, -55 }, { 0.72, -84 }, { 0.82, -46 }, { 0.92, 2 }, { 0.97, 7 } };
+
+	double AdimAcisi(TConstArrayView<FAdimDugumu> Egri, double Evre)
+	{
+		const int32 Sayi = Egri.Num();
+		int32 Sira = Sayi - 1;
+		while (Sira > 0 && Egri[Sira].Evre > Evre) --Sira;
+		const auto Al = [&](int32 I) { return FVector2D(Egri[(I + Sayi) % Sayi].Evre + (I < 0 ? -1 : I / Sayi), Egri[(I + Sayi) % Sayi].Aci); };
+		const FVector2D A = Al(Sira - 1), B = Al(Sira), C = Al(Sira + 1), D = Al(Sira + 2);
+		const double En = C.X - B.X;
+		return FMath::CubicInterp(B.Y, (C.Y - A.Y) / (C.X - A.X) * En, C.Y, (D.Y - B.Y) / (D.X - B.X) * En, (Evre - B.X) / En);
+	}
+
+	/** Toynağın ucunun ayak ekleminden uzaklığı: topuk bu ucun çevresinde kalkar. */
+	FVector ToynakUcu(bool bOn)
+	{
+		return bOn ? FVector(8, 0, -12.3) : FVector(8.5, 0, -13.2);
+	}
+
+	/** Toynak döndükçe ucu yerinde kalsın diye ayak ekleminin kayması. */
+	FVector ToynakKaymasi(bool bOn, double Aci)
+	{
+		return ToynakUcu(bOn) - FRotator(Aci, 0, 0).RotateVector(ToynakUcu(bOn));
+	}
 
 	/** Karakterleri saymadan zemini bulur. */
 	double ZeminZ(const UWorld& Dunya, const FVector& Yer)
@@ -234,7 +269,7 @@ void AEsekliSatici::EsegiYurut(float DeltaSeconds)
 		Ilerleme = 0;
 	}
 	EsekHizi = DeltaSeconds > 0.f ? FMath::FInterpTo(EsekHizi, Ilerleme / DeltaSeconds, DeltaSeconds, 6.0) : 0.0;
-	AdimEvresi = FMath::Frac(AdimEvresi + Ilerleme * YerdePay / EsekAdimBoyu);
+	AdimEvresi = FMath::Frac(AdimEvresi + Ilerleme / AdimBoyu());
 	const FVector2D Geri = FVector2D(EsekArka - EsekOn).GetSafeNormal();
 	EsekArka = FVector(FVector2D(EsekOn) + Geri * AyakArasi, EsekArka.Z);
 
@@ -256,28 +291,84 @@ FTransform AEsekliSatici::EsekYeri() const
 	return FTransform(FRotationMatrix::MakeFromXZ(EsekOn - EsekArka, FVector::UpVector).ToQuat(), (EsekOn + EsekArka) / 2);
 }
 
+double AEsekliSatici::AdimBoyu() const
+{
+	return EsekAdimBoyu * FMath::Clamp(EsekHizi / OlaganHiz, 0.45, 1.05);
+}
+
 void AEsekliSatici::EsegiDurusla()
 {
-	const double Yuruyus = FMath::Clamp(EsekHizi / 60.0, 0.0, 1.0);
-	const double Sallanti = FMath::Sin(AdimEvresi * UE_DOUBLE_TWO_PI * 2) * Yuruyus;
-	FHayvanDurusu D;
-	D.Kalca = FVector(-26.5, 0, 84.2 + 0.9 * Sallanti);
-	D.Omuz = FVector(49, 0, 74.4 - 0.9 * Sallanti);
-	// Yürüyüşte ayaklar sırayla basar: sol arka, sol ön, sağ arka, sağ ön
+	const double Yuruyus = FMath::SmoothStep(4.0, 32.0, EsekHizi);
+	const double Durus = 1 - Yuruyus;
+	const auto Dalga = [this](double Evre, int32 Kat = 1) { return FMath::Sin((AdimEvresi - Evre) * UE_DOUBLE_TWO_PI * Kat); };
+	// Sol arka, sol ön, sağ arka, sağ ön: her ayak bir öncekinden çeyrek adım sonra basar
 	const double Evreler[] = { 0.25, 0.75, 0.0, 0.5 };
+	FHayvanDurusu D;
+	D.bBacakAcili = true;
+
+	// Gövde her basışta alçalır, dik bacağın üstünde yükselir; ağırlık basan ayağın üstüne kayar, öteki yan düşer
+	const double OnSalinti = -FMath::Cos((AdimEvresi - 0.31) * UE_DOUBLE_TWO_PI * 2) * Yuruyus;
+	const double ArkaSalinti = -FMath::Cos((AdimEvresi - 0.06) * UE_DOUBLE_TWO_PI * 2) * Yuruyus;
+	const double OnYan = Dalga(0.31) * Yuruyus, ArkaYan = Dalga(0.06) * Yuruyus;
+	// Uzun duruşta arka ayaklarından birini dinlendirir
+	const double Nobet = FMath::Sin(Zaman * 0.23);
+	const double Dinlenme = Durus * FMath::SmoothStep(0.25, 0.55, FMath::Abs(Nobet));
+	const int32 Dinlenen = Nobet > 0 ? 3 : 2;
+	D.Kalca = FVector(-26.5, -0.9 * ArkaYan, 84.6 - 1.4 * Yuruyus + 1.3 * ArkaSalinti - 0.8 * Dinlenme);
+	D.Omuz = FVector(49, -0.7 * OnYan, 75.2 - 0.9 * Yuruyus + 1.3 * OnSalinti);
+	D.KalcaYatma = 3.2 * ArkaYan + (Dinlenen == 3 ? 3.5 : -3.5) * Dinlenme;
+	D.OmuzYatma = 2.0 * OnYan;
+
+	const double Yerde = AdimBoyu() * YerdePay;
 	for (int32 I = 0; I < 4; ++I)
 	{
-		const FVector Duran(I < 2 ? AyakArasi / 2 + 5 * Yuruyus : -AyakArasi / 2, I % 2 == 0 ? -10 : 10, 0);
-		D.Ayak[I] = FMath::Lerp(Duran, FHayvanDurusu::Adim(Duran, 1.0 - Evreler[I] + AdimEvresi, EsekAdimBoyu, 11, YerdePay), Yuruyus);
+		const bool bOn = I < 2;
+		const double Evre = FMath::Frac(1.0 - Evreler[I] + AdimEvresi);
+		const FVector Duran(bOn ? AyakArasi / 2 + 2 * Yuruyus : -AyakArasi / 2, I % 2 == 0 ? -10 : 10, 0);
+		FVector Uc = FVector::ZeroVector;
+		if (Evre < YerdePay)
+		{
+			Uc.X = Yerde * (0.5 - Evre / YerdePay);
+		}
+		else
+		{
+			const double Havada = (Evre - YerdePay) / (1 - YerdePay);
+			Uc.X = Yerde * (0.8 * FMath::SmoothStep(0.0, 1.0, Havada) + 0.2 * Havada - 0.5);
+			Uc.Z = (bOn ? 8 : 5) * FMath::Pow(FMath::Max(0.0, FMath::Sin(Havada * UE_DOUBLE_PI)), 1.3) * (1 - 0.35 * Havada);
+		}
+		// Kısa adımda eklemler de az bükülür
+		const double Genlik = Yuruyus * FMath::Clamp(AdimBoyu() / EsekAdimBoyu, 0.0, 1.0);
+		D.Bilek[I] = AdimAcisi(bOn ? OnBilekAcilari : ArkaBilekAcilari, Evre) * Genlik;
+		D.Toynak[I] = AdimAcisi(bOn ? OnToynakAcilari : ArkaToynakAcilari, Evre) * Genlik;
+		if (I == Dinlenen)
+		{
+			D.Bilek[I] -= 16 * Dinlenme;
+			D.Toynak[I] -= 38 * Dinlenme;
+			Uc.X += 7 * Dinlenme;
+		}
+		D.Ayak[I] = Duran + FVector(Uc.X * (I == Dinlenen ? FMath::Max(Yuruyus, Dinlenme) : Yuruyus), 0, Uc.Z * Yuruyus) + ToynakKaymasi(bOn, D.Toynak[I]);
+		D.Kurek[I] = (D.Ayak[I].X - Duran.X) * (bOn ? 0.17 : 0.10);
 	}
-	// Dururken ara sıra başını eğer
-	const double Dalgin = (1 - Yuruyus) * FMath::SmoothStep(0.2, 0.7, FMath::Sin(Zaman * 0.45));
-	D.Bas = FMath::Lerp(FVector(82.5, 0, 126.5 + 2.2 * Sallanti), FVector(94, 0, 107), Dalgin);
-	D.BasEgim = FMath::Lerp(1.5 * Sallanti, -9.0, Dalgin);
-	D.BasYana = (1 - Yuruyus) * 14 * FMath::Sin(Zaman * 0.7);
+
+	// Yürürken başı ön ayakların basışıyla iner kalkar; dururken ara sıra başını eğer
+	const double BasSalinti = -FMath::Cos((AdimEvresi - 0.27) * UE_DOUBLE_TWO_PI * 2) * Yuruyus;
+	const double Dalgin = Durus * FMath::SmoothStep(0.2, 0.7, FMath::Sin(Zaman * 0.45));
+	D.Bas = FMath::Lerp(FVector(83 + 1.2 * BasSalinti, -0.4 * OnYan, 125 - 6.5 * Yuruyus + 2.6 * BasSalinti), FVector(94, 0, 105), Dalgin);
+	D.BasEgim = FMath::Lerp(2 * Yuruyus + 3 * BasSalinti, -9.0, Dalgin);
+	D.BasYana = Durus * 14 * FMath::Sin(Zaman * 0.7) + 1.5 * OnYan;
+	// Kuyruk kalçayla sallanır, ara sıra sinek kovar
 	D.KuyrukKalkik = -78;
-	D.KuyrukYana = 60 * FMath::Sin(Zaman * 2.1) * FMath::Max(0.0, FMath::Sin(Zaman * 0.6));
-	D.Kulak = 22 * FMath::Max(0.0, FMath::Sin(Zaman * 1.3) - 0.6) / 0.4;
+	D.KuyrukYana = 9 * Dalga(0.22) * Yuruyus + 60 * FMath::Sin(Zaman * 5.2) * FMath::Pow(FMath::Max(0.0, FMath::Sin(Zaman * 0.6)), 6.0);
+	for (int32 I = 0; I < 2; ++I)
+	{
+		// Kulaklar adımla sallanır, ayrı ayrı sesin geldiği yana döner
+		const double Dinleme = FMath::SmoothStep(0.35, 0.75, FMath::Sin(Zaman * (I == 0 ? 0.83 : 0.61) + 2.1 * I));
+		D.Kulak[I] = 6 * Yuruyus - 4 * FMath::Sin((AdimEvresi - 0.43) * UE_DOUBLE_TWO_PI * 2) * Yuruyus + 16 * Dinleme;
+		D.KulakYana[I] = 55 * Dinleme;
+	}
+	// Birkaç saniyede bir göz kırpar
+	const double Kirpma = FMath::Fmod(Zaman, 4.3);
+	D.Goz = Kirpma < 0.24 ? FMath::Abs(1 - Kirpma / 0.12) : 1 - 0.25 * Dalgin;
 	Esek->SetWorldTransform(EsekYeri());
 	Esek->Durusla(D);
 }

@@ -43,6 +43,12 @@ public:
 	float Saat() const { return SaatDegeri; }
 	void SaatiAyarla(float YeniSaat);
 
+	/**
+	 * Güneşi başka bir sahne oynatırken (son savaşın şafağı) saat durur, güneşe dokunulmaz. O sahne günle
+	 * bittiği için gece ya da alacakaranlıkta başlarsa saat önce sabaha alınır.
+	 */
+	void GunesiBirak(bool bBirak);
+
 	/** 0 gündüz, 1 tam gece; şafakta ve akşam arada. Fenerler buna göre yanar. */
 	float Gece() const { return GeceDegeri; }
 
@@ -70,6 +76,8 @@ private:
 	float GunesSiddeti = 10.f;
 	float GokIsigiSiddeti = 1.f;
 	bool bHazir = false;
+	/** Güneş şu an başka bir sahnede. */
+	bool bGunesBirakildi = false;
 	/** Telefonda gökyüzü ışığı sürekli yakalanmaz; birkaç saniyede bir yenilenir. */
 	float YakalamaSayaci = 0.f;
 

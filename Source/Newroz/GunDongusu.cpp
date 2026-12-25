@@ -23,6 +23,9 @@ namespace
 	TAutoConsoleVariable<float> CVarGunUzunlugu(TEXT("newroz.GunUzunlugu"), -1.f,
 		TEXT("Bir oyun gününün gerçek dakika cinsinden uzunluğu (0: saat durur, -1: DefaultGame.ini'deki değer)"));
 
+	/** Son savaş gece başlarsa gün bu saate doğar. */
+	constexpr float SabahSaati = 8.f;
+
 	/** Veri klasöründeki bir JSON dosyasını okur. */
 	TSharedPtr<FJsonObject> JsonOku(const TCHAR* Dosya)
 	{
@@ -225,13 +228,21 @@ void UGunDongusu::FenerleriKoy(UWorld& Dunya)
 void UGunDongusu::SaatiAyarla(float YeniSaat)
 {
 	SaatDegeri = FMath::Fmod(FMath::Fmod(YeniSaat, 24.f) + 24.f, 24.f);
-	if (bHazir) Uygula();
+	if (bHazir && !bGunesBirakildi) Uygula();
+}
+
+void UGunDongusu::GunesiBirak(bool bBirak)
+{
+	if (!bHazir || bBirak == bGunesBirakildi) return;
+	if (bBirak && GeceDegeri > 0.f) SaatiAyarla(SabahSaati);
+	bGunesBirakildi = bBirak;
+	if (!bBirak) Uygula();
 }
 
 void UGunDongusu::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	if (!bHazir || !Gunes.IsValid()) return;
+	if (!bHazir || !Gunes.IsValid() || bGunesBirakildi) return;
 
 	// Dünyanın zamanıyla akar: oyun durunca (fotoğraf modu, menü) saat de durur
 	const float Ayar = CVarGunUzunlugu.GetValueOnGameThread();

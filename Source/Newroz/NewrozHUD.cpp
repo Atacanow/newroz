@@ -11,6 +11,8 @@
 #include "GorevYoneticisi.h"
 #include "GunDongusu.h"
 #include "KawaCharacter.h"
+#include "PadHints.h"
+#include "SonSavas.h"
 
 void ANewrozHUD::Yaz(const FString& Metin, float X, float Y, const FLinearColor& Renk, UFont* Yazi, float Olcek, bool bOrtala)
 {
@@ -62,7 +64,10 @@ void ANewrozHUD::DrawHUD()
 	UFont* Buyuk = GEngine->GetLargeFont();
 
 	// Tuşlar (sol üst)
-	Yaz(TEXT("WASD yürü · Shift koş · Boşluk zıpla · Q yuvarlan · Sol tık çekiç · H halay · E etkileşim · J görevler"),
+	// With a pad in the hands the hints name its buttons (#54)
+	Yaz(UPadHints::Pick(this,
+			TEXT("WASD yürü · Shift koş · Boşluk zıpla · Q yuvarlan · Sol tık çekiç (basılı tut: ağır) · Sağ tık savunma · H halay · E etkileşim · J görevler"),
+			TEXT("Sol çubuk yürü · L3 koş · A zıpla · B yuvarlan · X çekiç (basılı tut: ağır) · LT savunma · D-pad ↑ halay · Y etkileşim · D-pad ↓ görevler")),
 		20.f * Olcek, 16.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.75f), Kucuk, 1.2f * Olcek, false);
 
 	// Saat (tuşların altında)
@@ -86,17 +91,10 @@ void ANewrozHUD::DrawHUD()
 	if (const IEtkilesimli* Hedef = Cast<IEtkilesimli>(Kawa->GetOdak()))
 	{
 #if PLATFORM_ANDROID || PLATFORM_IOS
-		// Telefonda E tuşu yok: sağ çubuğun üstünde dokunulacak bir düğme (Keçi Burcu ateşi, konuşmalar)
+		// A phone has no E key: the on-screen Interact button does it, and this only says what it will do
 		Yaz(Hedef->EtkilesimYazisi().ToString(), G * 0.5f, Y * 0.78f, FLinearColor(1.f, 0.82f, 0.3f), Buyuk, 1.1f * Olcek, true);
-		const FVector2D Boyut(220.f * Olcek, 90.f * Olcek);
-		const FVector2D Yer(G - Boyut.X - 60.f * Olcek, Y * 0.5f - Boyut.Y * 0.5f);
-		FCanvasTileItem Zemin(Yer, Boyut, FLinearColor(0.f, 0.f, 0.f, 0.5f));
-		Zemin.BlendMode = SE_BLEND_Translucent;
-		Canvas->DrawItem(Zemin);
-		Yaz(TEXT("Etkileşim"), Yer.X + Boyut.X * 0.5f, Yer.Y + 24.f * Olcek, FLinearColor(1.f, 0.82f, 0.3f), Kucuk, 1.7f * Olcek, true);
-		AddHitBox(Yer, Boyut, TEXT("EtkilesimDugmesi"), true);
 #else
-		Yaz(FString::Printf(TEXT("[E]  %s"), *Hedef->EtkilesimYazisi().ToString()),
+		Yaz(FString::Printf(TEXT("[%s]  %s"), UPadHints::Pick(this, TEXT("E"), TEXT("Y")), *Hedef->EtkilesimYazisi().ToString()),
 			G * 0.5f, Y * 0.78f, FLinearColor(1.f, 0.82f, 0.3f), Buyuk, 1.1f * Olcek, true);
 #endif
 	}
@@ -112,7 +110,7 @@ void ANewrozHUD::DrawHUD()
 	// Fotoğraf modu ipucu (sağ alt); telefonda P tuşu olmadığından gösterilmez
 	if (Foto)
 	{
-		Yaz(TEXT("P: fotoğraf modu"), G - 190.f * Olcek, Y - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.2f * Olcek, false);
+		Yaz(UPadHints::Pick(this, TEXT("P: fotoğraf modu"), TEXT("View: fotoğraf modu")), G - 190.f * Olcek, Y - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.2f * Olcek, false);
 	}
 #endif
 
@@ -201,6 +199,17 @@ void ANewrozHUD::GoreviCiz(float Olcek)
 		Ust1 = FString::Printf(TEXT("GÖREVLER %d/%d"), Gorevler->Sayi(), Gorevler->Sayi());
 		Baslik = TEXT("Bütün görevler bitti");
 		Aciklama = TEXT("Newroz pîroz be! Sur İçi'nde dolaşmaya devam edebilirsin.");
+		const USonSavas* Son = GetWorld()->GetSubsystem<USonSavas>();
+		if (const TOptional<FSonHedef> Hedef = Son ? Son->Hedef() : TOptional<FSonHedef>())
+		{
+			Baslik = Hedef->Baslik;
+			Aciklama = Hedef->Aciklama;
+			if (Hedef->bIsaret && GetOwningPawn())
+			{
+				Alt = FString::Printf(TEXT("Hedefe %.0f m"), FVector::Dist2D(GetOwningPawn()->GetActorLocation(), Hedef->Yer) / 100.0);
+				HedefIsareti(Hedef->Yer, Hedef->YerAdi, Olcek);
+			}
+		}
 	}
 
 	const TArray<FString> BaslikSatirlari = Sar(Baslik, Kucuk, BaslikOlcek, Genislik - 2.f * Ic);
@@ -231,7 +240,7 @@ void ANewrozHUD::GoreviCiz(float Olcek)
 		Yaz(Alt, X + Ic, Satir, Altin, Kucuk, YaziOlcek, false);
 		Satir += YaziSatiri;
 	}
-	Yaz(TEXT("J: bütün görevler"), X + Ic, Satir, FLinearColor(1.f, 1.f, 1.f, 0.5f), Kucuk, YaziOlcek * 0.9f, false);
+	Yaz(UPadHints::Pick(this, TEXT("J: bütün görevler"), TEXT("D-pad ↓: bütün görevler")), X + Ic, Satir, FLinearColor(1.f, 1.f, 1.f, 0.5f), Kucuk, YaziOlcek * 0.9f, false);
 
 	// Görev bitince ortada mesaj (6 sn, sonra 1 sn'de söner)
 	const double Yas = Gorevler->BildirimYasi();
@@ -343,7 +352,7 @@ void ANewrozHUD::GorevListesi(float Olcek)
 		if (bBitti) Yaz(TEXT("bitti"), X + Genislik - 70.f * Olcek, SY, Renk, Kucuk, SatirOlcek, false);
 		SY += Satir;
 	}
-	Yaz(TEXT("J: kapat"), G * 0.5f, Ust + Yukseklik - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.3f * Olcek, true);
+	Yaz(UPadHints::Pick(this, TEXT("J: kapat"), TEXT("D-pad ↓: kapat")), G * 0.5f, Ust + Yukseklik - 40.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.6f), Kucuk, 1.3f * Olcek, true);
 }
 
 void ANewrozHUD::NotifyHitBoxClick(FName BoxName)
@@ -354,13 +363,6 @@ void ANewrozHUD::NotifyHitBoxClick(FName BoxName)
 		if (UGorevYoneticisi* Gorevler = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGorevYoneticisi>() : nullptr)
 		{
 			Gorevler->ListeyiAcKapat();
-		}
-	}
-	else if (BoxName == TEXT("EtkilesimDugmesi"))
-	{
-		if (AKawaCharacter* Kawa = Cast<AKawaCharacter>(GetOwningPawn()))
-		{
-			Kawa->Etkiles();
 		}
 	}
 }

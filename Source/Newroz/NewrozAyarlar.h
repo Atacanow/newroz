@@ -17,6 +17,7 @@ enum class ETusEylemi : uint8
 	Zipla,
 	Yuvarlan,
 	Vur,
+	Savun,
 	Halay,
 	Etkilesim,
 	Sayi UMETA(Hidden)
@@ -62,7 +63,7 @@ public:
 	UPROPERTY(config)
 	int32 AltyaziBoyutu = 0;
 
-	/** Kapalıysa hiçbir kamera sarsıntısı başlamaz (ANewrozKamera). */
+	/** Kapalıysa hiçbir kamera sarsıntısı başlamaz (ANewrozKamera), dövüşte ekran da kızarmaz (UCombat). */
 	UPROPERTY(config)
 	bool bKameraSarsintisi = true;
 

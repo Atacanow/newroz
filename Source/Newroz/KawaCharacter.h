@@ -35,6 +35,13 @@ public:
 	/** Önündeki şeyle etkileşir (E). */
 	void Etkiles();
 
+	/** Swings the hammer (left click); the anvil calls it for every blow of the smithing game. */
+	void Vur();
+
+	/** Raises or lowers his guard (right mouse button): he moves slowly while it is up. */
+	void Savun(bool bKaldir);
+	bool Savunuyor() const { return bSavunuyor; }
+
 	/** Karakterin tuşlarını açar ya da kapatır (fotoğraf modunda kamera aynı tuşları kullanır). */
 	void TuslariAc(bool bAcik);
 
@@ -68,10 +75,14 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> KosmaEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> YuvarlanmaEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> VurusEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> SavunmaEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> HalayEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> EtkilesimEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> GorevEylemi;
 
+	bool bSavunuyor = false;
+	bool bKosuyor = false;
+	void HiziAyarla();
 	TWeakObjectPtr<AActor> Odak;
 	FText Konusan;
 	FText Konusma;
@@ -85,7 +96,10 @@ private:
 	void KosmayiBirak();
 	void Zipla();
 	void Yuvarlan();
-	void Vur();
+	void VurusBasti();
+	void VurusBirakti();
+	void SavunmaBasti() { Savun(true); }
+	void SavunmaBirakti() { Savun(false); }
 	void OdagiBul();
 	void GorevListesi();
 };

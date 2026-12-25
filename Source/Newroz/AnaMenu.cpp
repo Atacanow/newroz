@@ -367,7 +367,7 @@ void UAnaMenu::YazilariYenile()
 	HassasiyetDegeri->SetText(FText::FromString(Carpan(S->FareHassasiyeti)));
 	TersYYazisi->SetText(FText::FromString(FString::Printf(TEXT("Ters Y ekseni: %s"), S->bTersY ? TEXT("Açık") : TEXT("Kapalı"))));
 	AltyaziYazisi->SetText(FText::Format(FText::FromString(TEXT("Konuşma yazısı: {0}")), UNewrozAyarlar::AltyaziAdi(S->AltyaziBoyutu)));
-	SarsintiYazisi->SetText(FText::FromString(FString::Printf(TEXT("Kamera sarsıntısı: %s"), S->bKameraSarsintisi ? TEXT("Açık") : TEXT("Kapalı"))));
+	SarsintiYazisi->SetText(FText::FromString(FString::Printf(TEXT("Sarsıntı ve kızıl parlama: %s"), S->bKameraSarsintisi ? TEXT("Açık") : TEXT("Kapalı"))));
 	RenkYazisi->SetText(FText::Format(FText::FromString(TEXT("Renk körlüğü düzeltmesi: {0}")), UNewrozAyarlar::RenkDuzeltmesiAdi(S->RenkDuzeltmesi)));
 	KaliteYazisi->SetText(FText::Format(FText::FromString(TEXT("Grafik kalitesi: {0}")), UNewrozAyarlar::KaliteAdi(S->Kalite())));
 	for (int32 i = 0; i < TusYazilari.Num(); ++i)

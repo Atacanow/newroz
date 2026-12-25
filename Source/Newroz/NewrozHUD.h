@@ -35,7 +35,7 @@ private:
 	void Kutu(float X, float Y, float G, float Y2, const FLinearColor& Renk);
 	void Yaz(const FString& Metin, float X, float Y, const FLinearColor& Renk, UFont* Yazi, float Olcek, bool bOrtala);
 	/** Ayarlardaki etkileşim tuşunun adı (ekrandaki "[E]" ipuçları tuş değişince doğru kalsın). */
-	static FString EtkilesimTusAdi();
+	FString EtkilesimTusAdi() const;
 	/** Metni verilen genişliğe sığacak satırlara böler. */
 	TArray<FString> Sar(const FString& Metin, UFont* Yazi, float Olcek, float Genislik) const;
 	float SatirYuksekligi(UFont* Yazi, float Olcek) const;

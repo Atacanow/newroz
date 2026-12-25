@@ -31,6 +31,8 @@ protected:
 
 private:
 	void MenuTusu();
+	/** Esc'yi kullanan başka bir ekran (film, örs, tavla, çanta, tarihçe kartı, görev listesi) varsa menü açılmaz. */
+	bool BaskaEkranKapandi();
 	/** Menü açılınca parmağın kalktığını oyun görmez; basılı kalan dokunmaları bırakır (FlushPressedKeys bunu yapmaz). */
 	void DokunmalariBirak();
 	void AyarlariUygula();

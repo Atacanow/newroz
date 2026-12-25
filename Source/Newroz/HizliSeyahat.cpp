@@ -160,7 +160,9 @@ void UHizliSeyahat::Tick(float DeltaTime)
 	YoklamaSayaci = 0.25f;
 
 	const AKawaCharacter* K = AKawaCharacter::Bul(GetWorld());
-	if (!K) return;
+	// Son savaşın tapınağı şehrin çok üstünde; altındaki kapıya gidilmiş sayılmaz
+	const USonSavas* Son = GetWorld()->GetSubsystem<USonSavas>();
+	if (!K || (Son && Son->Tapinakta())) return;
 	const FVector2D Burasi(K->GetActorLocation().X / 100.f, K->GetActorLocation().Y / 100.f);
 	for (FSeyahatDuragi& D : Liste)
 	{

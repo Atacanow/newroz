@@ -11,6 +11,7 @@
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "SonSavas.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBasarim, Log, All);
 
@@ -169,8 +170,12 @@ bool UBasarimlar::Yokla(float GecenSure)
 
 	bool bDegisti = false;
 	const FVector2D Burasi(Kawa->GetActorLocation());
+	// Son savaşın tapınağı şehrin çok üstünde; altındaki yerler gezilmiş sayılmaz
+	const USonSavas* Son = Dunya->GetSubsystem<USonSavas>();
+	const bool bSehirde = !Son || !Son->Tapinakta();
 	for (const FGezilecekYer& Y : GezilecekYerler)
 	{
+		if (!bSehirde) break;
 		if (FVector2D::DistSquared(Burasi, Y.Konum) > FMath::Square(Y.Yaricap) || Gezilenler.Contains(Y.Id)) continue;
 		Gezilenler.Add(Y.Id);
 		bDegisti = true;

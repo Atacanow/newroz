@@ -56,6 +56,8 @@ public:
 	void ListeyiAcKapat() { AcikListe = AcikListe == EListe::Kapali ? EListe::Gorevler : AcikListe == EListe::Gorevler ? EListe::Basarimlar : EListe::Kapali; }
 	bool ListeAcik() const { return AcikListe == EListe::Gorevler; }
 	bool BasarimListesiAcik() const { return AcikListe == EListe::Basarimlar; }
+	/** Ortada iki listeden biri açık: çanta ve tarihçe kartı o sırada gizlenir. */
+	bool OrtaDolu() const { return AcikListe != EListe::Kapali; }
 
 	/** Son biten görevin mesajı ve üzerinden geçen gerçek süre (sn). */
 	const FText& Bildirim() const { return BildirimYazisi; }
@@ -65,6 +67,9 @@ public:
 	/** Bir görev bitince yayınlanır (sıradaki görev zaten güncellenmiş olur). */
 	DECLARE_MULTICAST_DELEGATE_OneParam(FGorevBitti, const FGorevSatiri& /*Biten*/);
 	FGorevBitti GorevBitti;
+
+	/** Fired when Sifirla starts everything over, so whatever else is saved can start over with it. */
+	FSimpleMulticastDelegate StartedOver;
 
 private:
 	UPROPERTY(Transient)

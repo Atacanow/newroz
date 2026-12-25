@@ -27,16 +27,20 @@ Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) ([yaşayan belg
   </tr>
 </table>
 
-<sub>Görüntüler oyunun yapım aşamasındaki sürümünden. Evler, sancak, satıcı ve eşeği gibi bazı parçalar henüz incelemede, `main`'i açtığında göremeyebilirsin.</sub>
+<sub>Görüntüler oyunun yapım aşamasındaki sürümünden. Sancak ile satıcı ve eşeği henüz incelemede, `main`'i açtığında göremeyebilirsin.</sub>
 
 ## Oyunda neler var?
 
-- **Sur İçi:** Bazalt surlar, burçlar ve kapılar gerçek kentin planından, ölçeği küçültülerek yerleştirildi. Dışarıda akan Dicle, bahar çayırları, ufukta Karacadağ ve Toroslar var.
+- **Sur İçi:** Bazalt surlar, burçlar ve kapılar gerçek kentin planından, ölçeği küçültülerek yerleştirildi. İçinde avlulu evler, çarşı tezgâhları ve gezilebilen Ulu Cami, dışarıda akan Dicle, bahar çayırları, ufukta Karacadağ ve Toroslar var.
 - **Yedi görev:** Bakırcılar Çarşısı'nda Deri Ustası'yla buluşmaktan Keçi Burcu'nda Newroz ateşini yakmaya, oradan Hevsel'e ve İçkale'ye.
+- **Dövüş ve son savaş:** İçkale'nin önünde nöbet tutan dêw'lere çekiçle hafif ve ağır vuruş, savunma, yuvarlanma. Yanında seninle dövüşen bir yoldaş var, sonunda Dehak'la karşılaşıyorsun.
 - **Newroz ateşi ve halay:** Ateşi yakınca halk çevresinde toplanıp halaya duruyor, sen de katılabiliyorsun.
-- **Yaşayan sokaklar:** Dolaşan ve konuşan halk, yaklaşınca havalanan güvercinler.
+- **Dört Yol'da şenlik:** Yemek tezgâhları, davulcu ve üstünden atlanan küçük Newroz ateşleri.
+- **Tavla:** Halktan biriyle masaya oturup tam kurallı tavla oynayabiliyorsun.
+- **Yaşayan sokaklar:** Dolaşan ve konuşan halk, yaklaşınca havalanan güvercinler, değişen hava.
 - **Sinematikler:** Mezopotamya'dan Amed'e inen açılış uçuşu, Kawa'nın oğullarını anlatan geri dönüş bölümü ve bitiş jeneriği.
 - **Fotoğraf modu:** Zamanı durdur, kamerayı serbest bırak, filtre seç, çek.
+- **Telefonda dokunmatik kontroller:** Ekran düğmeleri ve sürükleyerek bakma.
 
 Şu an Kawa'yı oynuyoruz. Hikâyenin ileride nereye gideceği [docs/HIKAYE.md](docs/HIKAYE.md)'de.
 

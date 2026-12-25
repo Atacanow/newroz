@@ -196,7 +196,8 @@ void UHayvanGovdesi::Durusla(const FHayvanDurusu& D)
 		Cevir(K[0], Cevrilen(UstKemik, Diz - Yer[K[0]]));
 		Cevir(K[1], Cevrilen(AltKemik, BilekYeri - Diz));
 		Cevir(K[2], Bilek);
-		Cevir(K[3], Egim(-FMath::Min(40.0, 90 * Kalkik)));
+		// Yere serilen bilekte pati de biraz kalkar, yoksa deri birleşim yerinde boğulur
+		Cevir(K[3], Egim((bOn ? D.OnBilek : D.ArkaBilek) * 0.35 - FMath::Min(40.0, 90 * Kalkik)));
 	}
 
 	// Kuyruk uca doğru kıvrılır, yere değince uzanır

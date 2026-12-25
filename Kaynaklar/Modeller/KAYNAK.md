@@ -41,6 +41,6 @@ Unreal'a aktarmak için: `Araclar/karakter_aktar.py`.
 Lisansın istediği gibi, özgün modellerde değiştirilenler:
 
 - **Kedi:** iskeleti sadeleştirildi, ölçüsü gerçek kediye getirildi, göz kapağı eklendi. Turuncu tekir özgün renktir; gri tekir, siyah beyaz ve sarı tüy ile kehribar göz ondan türetildi.
-- **Eşek:** üçgen sayısı azaltıldı, malzemeleri gövde ve kafa için iki dokuda toplandı, tüyü koyulaştırıldı. Kilim, küfe, ceviz, ip ve yular eklendi. Kilimin deseni bu oyun için çizildi, belirli bir yörenin kilimi değildir.
+- **Eşek:** parçaları birleştirilip üçgen sayısı azaltıldı. Tüyü, sırt çizgisi, omuz haçı ve gözü yeniden boyandı; yelesi, kuyruğu ve kaba tüyü tel tel yeniden yapıldı. Kilim, küfe, ceviz, ip ve yular eklendi. Kilimin deseni bu oyun için çizildi, belirli bir yörenin kilimi değildir.
 
 Unreal'a aktarmak için: `Araclar/hayvan_aktar.py`.

@@ -44,8 +44,9 @@ for ad in ("Kedi", "Esek"):
         VARLIK.delete_directory(klasor)
     aktar(os.path.join(MODELLER, f"{ad.lower()}.glb"), klasor)
     model = bul(klasor, unreal.SkeletalMesh)
-    # Uzaktan bakınca hafiflesin
-    unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem).regenerate_lod(model, 3, False, False)
+    # Kedi uzaktan bakınca hafiflesin. Eşekte sadeleştirme yeleyi ve kuyruğu siliyor, o tek ayrıntıyla kalır.
+    if ad == "Kedi":
+        unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem).regenerate_lod(model, 3, False, False)
 
 RENK_KLASORU = "/Game/Hayvanlar/Kedi/Renkler"
 for ad, asil, doku in RENKLER:

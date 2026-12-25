@@ -70,6 +70,8 @@ private:
 	void Yuru(float DeltaSeconds);
 	void EsegiYurut(float DeltaSeconds);
 	void EsegiDurusla();
+	/** Eşek çiziliyor mu ya da çizilebilecek kadar yakında mı? */
+	bool Gorunebilir() const;
 	/** Bir ayağın iki basışı arasındaki yol (cm), eşeğin o anki hızına göre. */
 	double AdimBoyu() const;
 	void IpiGer();

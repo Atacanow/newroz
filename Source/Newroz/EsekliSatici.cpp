@@ -7,6 +7,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "HayvanGovdesi.h"
 #include "KawaCharacter.h"
 #include "KurmanciAdlar.h"
@@ -33,6 +34,8 @@ namespace
 	/** Ayağın yerde geçirdiği pay. */
 	constexpr double YerdePay = 0.62;
 	constexpr int32 IpBogumu = 10;
+	/** Bundan uzakta satıcı da eşeği de çizilmez, eşeğin duruşu hesaplanmaz. */
+	constexpr double CizimUzakligi = 12000.0;
 
 	/** Adım evresine bağlı açı eğrisinin düğümü; eğri evre 1'de başa döner. */
 	struct FAdimDugumu { double Evre, Aci; };
@@ -127,6 +130,7 @@ void AEsekliSatici::BeginPlay()
 	}
 	UMaterialInterface* IpMalzemesi = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Hayvanlar/Esek/esek/Materials/Ip.Ip"));
 	for (UStaticMeshComponent* Bogum : Ip) Bogum->SetMaterial(0, IpMalzemesi);
+	ForEachComponent<UPrimitiveComponent>(false, [](UPrimitiveComponent* Parca) { Parca->SetCullDistance(CizimUzakligi); });
 
 	// Eşek satıcının tam arkasında dursun diye geçmediği yolu izde geçmiş gibi gösterir
 	const FVector Ayak = GetActorLocation() - FVector(0, 0, GetSimpleCollisionHalfHeight());
@@ -142,6 +146,12 @@ void AEsekliSatici::DurumaGec(EDurum Yeni, float Sure)
 {
 	Durum = Yeni;
 	DurumSure = Sure;
+	if (Yeni != EDurum::Yuru)
+	{
+		// Hızı varken başlayan döngüyü AKitKarakter hemen keser
+		ConsumeMovementInputVector();
+		GetCharacterMovement()->StopMovementImmediately();
+	}
 	Dongu(Yeni == EDurum::Yuru ? TEXT("") : TEXT("Idle_Talking_Loop"));
 }
 
@@ -282,8 +292,24 @@ void AEsekliSatici::EsegiYurut(float DeltaSeconds)
 	Oturt(EsekArka);
 	const FTransform Yer = EsekYeri();
 	EsekGovdesi->SetWorldLocationAndRotation(Yer.TransformPosition(FVector(22, 0, 72)), Yer.GetRotation());
-	EsegiDurusla();
-	IpiGer();
+	Esek->SetWorldTransform(Yer);
+	if (Gorunebilir())
+	{
+		EsegiDurusla();
+		IpiGer();
+	}
+}
+
+bool AEsekliSatici::Gorunebilir() const
+{
+	const APlayerController* Oyuncu = GetWorld()->GetFirstPlayerController();
+	// Görüntü ayarı çizim uzaklığını büyütebilir: çizilen eşeğin duruşu hiç donmaz
+	if (!Oyuncu || Esek->WasRecentlyRendered(0.5f)) return true;
+	FVector Bakan;
+	FRotator Donus;
+	Oyuncu->GetPlayerViewPoint(Bakan, Donus);
+	// Payı, çizilmeye başladığı karede duruşu hazır olsun diye
+	return FVector::Dist(Bakan, Esek->GetComponentLocation()) < CizimUzakligi + 500.0;
 }
 
 FTransform AEsekliSatici::EsekYeri() const
@@ -369,7 +395,6 @@ void AEsekliSatici::EsegiDurusla()
 	// Birkaç saniyede bir göz kırpar
 	const double Kirpma = FMath::Fmod(Zaman, 4.3);
 	D.Goz = Kirpma < 0.24 ? FMath::Abs(1 - Kirpma / 0.12) : 1 - 0.25 * Dalgin;
-	Esek->SetWorldTransform(EsekYeri());
 	Esek->Durusla(D);
 }
 
@@ -398,7 +423,6 @@ FText AEsekliSatici::EtkilesimYazisi() const
 
 void AEsekliSatici::Etkiles(AKawaCharacter* Kawa)
 {
-	GetCharacterMovement()->StopMovementImmediately();
 	Muhatap = Kawa;
 	DurumaGec(EDurum::Konus, 5.f);
 	if (Kawa)

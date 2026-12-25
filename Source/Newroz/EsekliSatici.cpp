@@ -3,10 +3,15 @@
 #include "AIController.h"
 #include "Components/BoxComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "HayvanGovdesi.h"
 #include "KawaCharacter.h"
 #include "KurmanciAdlar.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
 
 namespace
 {
@@ -21,9 +26,10 @@ namespace
 	constexpr double IzAraligi = 20.0;
 	/** Eşeğin ön ve arka ayakları ize göre satıcının bu kadar gerisinde (cm). */
 	constexpr double OnUzaklik = 175.0;
-	constexpr double AyakArasi = 84.0;
-	constexpr double EsekAdimBoyu = 74.0;
+	constexpr double AyakArasi = 74.0;
+	constexpr double EsekAdimBoyu = 54.0;
 	constexpr double YerdePay = 0.64;
+	constexpr int32 IpBogumu = 10;
 
 	/** Karakterleri saymadan zemini bulur. */
 	double ZeminZ(const UWorld& Dunya, const FVector& Yer)
@@ -47,19 +53,45 @@ AEsekliSatici::AEsekliSatici()
 	EsekGovdesi->SetupAttachment(RootComponent);
 	EsekGovdesi->SetUsingAbsoluteLocation(true);
 	EsekGovdesi->SetUsingAbsoluteRotation(true);
-	EsekGovdesi->SetBoxExtent(FVector(72, 45, 65));
+	EsekGovdesi->SetBoxExtent(FVector(80, 52, 65));
 	EsekGovdesi->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	EsekGovdesi->SetCollisionObjectType(ECC_WorldDynamic);
 	EsekGovdesi->SetCollisionResponseToAllChannels(ECR_Ignore);
 	EsekGovdesi->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
 	EsekGovdesi->SetCanEverAffectNavigation(false);
 	EsekGovdesi->CanCharacterStepUpOn = ECB_No;
+
+	Esek = CreateDefaultSubobject<UHayvanGovdesi>(TEXT("Esek"));
+	Esek->SetupAttachment(RootComponent);
+	Esek->SetUsingAbsoluteLocation(true);
+	Esek->SetUsingAbsoluteRotation(true);
+
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Silindir(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	for (int32 I = 0; I < IpBogumu; ++I)
+	{
+		UStaticMeshComponent* Bogum = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Ip%d"), I));
+		Bogum->SetupAttachment(RootComponent);
+		Bogum->SetStaticMesh(Silindir.Object);
+		Bogum->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Bogum->SetCanEverAffectNavigation(false);
+		Ip.Add(Bogum);
+	}
 }
 
 void AEsekliSatici::BeginPlay()
 {
 	Super::BeginPlay();
 	Ad = UKurmanciAdKutuphanesi::RastgeleAdOner(EAdCinsiyet::Erkek).Ad;
+
+	if (!Esek->Kur(EHayvanTuru::Esek))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Eşeğin modeli yüklenemedi; satıcı yalnız dolaşacak"));
+		Esek->SetVisibility(false);
+		for (UStaticMeshComponent* Bogum : Ip) Bogum->SetVisibility(false);
+		EsekGovdesi->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+	UMaterialInterface* IpMalzemesi = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Hayvanlar/Esek/esek/Materials/Ip.Ip"));
+	for (UStaticMeshComponent* Bogum : Ip) Bogum->SetMaterial(0, IpMalzemesi);
 
 	// Eşek satıcının tam arkasında dursun diye geçmediği yolu izde geçmiş gibi gösterir
 	const FVector Ayak = GetActorLocation() - FVector(0, 0, GetSimpleCollisionHalfHeight());
@@ -214,7 +246,9 @@ void AEsekliSatici::EsegiYurut(float DeltaSeconds)
 	Oturt(EsekOn);
 	Oturt(EsekArka);
 	const FTransform Yer = EsekYeri();
-	EsekGovdesi->SetWorldLocationAndRotation(Yer.TransformPosition(FVector(4, 0, 72)), Yer.GetRotation());
+	EsekGovdesi->SetWorldLocationAndRotation(Yer.TransformPosition(FVector(22, 0, 72)), Yer.GetRotation());
+	EsegiDurusla();
+	IpiGer();
 }
 
 FTransform AEsekliSatici::EsekYeri() const
@@ -222,36 +256,48 @@ FTransform AEsekliSatici::EsekYeri() const
 	return FTransform(FRotationMatrix::MakeFromXZ(EsekOn - EsekArka, FVector::UpVector).ToQuat(), (EsekOn + EsekArka) / 2);
 }
 
-void AEsekliSatici::EsekParcalari(TArray<FHayvanParcasi>& Liste) const
+void AEsekliSatici::EsegiDurusla()
 {
 	const double Yuruyus = FMath::Clamp(EsekHizi / 60.0, 0.0, 1.0);
-	const double Sallanti = FMath::Sin(AdimEvresi * UE_DOUBLE_TWO_PI * 2);
+	const double Sallanti = FMath::Sin(AdimEvresi * UE_DOUBLE_TWO_PI * 2) * Yuruyus;
 	FHayvanDurusu D;
-	D.Kalca = FVector(-42, 0, 92 + 1.4 * Sallanti * Yuruyus);
-	D.Omuz = FVector(40, 0, 91 - 1.4 * Sallanti * Yuruyus);
+	D.Kalca = FVector(-26.5, 0, 84.2 + 0.9 * Sallanti);
+	D.Omuz = FVector(49, 0, 74.4 - 0.9 * Sallanti);
 	// Yürüyüşte ayaklar sırayla basar: sol arka, sol ön, sağ arka, sağ ön
 	const double Evreler[] = { 0.25, 0.75, 0.0, 0.5 };
 	for (int32 I = 0; I < 4; ++I)
 	{
-		const FVector Duran(I < 2 ? 42 : -42, I % 2 == 0 ? -11 : 11, 0);
-		D.Ayak[I] = FMath::Lerp(Duran, HayvanSekilleri::Adim(Duran, 1.0 - Evreler[I] + AdimEvresi, EsekAdimBoyu, 13, YerdePay), Yuruyus);
+		const FVector Duran(I < 2 ? AyakArasi / 2 + 5 * Yuruyus : -AyakArasi / 2, I % 2 == 0 ? -10 : 10, 0);
+		D.Ayak[I] = FMath::Lerp(Duran, FHayvanDurusu::Adim(Duran, 1.0 - Evreler[I] + AdimEvresi, EsekAdimBoyu, 11, YerdePay), Yuruyus);
 	}
 	// Dururken ara sıra başını eğer
 	const double Dalgin = (1 - Yuruyus) * FMath::SmoothStep(0.2, 0.7, FMath::Sin(Zaman * 0.45));
-	D.Bas = FMath::Lerp(FVector(88, 0, 133 + 2.5 * Sallanti * Yuruyus), FVector(98, 0, 98), Dalgin);
-	D.BasEgim = FMath::Lerp(-38.0, -58.0, Dalgin);
+	D.Bas = FMath::Lerp(FVector(82.5, 0, 126.5 + 2.2 * Sallanti), FVector(94, 0, 107), Dalgin);
+	D.BasEgim = FMath::Lerp(1.5 * Sallanti, -9.0, Dalgin);
 	D.BasYana = (1 - Yuruyus) * 14 * FMath::Sin(Zaman * 0.7);
-	D.KuyrukYana = 22 * FMath::Sin(Zaman * 2.1) * FMath::Max(0.0, FMath::Sin(Zaman * 0.6));
-	D.Kulak = 16 * FMath::Max(0.0, FMath::Sin(Zaman * 1.3) - 0.6) / 0.4;
-	D.Goz = FMath::Frac(Zaman * 0.23) < 0.03 ? 0.0 : 1.0;
-	HayvanSekilleri::Esek(D, Liste);
+	D.KuyrukKalkik = -78;
+	D.KuyrukYana = 60 * FMath::Sin(Zaman * 2.1) * FMath::Max(0.0, FMath::Sin(Zaman * 0.6));
+	D.Kulak = 22 * FMath::Max(0.0, FMath::Sin(Zaman * 1.3) - 0.6) / 0.4;
+	Esek->SetWorldTransform(EsekYeri());
+	Esek->Durusla(D);
+}
 
-	// Yular satıcının elinden eşeğin çenesine
+void AEsekliSatici::IpiGer()
+{
 	const FName El(TEXT("hand_r"));
 	const FVector Elde = GetMesh()->DoesSocketExist(El) ? GetMesh()->GetSocketLocation(El) : GetActorLocation() - GetActorForwardVector() * 15;
-	const FVector Cene = D.Bas + FRotator(D.BasEgim, D.BasYana, 0).RotateVector(FVector(20, 0, -9));
-	const FVector ElYerel = EsekYeri().InverseTransformPosition(Elde);
-	HayvanSekilleri::Ip(Cene, ElYerel, FMath::Clamp(170 - FVector::Dist(Cene, ElYerel), 6.0, 34.0), Liste);
+	const FVector Halka = EsekYeri().TransformPosition(Esek->YularYeri());
+	const double Sarkma = FMath::Clamp(170 - FVector::Dist(Halka, Elde), 6.0, 34.0);
+	FVector Once = Halka;
+	for (int32 I = 0; I < Ip.Num(); ++I)
+	{
+		const double Oran = static_cast<double>(I + 1) / Ip.Num();
+		const FVector Simdi = FMath::Lerp(Halka, Elde, Oran) - FVector(0, 0, Sarkma * 4 * Oran * (1 - Oran));
+		const FVector Fark = Simdi - Once;
+		// Motorun silindiri 100 cm; uçlar az biner ki boğum araları açılmasın
+		Ip[I]->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(Fark).ToQuat(), (Once + Simdi) / 2, FVector(1.5, 1.5, Fark.Size() + 0.4) / 100.0));
+		Once = Simdi;
+	}
 }
 
 FText AEsekliSatici::EtkilesimYazisi() const

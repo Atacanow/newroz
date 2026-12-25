@@ -2,16 +2,16 @@
 
 #include "CoreMinimal.h"
 #include "Etkilesimli.h"
-#include "HayvanCizimi.h"
 #include "KitKarakter.h"
 #include "EsekliSatici.generated.h"
 
 class UBoxComponent;
+class UHayvanGovdesi;
+class UStaticMeshComponent;
 
 /**
  * Yüklü eşeğini yularından çekerek caddede gidip gelen satıcı. Arada durup mal satar, sonra yoluna devam eder;
  * eşek onun geçtiği yerden, ip boyu geriden gelir. Kawa E'ye basınca durup Kurmancî bir söz söyler (Türkçesiyle).
- * Eşeği UCarsiHayvanlari çizer; burada yalnız yeri, duruşu ve çarpışma kutusu var.
  */
 UCLASS()
 class NEWROZ_API AEsekliSatici : public AKitKarakter, public IEtkilesimli
@@ -26,9 +26,8 @@ public:
 	/** Dolaşacağı yol (cm); sona varınca başa döner. Oyuna konmadan önce verilir. */
 	TArray<FVector2D> Yol;
 
-	/** Eşeğin dünyadaki yeri ve parçaları (yular dahil), çizim için. */
+	/** Eşeğin dünyadaki yeri: ayaklarının ortası, yüzü X'e bakar. */
 	FTransform EsekYeri() const;
-	void EsekParcalari(TArray<FHayvanParcasi>& Liste) const;
 
 	// IEtkilesimli
 	virtual FText EtkilesimYazisi() const override;
@@ -42,6 +41,11 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Satici")
 	TObjectPtr<UBoxComponent> EsekGovdesi;
+	UPROPERTY(VisibleAnywhere, Category = "Satici")
+	TObjectPtr<UHayvanGovdesi> Esek;
+	/** Satıcının elinden eşeğin yularına sarkan ip; boğum boğum. */
+	UPROPERTY(VisibleAnywhere, Category = "Satici")
+	TArray<TObjectPtr<UStaticMeshComponent>> Ip;
 
 	FString Ad;
 	EDurum Durum = EDurum::Yuru;
@@ -65,6 +69,8 @@ private:
 	void DurumaGec(EDurum Yeni, float Sure);
 	void Yuru(float DeltaSeconds);
 	void EsegiYurut(float DeltaSeconds);
+	void EsegiDurusla();
+	void IpiGer();
 	bool OnuAcik(const FVector& Yon) const;
 	/** İzin ucundan (satıcıdan) geriye doğru bu kadar uzaktaki nokta. */
 	FVector IzdeGeri(double Uzaklik) const;

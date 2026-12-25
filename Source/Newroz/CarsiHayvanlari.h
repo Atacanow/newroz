@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "HayvanCizimi.h"
+#include "HayvanGovdesi.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "CarsiHayvanlari.generated.h"
 
@@ -46,8 +46,6 @@ public:
 		int32 Arayis = 0;
 		bool bDamda = false;
 		FHayvanDurusu Durus;
-		FKediRengi Renk;
-		int32 Cizim = INDEX_NONE;
 	};
 
 	const TArray<FKedi>& GetKediler() const { return Kediler; }
@@ -64,15 +62,16 @@ private:
 		double Genislik;
 	};
 
+	/** Kedilerin modelleri, Kediler ile aynı sırada; hepsi bu aktörde durur. */
 	UPROPERTY()
-	TObjectPtr<UHayvanCizimi> Cizim;
+	TArray<TObjectPtr<UHayvanGovdesi>> Govdeler;
+	UPROPERTY()
+	TObjectPtr<AActor> Tutan;
 
 	TArray<FYol> Yollar;
 	FVector2D DortYol = FVector2D::ZeroVector;
 	TArray<FKedi> Kediler;
 	TArray<TWeakObjectPtr<AEsekliSatici>> Saticilar;
-	TArray<int32> SaticiCizimi;
-	TArray<FHayvanParcasi> Parcalar;
 	FRandomStream Rastgele{ 639 };
 
 	bool PlaniOku();
@@ -89,6 +88,8 @@ private:
 	bool SicrayacakYerBul(FKedi& Kedi, const FVector& Kacilan);
 	/** Kedinin bir adım ötesi: önü açık ve basılacak yer varsa zemini verir. */
 	bool Basabilir(const FVector& Yer, const FVector2D& Sonraki, FVector& Zemin) const;
+	/** Kedinin modelini yerine ve duruşuna getirir. */
+	void Yerlestir(int32 Sira);
 	void Durusla(FKedi& Kedi, const FVector* Bakilan, double DeltaSeconds) const;
 	/** Basılacak zemini bulur; üstünde çarpışması olmayan bir levha görünüyorsa onun üstünü verir. */
 	bool Zemin(const FVector2D& Yer, double Ust, double Alt, FHitResult& Vurus) const;

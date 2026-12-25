@@ -10,6 +10,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Materials/MaterialInterface.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
@@ -33,18 +34,24 @@ namespace
 	constexpr double EnYuksekSicrama = 260.0;
 	/** Bundan uzaktaki kediler kımıldamaz; o uzaklıkta fark edilmez. */
 	constexpr double UykuUzakligi = 9000.0;
+	/** Bundan uzakta kedi birkaç piksel kalır, hiç çizilmez. */
+	constexpr double CizimUzakligi = 12000.0;
 
 	constexpr double KareBoyu = 1000.0;
 
 	const FCollisionObjectQueryParams Duragan(ECC_WorldStatic);
 
+	/** Kedinin tüyü ve gözü; boş yol modelin kendi malzemesidir (turuncu tüy, yeşil göz). */
+	struct FKediRengi { const TCHAR* Tuy; const TCHAR* Goz; };
+#define KEDI_RENGI(Ad) TEXT("/Game/Hayvanlar/Kedi/Renkler/" Ad "." Ad)
 	const FKediRengi Renkler[] = {
-		{ { 0.2f, 0.15f, 0.1f }, { 0.42f, 0.36f, 0.28f }, { 0.05f, 0.035f, 0.025f }, { 0.35f, 0.42f, 0.06f }, true },
-		{ { 0.42f, 0.17f, 0.045f }, { 0.6f, 0.47f, 0.33f }, { 0.27f, 0.085f, 0.018f }, { 0.5f, 0.3f, 0.03f }, true },
-		{ { 0.018f, 0.017f, 0.018f }, { 0.018f, 0.017f, 0.018f }, { 0.018f, 0.017f, 0.018f }, { 0.55f, 0.4f, 0.03f }, false },
-		{ { 0.62f, 0.59f, 0.53f }, { 0.68f, 0.66f, 0.61f }, { 0.6f, 0.57f, 0.5f }, { 0.12f, 0.35f, 0.5f }, false },
-		{ { 0.15f, 0.155f, 0.165f }, { 0.55f, 0.54f, 0.51f }, { 0.15f, 0.155f, 0.165f }, { 0.4f, 0.42f, 0.08f }, false },
+		{ nullptr, nullptr },
+		{ KEDI_RENGI("MI_Kedi_Gri"), nullptr },
+		{ KEDI_RENGI("MI_Kedi_Kara"), KEDI_RENGI("MI_Kedi_GozKehribar") },
+		{ KEDI_RENGI("MI_Kedi_Sari"), nullptr },
+		{ KEDI_RENGI("MI_Kedi_Gri"), KEDI_RENGI("MI_Kedi_GozKehribar") },
 	};
+#undef KEDI_RENGI
 
 	FVector2D PlanNoktasi(const FJsonObject& Nesne)
 	{
@@ -111,23 +118,16 @@ void UCarsiHayvanlari::OnWorldBeginPlay(UWorld& World)
 		return;
 	}
 	SusleriTopla();
-	AActor* Tutan = World.SpawnActor<AActor>();
+	Tutan = World.SpawnActor<AActor>();
 	USceneComponent* Kok = NewObject<USceneComponent>(Tutan);
 	Tutan->SetRootComponent(Kok);
 	Kok->RegisterComponent();
-	Cizim = NewObject<UHayvanCizimi>(this);
-	if (!Cizim->Kur(*Tutan))
-	{
-		UE_LOG(LogHayvan, Warning, TEXT("Hayvan şekilleri ya da M_Feather bulunamadı; çarşıda hayvan olmayacak"));
-		Cizim = nullptr;
-		return;
-	}
 	const double Once = FPlatformTime::Seconds();
 	KedileriKoy();
 	const double Sonra = FPlatformTime::Seconds();
 	SaticilariKoy();
 	const int32 Damda = Algo::CountIf(Kediler, [](const FKedi& Kedi) { return Kedi.bDamda; });
-	UE_LOG(LogHayvan, Log, TEXT("%d kedi (%d damda), %d eşekli satıcı, %d parça; %d süs kutusu; hazırlık %.0f, kediler %.0f, satıcılar %.0f ms"), Kediler.Num(), Damda, Saticilar.Num(), Cizim->ParcaSayisi(), Suslar.Num(),
+	UE_LOG(LogHayvan, Log, TEXT("%d kedi (%d damda), %d eşekli satıcı; %d süs kutusu; hazırlık %.0f, kediler %.0f, satıcılar %.0f ms"), Kediler.Num(), Damda, Saticilar.Num(), Suslar.Num(),
 		(Once - Baslangic) * 1000, (Sonra - Once) * 1000, (FPlatformTime::Seconds() - Sonra) * 1000);
 }
 
@@ -292,6 +292,20 @@ bool UCarsiHayvanlari::SigdigiYon(const FVector& Yer, double& Yon) const
 
 void UCarsiHayvanlari::KediEkle(const FVector& Yer, double Yon, bool bDamda)
 {
+	UHayvanGovdesi* Govde = NewObject<UHayvanGovdesi>(Tutan);
+	if (!Govde->Kur(EHayvanTuru::Kedi))
+	{
+		UE_LOG(LogHayvan, Warning, TEXT("Kedinin modeli yüklenemedi"));
+		return;
+	}
+	const FKediRengi& Renk = Renkler[Rastgele.RandRange(0, UE_ARRAY_COUNT(Renkler) - 1)];
+	if (Renk.Tuy) Govde->SetMaterialByName(TEXT("KediTuy"), LoadObject<UMaterialInterface>(nullptr, Renk.Tuy));
+	if (Renk.Goz) Govde->SetMaterialByName(TEXT("KediGoz"), LoadObject<UMaterialInterface>(nullptr, Renk.Goz));
+	Govde->SetCullDistance(CizimUzakligi);
+	Govde->SetupAttachment(Tutan->GetRootComponent());
+	Govde->RegisterComponent();
+	Govdeler.Add(Govde);
+
 	FKedi& Kedi = Kediler.AddDefaulted_GetRef();
 	Kedi.Yer = Kedi.Yuva = Yer;
 	Kedi.Yon = Kedi.YuvaYonu = Yon;
@@ -299,10 +313,15 @@ void UCarsiHayvanlari::KediEkle(const FVector& Yer, double Yon, bool bDamda)
 	Kedi.Hal = Rastgele.FRand() < 0.65 ? EKediHali::Yat : EKediHali::Otur;
 	Kedi.Sure = Rastgele.FRandRange(8.0, 40.0);
 	Kedi.Zaman = Rastgele.FRandRange(0.0, 60.0);
-	Kedi.Renk = Renkler[Rastgele.RandRange(0, UE_ARRAY_COUNT(Renkler) - 1)];
 	Durusla(Kedi, nullptr, 1000.0);
-	HayvanSekilleri::Kedi(Kedi.Durus, Kedi.Renk, Parcalar);
-	Kedi.Cizim = Cizim->Ekle(FTransform(FRotator(0, FMath::RadiansToDegrees(Yon), 0), Yer), Parcalar);
+	Yerlestir(Kediler.Num() - 1);
+}
+
+void UCarsiHayvanlari::Yerlestir(int32 Sira)
+{
+	const FKedi& Kedi = Kediler[Sira];
+	Govdeler[Sira]->SetWorldLocationAndRotation(Kedi.Yer, FRotator(0, FMath::RadiansToDegrees(Kedi.Yon), 0));
+	Govdeler[Sira]->Durusla(Kedi.Durus);
 }
 
 void UCarsiHayvanlari::SaticilariKoy()
@@ -329,14 +348,12 @@ void UCarsiHayvanlari::SaticilariKoy()
 		Satici->Yol = MoveTemp(Duraklar);
 		Satici->FinishSpawning(Baslangic);
 		Saticilar.Add(Satici);
-		SaticiCizimi.Add(INDEX_NONE);
 	}
 }
 
 void UCarsiHayvanlari::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (!Cizim) return;
 	const APlayerController* Oyuncu = GetWorld()->GetFirstPlayerController();
 	const APawn* Kawa = Oyuncu ? Oyuncu->GetPawn() : nullptr;
 	const FVector Ayak = Kawa ? Kawa->GetActorLocation() - FVector(0, 0, Kawa->GetSimpleCollisionHalfHeight()) : FVector::ZeroVector;
@@ -345,22 +362,13 @@ void UCarsiHayvanlari::Tick(float DeltaSeconds)
 	// Fotoğraf modunda ve ara sahnede kamera Kawa'dan uzakta olabilir
 	if (Oyuncu) Oyuncu->GetPlayerViewPoint(Bakan, Donus);
 
-	for (FKedi& Kedi : Kediler)
+	for (int32 I = 0; I < Kediler.Num(); ++I)
 	{
+		FKedi& Kedi = Kediler[I];
 		if (FMath::Min(FVector::Dist2D(Kedi.Yer, Bakan), FVector::Dist2D(Kedi.Yer, Ayak)) > UykuUzakligi) continue;
 		KediyiYurut(Kedi, Kawa ? &Ayak : nullptr, DeltaSeconds);
-		HayvanSekilleri::Kedi(Kedi.Durus, Kedi.Renk, Parcalar);
-		Cizim->Tasi(Kedi.Cizim, FTransform(FRotator(0, FMath::RadiansToDegrees(Kedi.Yon), 0), Kedi.Yer), Parcalar);
+		Yerlestir(I);
 	}
-	for (int32 I = 0; I < Saticilar.Num(); ++I)
-	{
-		const AEsekliSatici* Satici = Saticilar[I].Get();
-		if (!Satici) continue;
-		Satici->EsekParcalari(Parcalar);
-		if (SaticiCizimi[I] == INDEX_NONE) SaticiCizimi[I] = Cizim->Ekle(Satici->EsekYeri(), Parcalar);
-		else Cizim->Tasi(SaticiCizimi[I], Satici->EsekYeri(), Parcalar);
-	}
-	Cizim->Gonder();
 }
 
 bool UCarsiHayvanlari::Basabilir(const FVector& Yer, const FVector2D& Sonraki, FVector& Yeni) const
@@ -557,7 +565,7 @@ void UCarsiHayvanlari::KediyiYurut(FKedi& Kedi, const FVector* Kacilan, double D
 		if (Adim > 0 && Basabilir(Kedi.Yer, FVector2D(Kedi.Yer) + Fark.GetSafeNormal() * Adim, Yeni))
 		{
 			Yeni.Z = FMath::FInterpTo(Kedi.Yer.Z, Yeni.Z, DeltaSeconds, 18.0);
-			Kedi.Evre = FMath::Frac(Kedi.Evre + Adim / (Kedi.Hiz > 200 ? 105.0 : 34.0));
+			Kedi.Evre = FMath::Frac(Kedi.Evre + Adim / (Kedi.Hiz > 200 ? 105.0 : 30.0));
 			Kedi.Yer = Yeni;
 		}
 		else if (Adim > 0)
@@ -581,76 +589,82 @@ void UCarsiHayvanlari::Durusla(FKedi& Kedi, const FVector* Bakilan, double Delta
 	double Gecis = 5;
 	const auto Ayaklar = [&](double On, double OnYana, double Arka, double ArkaYana)
 	{
-		for (int32 I = 0; I < 4; ++I) D.Ayak[I] = FVector(I < 2 ? On : Arka, (I % 2 == 0 ? -1 : 1) * (I < 2 ? OnYana : ArkaYana), 1.6);
+		for (int32 I = 0; I < 4; ++I) D.Ayak[I] = FVector(I < 2 ? On : Arka, (I % 2 == 0 ? -1 : 1) * (I < 2 ? OnYana : ArkaYana), 0);
 	};
 	const bool bKalkti = Kedi.Hal == EKediHali::Gezin || Kedi.Hal == EKediHali::Kac;
 	if (Kedi.Hal == EKediHali::Yat)
 	{
-		D.Kalca = FVector(-12, 0, 8.2 + 0.25 * Nefes);
-		D.Omuz = FVector(11, 0, 9.2 + 0.25 * Nefes);
-		Ayaklar(24, 3.4, 1, 8.5);
+		D.Kalca = FVector(-11, 0, 8.6 + 0.15 * Nefes);
+		D.Omuz = FVector(12, 0, 9.6 + 0.2 * Nefes);
+		D.Kambur = 6;
+		Ayaklar(21, 3.2, -8, 5);
+		D.OnBilek = 74;
+		D.ArkaBilek = 82;
 		// Uyuklarken başı ön ayaklarına iner; biri yaklaşınca kaldırıp bakar
 		const bool bUyuyor = !Bakilan && FMath::Sin(T * 0.21) > -0.2;
-		D.Bas = bUyuyor ? FVector(24, 0, 8.5) : FVector(20, 0, 20.5);
-		D.BasEgim = bUyuyor ? -12 : 0;
+		D.Bas = bUyuyor ? FVector(19, 0, 9.5) : FVector(16, 0, 18);
+		D.BasEgim = bUyuyor ? -14 : 0;
 		D.Goz = bUyuyor ? 0 : 1;
-		D.KuyrukKalkik = -12;
-		D.KuyrukYana = 62 + 10 * FMath::Sin(T * 0.9);
+		D.KuyrukKalkik = -20;
+		D.KuyrukYana = 95 + 8 * FMath::Sin(T * 0.9);
 		Gecis = 3.5;
 	}
 	else if (Kedi.Hal == EKediHali::Otur)
 	{
-		D.Kalca = FVector(-9, 0, 8.6);
-		D.Omuz = FVector(4.5, 0, 24 + 0.25 * Nefes);
-		Ayaklar(9, 3, 2, 7);
-		D.Bas = FVector(9.5, 0, 36.5);
-		D.KuyrukKalkik = -14;
+		D.Kalca = FVector(-8, 0, 8.2);
+		D.Omuz = FVector(7, 0, 23 + 0.15 * Nefes);
+		D.Kambur = 14;
+		Ayaklar(10.5, 2.4, -2, 5);
+		D.ArkaBilek = 80;
+		D.Bas = FVector(11, 0, 34);
+		D.KuyrukKalkik = -25;
 		D.KuyrukYana = 55 + 16 * FMath::Sin(T * 1.4);
 		Gecis = 4.5;
 	}
 	else if (Kedi.Hal == EKediHali::Sicra)
 	{
 		const bool bCikiyor = Kedi.Sure > SicramaSuresi * 0.4;
-		D.Kalca = FVector(-13, 0, bCikiyor ? 14 : 24);
-		D.Omuz = FVector(12, 0, bCikiyor ? 31 : 19);
-		Ayaklar(bCikiyor ? 24 : 19, 3.6, bCikiyor ? -28 : -8, 4);
-		for (int32 I = 0; I < 2; ++I) D.Ayak[I].Z = bCikiyor ? 28 : 3;
-		D.Bas = FVector(25, 0, bCikiyor ? 41 : 26);
-		D.BasEgim = bCikiyor ? 25 : -10;
-		D.Kulak = 25;
-		D.KuyrukKalkik = -20;
+		D.Kalca = FVector(-12, 0, bCikiyor ? 14 : 24);
+		D.Omuz = FVector(11, 0, bCikiyor ? 26 : 18);
+		Ayaklar(bCikiyor ? 30 : 18, 2.6, bCikiyor ? -28 : -10, 3);
+		D.OnBilek = bCikiyor ? 125 : 0;
+		for (int32 I = 0; I < 2; ++I) D.Ayak[I].Z = bCikiyor ? 19 : 2;
+		D.Bas = FVector(20, 0, bCikiyor ? 32 : 24);
+		D.BasEgim = bCikiyor ? 14 : -10;
+		D.KuyrukKalkik = -10;
 		Gecis = 18;
 	}
 	else if (Kedi.Hiz > 200)
 	{
 		// Dörtnal: arka ayaklar birlikte iter, ön ayaklar birlikte karşılar, sırt yaylanır
 		const double Yay = FMath::Sin(Kedi.Evre * UE_DOUBLE_TWO_PI);
-		D.Kalca = FVector(-14 + 2.5 * Yay, 0, 20 + 2.5 * Yay);
-		D.Omuz = FVector(13 - 2.5 * Yay, 0, 19 - 2.5 * Yay);
+		D.Kalca = FVector(-10.5 + 1.2 * Yay, 0, 18 + Yay);
+		D.Omuz = FVector(13.5 - 1.2 * Yay, 0, 19 - Yay);
+		D.Kambur = 3 + 9 * Yay;
 		const double Evreler[] = { 0.5, 0.6, 0.0, 0.08 };
 		for (int32 I = 0; I < 4; ++I)
 		{
-			D.Ayak[I] = HayvanSekilleri::Adim(FVector(I < 2 ? 13 : -13, (I % 2 == 0 ? -1 : 1) * 3.6, 1.6), Kedi.Evre + Evreler[I], 34, 8, 0.33);
+			D.Ayak[I] = FHayvanDurusu::Adim(FVector(I < 2 ? 14 : -11, (I % 2 == 0 ? -1 : 1) * 2.4, 0), Kedi.Evre + Evreler[I], 105 * 0.2, 4.5, 0.2);
 		}
-		D.Bas = FVector(26, 0, 25 - 1.5 * Yay);
-		D.Kulak = 38;
-		D.KuyrukKalkik = 12 + 8 * Yay;
+		D.Bas = FVector(21.5, 0, 24 - 1.5 * Yay);
+		D.KuyrukKalkik = 6 + 8 * Yay;
 		Gecis = 30;
 	}
 	else
 	{
 		const double Yuruyus = bKalkti ? FMath::Clamp(Kedi.Hiz / 45, 0.0, 1.0) : 0.0;
-		D.Kalca = FVector(-14, 0, 22 + 0.5 * FMath::Sin(Kedi.Evre * 2 * UE_DOUBLE_TWO_PI) * Yuruyus);
-		D.Omuz = FVector(13, 0, 21.5);
+		// Yürürken biraz alçalır ki bacakları adımın iki ucuna da yetişsin
+		D.Kalca = FVector(-9.6, 0, 20.2 + (0.3 * FMath::Sin(Kedi.Evre * 2 * UE_DOUBLE_TWO_PI) - 1.1) * Yuruyus);
+		D.Omuz = FVector(14.2, 0, 22.5 - 1.7 * Yuruyus);
 		const double Evreler[] = { 0.75, 0.25, 0.0, 0.5 };
 		for (int32 I = 0; I < 4; ++I)
 		{
-			// Evre bir turda 34 cm ilerler; ayak yerdeyken aynı hızla geriye gider, kaymaz
-			const FVector Duran(I < 2 ? 14 : -14, (I % 2 == 0 ? -1 : 1) * 3.4, 1.6);
-			D.Ayak[I] = FMath::Lerp(Duran, HayvanSekilleri::Adim(Duran, Kedi.Evre + Evreler[I], 34 * 0.6, 5, 0.6), Yuruyus);
+			// Evre bir turda 30 cm ilerler; ayak yerdeyken aynı hızla geriye gider, kaymaz
+			const FVector Duran(I < 2 ? 14.6 : FMath::Lerp(-14.5, -12.0, Yuruyus), (I % 2 == 0 ? -1 : 1) * 2.4, 0);
+			D.Ayak[I] = FMath::Lerp(Duran, FHayvanDurusu::Adim(Duran, Kedi.Evre + Evreler[I], 30 * 0.6, 3.6, 0.6), Yuruyus);
 		}
-		D.Bas = FVector(25, 0, 30);
-		D.KuyrukKalkik = 58;
+		D.Bas = FVector(20.3, 0, 26.5);
+		D.KuyrukKalkik = 40;
 		D.KuyrukYana = 12 * FMath::Sin(T * 2);
 		Gecis = 14;
 	}

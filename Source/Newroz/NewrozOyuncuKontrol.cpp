@@ -1,6 +1,7 @@
 #include "NewrozOyuncuKontrol.h"
 
 #include "AnaMenu.h"
+#include "Combat.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/GameInstance.h"
@@ -134,6 +135,8 @@ void ANewrozOyuncuKontrol::MenuyuAc()
 	SetShowMouseCursor(true);
 	FlushPressedKeys();
 	DokunmalariBirak();
+	// Vuruş tuşu basılıyken açıldıysa menü kapanınca çekiç kendiliğinden inmesin
+	if (UCombat* Dovus = GetWorld()->GetSubsystem<UCombat>()) Dovus->Cancel();
 }
 
 void ANewrozOyuncuKontrol::DokunmalariBirak()

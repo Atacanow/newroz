@@ -142,8 +142,6 @@ void ASurYolu::Kur()
 	const FSurPlan& Plan = Surlar->Plan;
 	const int32 N = Plan.OuterWall.Num();
 	const FVector2D Merkez = Plan.Centre();
-	const double KapiBlogu = Plan.GateWidth + 2.0 * SurWall::GatePier;
-	const double KapiKulesi = KapiBlogu / 2.0 + SurWall::GateTowerGap;
 
 	auto KoseYaricapi = [&Plan](int32 i) { return Plan.MajorTowers.Contains(i) ? SurWall::MajorTowerRadius : SurWall::CornerTowerRadius; };
 	auto KoseYuksekligi = [&Plan](int32 i) { return Plan.MajorTowers.Contains(i) ? SurWall::MajorTowerHeight : SurWall::CornerTowerHeight; };
@@ -206,6 +204,8 @@ void ASurYolu::Kur()
 		const int32 b = (e + 1) % N;
 		const bool bKapi = Plan.GateEdges.Contains(e);
 		const double Orta = K.Boy / 2.0;
+		// Her kapının genişliği, yüksekliği ve burçları ayrı
+		const FSurGateLayout Kapi = bKapi ? Plan.GateLayout(e) : FSurGateLayout();
 
 		TArray<FKule> Kuleler;
 		TArray<FAralik> Asilacak;
@@ -235,18 +235,17 @@ void ASurYolu::Kur()
 		{
 			for (const double Yan : { -1.0, 1.0 })
 			{
-				const FKule Kule{ Orta + Yan * KapiKulesi, 0.0, SurWall::GateTowerRadius, SurWall::GateTowerHeight };
+				const FKule Kule{ Orta + Yan * Kapi.Bastion, -Kapi.Build.BastionOffset, Kapi.Build.BastionRadius, Kapi.Build.BastionHeight };
 				KuleEkle(Kule, true);
-				KuleCevresi(K.Nokta(Kule.S, 0.0), Kule.R, Kule.H, { { K.W, K.Ic }, { -K.W, K.Ic } }, 0.0);
+				KuleCevresi(K.Nokta(Kule.S, Kule.D), Kule.R, Kule.H, { { K.W, K.Ic }, { -K.W, K.Ic } }, Kule.D);
 			}
-			// Kapı bloğunun üstü düz ve korkuluksuz: iki kulenin arasında dış kenarına korkuluk
-			const double Yarim = KapiKulesi - SurWall::GateTowerRadius + 0.4;
+			// Kapı bloğunun üstü düz ve korkuluksuz: iki kulenin arasında dış kenarına korkuluk, kulelerin içine 40 cm girer
 			const double DisYanal = -(SurWall::Thickness + SurWall::GatehouseExtraDepth) / 2.0 + KorkulukKalinligi / 2.0 + 0.02;
-			Kutu(Korkuluklar, K.Nokta(Orta, DisYanal), K.Yaw, 2.0 * Yarim, KorkulukKalinligi, SurWall::GatehouseHeight, SurWall::GatehouseHeight + KorkulukBoyu);
+			const double Kiris = FMath::Sqrt(FMath::Max(0.0, FMath::Square(Kapi.Build.BastionRadius) - FMath::Square(DisYanal + Kapi.Build.BastionOffset)));
+			const double Yarim = Kapi.Bastion - Kiris + 0.4;
+			Kutu(Korkuluklar, K.Nokta(Orta, DisYanal), K.Yaw, 2.0 * Yarim, KorkulukKalinligi, Kapi.Build.Height, Kapi.Build.Height + KorkulukBoyu);
 			// Yandaki basamaklardan da atlanmasın: engel kule tepesine kadar
-			Kutu(Engeller, K.Nokta(Orta, DisYanal + KorkulukKalinligi / 2.0), K.Yaw, 2.0 * Yarim, EngelKalinligi, SurWall::GatehouseHeight, SurWall::GateTowerHeight + MazgalPayi + EngelBoyu);
-			const FVector2D Onu = K.Nokta(Orta - KapiKulesi - SurWall::GateTowerRadius - 9.0, (YolDis + YolIc) / 2.0);
-			KapiUstleri.Add(FTransform(FRotator(0.0, K.Yaw, 0.0), FVector(Onu.X * 100.0, Onu.Y * 100.0, (SurWall::Height + 2.5) * 100.0)));
+			Kutu(Engeller, K.Nokta(Orta, DisYanal + KorkulukKalinligi / 2.0), K.Yaw, 2.0 * Yarim, EngelKalinligi, Kapi.Build.Height, Kapi.Build.BastionHeight + MazgalPayi + EngelBoyu);
 		}
 		else
 		{
@@ -268,7 +267,7 @@ void ASurYolu::Kur()
 		{
 			return Kuleler.FindByPredicate([S, D](const FKule& Kule) { return FMath::Square(S - Kule.S) + FMath::Square(D - Kule.D) < FMath::Square(Kule.R - MazgalIc); });
 		};
-		auto KapiUstu = [&](double S) { return bKapi && FMath::Abs(S - Orta) < KapiBlogu / 2.0; };
+		auto KapiUstu = [&](double S) { return bKapi && FMath::Abs(S - Orta) < Kapi.Block / 2.0; };
 
 		// Yol 40 cm'lik dilimler halinde: her dilim, aşılacak yerlere basamak basamak yaklaşacak kadar yüksek
 		const int32 Dilim = FMath::CeilToInt32(K.Boy / Genislik);
@@ -281,7 +280,7 @@ void ASurYolu::Kur()
 		{
 			const double S = (i + 0.5) * DilimBoyu;
 			double Zemin = SurWall::Height;
-			if (KapiUstu(S)) Zemin = SurWall::GatehouseHeight;
+			if (KapiUstu(S)) Zemin = Kapi.Build.Height;
 			if (const FKule* Kule = KuleTepesi(S, (YolDis + YolIc) / 2.0)) Zemin = FMath::Max(Zemin, Kule->H);
 			double Y = Zemin;
 			for (const FAralik& A : Asilacak)
@@ -291,6 +290,14 @@ void ASurYolu::Kur()
 			}
 			Yukseklik[i] = Y;
 			Zeminde[i] = Y < Zemin + 0.01;
+		}
+		if (bKapi)
+		{
+			// Köşe burcu ile kapı burcunun ortası
+			const double S = (KoseYaricapi(e) + Orta - Kapi.Bastion - Kapi.Build.BastionRadius) / 2.0;
+			const FVector2D Onu = K.Nokta(S, (YolDis + YolIc) / 2.0);
+			const double Y = Yukseklik[FMath::Clamp(FMath::FloorToInt32(S / DilimBoyu), 0, Dilim - 1)];
+			KapiUstleri.Add(FTransform(FRotator(0.0, K.Yaw, 0.0), FVector(Onu.X * 100.0, Onu.Y * 100.0, (Y + 1.5) * 100.0)));
 		}
 
 		// Aynı yükseklikteki komşu dilimler tek kutu
@@ -349,8 +356,12 @@ void ASurYolu::Kur()
 			const double Bas = FMath::Min(D.S, Alt), Son = FMath::Max(D.S, Alt);
 			// Kulelerin dibi gövdelerinden geniş; merdivenin ayağında yürüyecek yer kalsın
 			if (Bas < KoseYaricapi(D.Kenar) * SurWall::TowerFootScale + 2.0 || Son > K.Boy - KoseYaricapi((D.Kenar + 1) % N) * SurWall::TowerFootScale - 2.0) continue;
-			const double KapiYani = KapiKulesi + SurWall::GateTowerRadius * SurWall::TowerFootScale + 2.0;
-			if (Plan.GateEdges.Contains(D.Kenar) && Son > K.Boy / 2.0 - KapiYani && Bas < K.Boy / 2.0 + KapiYani) continue;
+			if (Plan.GateEdges.Contains(D.Kenar))
+			{
+				const FSurGateLayout Kapi = Plan.GateLayout(D.Kenar);
+				const double KapiYani = Kapi.Bastion + Kapi.Build.BastionRadius * SurWall::TowerFootScale + 2.0;
+				if (Son > K.Boy / 2.0 - KapiYani && Bas < K.Boy / 2.0 + KapiYani) continue;
+			}
 			const FVector2D Yer = K.Nokta((Bas + Son) / 2.0, 0.0);
 			if (Konanlar.ContainsByPredicate([&](const FVector2D& O) { return FVector2D::Distance(O, Yer) < 2.0 * MerdivenBoyu; })) continue;
 			const double Uzaklik = FVector2D::Distance(K.Nokta(D.S, 0.0), Plan.OuterWall[t]);

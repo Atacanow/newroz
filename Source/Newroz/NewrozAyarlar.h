@@ -17,6 +17,7 @@ enum class ETusEylemi : uint8
 	Zipla,
 	Yuvarlan,
 	Vur,
+	Savun,
 	Halay,
 	Etkilesim,
 	Sayi UMETA(Hidden)

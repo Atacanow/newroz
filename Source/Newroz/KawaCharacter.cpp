@@ -1,4 +1,5 @@
 ﻿#include "KawaCharacter.h"
+#include "Combat.h"
 
 #include "Camera/CameraComponent.h"
 #include "Engine/LocalPlayer.h"
@@ -72,6 +73,7 @@ void AKawaCharacter::TuslariHazirla()
 	KosmaEylemi = Eylem(TEXT("Kosma"), EInputActionValueType::Boolean);
 	YuvarlanmaEylemi = Eylem(TEXT("Yuvarlanma"), EInputActionValueType::Boolean);
 	VurusEylemi = Eylem(TEXT("Vurus"), EInputActionValueType::Boolean);
+	SavunmaEylemi = Eylem(TEXT("Savunma"), EInputActionValueType::Boolean);
 	HalayEylemi = Eylem(TEXT("Halay"), EInputActionValueType::Boolean);
 	EtkilesimEylemi = Eylem(TEXT("Etkilesim"), EInputActionValueType::Boolean);
 	GorevEylemi = Eylem(TEXT("Gorev"), EInputActionValueType::Boolean);
@@ -107,6 +109,7 @@ UInputMappingContext* AKawaCharacter::EslemeleriKur()
 	Esleme->MapKey(KosmaEylemi, Tus(ETusEylemi::Kos));
 	Esleme->MapKey(YuvarlanmaEylemi, Tus(ETusEylemi::Yuvarlan));
 	Esleme->MapKey(VurusEylemi, Tus(ETusEylemi::Vur));
+	Esleme->MapKey(SavunmaEylemi, Tus(ETusEylemi::Savun));
 	Esleme->MapKey(HalayEylemi, Tus(ETusEylemi::Halay));
 	Esleme->MapKey(EtkilesimEylemi, Tus(ETusEylemi::Etkilesim));
 	// Görev listesi sabit tuşta (J); ayarlardan atanamaz
@@ -128,6 +131,7 @@ UInputMappingContext* AKawaCharacter::EslemeleriKur()
 	Esleme->MapKey(KosmaEylemi, EKeys::Gamepad_LeftThumbstick);
 	Esleme->MapKey(YuvarlanmaEylemi, EKeys::Gamepad_FaceButton_Right);
 	Esleme->MapKey(VurusEylemi, EKeys::Gamepad_FaceButton_Left);
+	Esleme->MapKey(SavunmaEylemi, EKeys::Gamepad_LeftTrigger);
 	Esleme->MapKey(EtkilesimEylemi, EKeys::Gamepad_FaceButton_Top);
 	Esleme->MapKey(HalayEylemi, EKeys::Gamepad_DPad_Up);
 	Esleme->MapKey(GorevEylemi, EKeys::Gamepad_DPad_Down);
@@ -148,8 +152,9 @@ void AKawaCharacter::TuslariYenile()
 	if (bAcikti) Girdi->RemoveMappingContext(Tuslar);
 	Tuslar = EslemeleriKur();
 	if (bAcikti) Girdi->AddMappingContext(Tuslar, 0);
-	// Koşu tuşu değişirken basılıysa koşu takılı kalmasın
+	// Koşu ya da savunma tuşu değişirken basılıysa takılı kalmasın
 	KosmayiBirak();
+	Savun(false);
 }
 
 void AKawaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -166,7 +171,11 @@ void AKawaCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 		Girdi->BindAction(KosmaEylemi, ETriggerEvent::Started, this, &AKawaCharacter::KosmayaBasla);
 		Girdi->BindAction(KosmaEylemi, ETriggerEvent::Completed, this, &AKawaCharacter::KosmayiBirak);
 		Girdi->BindAction(YuvarlanmaEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Yuvarlan);
-		Girdi->BindAction(VurusEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Vur);
+		// A short press is a light strike, a held one a heavy strike: UCombat tells them apart
+		Girdi->BindAction(VurusEylemi, ETriggerEvent::Started, this, &AKawaCharacter::VurusBasti);
+		Girdi->BindAction(VurusEylemi, ETriggerEvent::Completed, this, &AKawaCharacter::VurusBirakti);
+		Girdi->BindAction(SavunmaEylemi, ETriggerEvent::Started, this, &AKawaCharacter::SavunmaBasti);
+		Girdi->BindAction(SavunmaEylemi, ETriggerEvent::Completed, this, &AKawaCharacter::SavunmaBirakti);
 		Girdi->BindAction(HalayEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Halay);
 		Girdi->BindAction(EtkilesimEylemi, ETriggerEvent::Started, this, &AKawaCharacter::Etkiles);
 		Girdi->BindAction(GorevEylemi, ETriggerEvent::Started, this, &AKawaCharacter::GorevListesi);
@@ -196,12 +205,37 @@ void AKawaCharacter::Bak(const FInputActionValue& Deger)
 
 void AKawaCharacter::KosmayaBasla()
 {
-	GetCharacterMovement()->MaxWalkSpeed = KosmaHizi;
+	bKosuyor = true;
+	HiziAyarla();
+}
+
+void AKawaCharacter::Savun(bool bKaldir)
+{
+	bSavunuyor = bKaldir;
+	HiziAyarla();
+}
+
+void AKawaCharacter::HiziAyarla()
+{
+	// The guard and the run key are held and let go in any order: his pace follows what is held now
+	GetCharacterMovement()->MaxWalkSpeed = bSavunuyor ? YurumeHizi * 0.45f : bKosuyor ? KosmaHizi : YurumeHizi;
+}
+
+void AKawaCharacter::VurusBasti()
+{
+	if (UCombat* Fight = GetWorld()->GetSubsystem<UCombat>()) Fight->Press();
+	else Vur();
+}
+
+void AKawaCharacter::VurusBirakti()
+{
+	if (UCombat* Fight = GetWorld()->GetSubsystem<UCombat>()) Fight->Release();
 }
 
 void AKawaCharacter::KosmayiBirak()
 {
-	GetCharacterMovement()->MaxWalkSpeed = YurumeHizi;
+	bKosuyor = false;
+	HiziAyarla();
 }
 
 void AKawaCharacter::Zipla()
@@ -218,6 +252,7 @@ void AKawaCharacter::Yuvarlan()
 	SetActorRotation(Yon.Rotation());
 	LaunchCharacter(Yon * 750.f, true, false);
 	TekSeferlik(TEXT("Roll"), 1.2f);
+	if (UCombat* Fight = GetWorld()->GetSubsystem<UCombat>()) Fight->Rolled();
 }
 
 void AKawaCharacter::Vur()
@@ -336,6 +371,8 @@ void AKawaCharacter::TuslariAc(bool bAcik)
 	{
 		Girdi->RemoveMappingContext(Tuslar);
 		// Kapatılırken basılı kalan koşu bırakılsın
+		Savun(false);
+		if (UCombat* Fight = GetWorld()->GetSubsystem<UCombat>()) Fight->Cancel();
 		KosmayiBirak();
 	}
 }

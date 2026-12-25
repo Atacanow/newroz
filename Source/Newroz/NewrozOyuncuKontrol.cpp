@@ -3,12 +3,17 @@
 #include "AnaMenu.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "GorevYoneticisi.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "Inventory.h"
 #include "HAL/IConsoleManager.h"
 #include "KawaCharacter.h"
 #include "NewrozAyarlar.h"
+#include "PlaceCards.h"
 
 namespace
 {
@@ -65,10 +70,36 @@ void ANewrozOyuncuKontrol::SetupInputComponent()
 
 void ANewrozOyuncuKontrol::MenuTusu()
 {
-	if (!MenuAcik())
+	if (!MenuAcik() && !BaskaEkranKapandi())
 	{
 		MenuyuAc();
 	}
+}
+
+bool ANewrozOyuncuKontrol::BaskaEkranKapandi()
+{
+	// Film, örs ve tavla kamerayı başka yere alır; Esc'yi kendileri işler ya da atlar
+	if (GetPawn() && GetViewTarget() != GetPawn()) return true;
+
+	UInventoryScreen* Canta = GetWorld()->GetSubsystem<UInventoryScreen>();
+	if (Canta && Canta->IsOpen())
+	{
+		Canta->Toggle();
+		return true;
+	}
+	UPlaceCards* Kartlar = GetWorld()->GetSubsystem<UPlaceCards>();
+	if (Kartlar && Kartlar->IsOpen())
+	{
+		Kartlar->Toggle();
+		return true;
+	}
+	UGorevYoneticisi* Gorevler = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGorevYoneticisi>() : nullptr;
+	if (Gorevler && Gorevler->ListeAcik())
+	{
+		Gorevler->ListeyiAcKapat();
+		return true;
+	}
+	return false;
 }
 
 bool ANewrozOyuncuKontrol::MenuAcik() const

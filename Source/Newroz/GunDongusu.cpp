@@ -146,14 +146,15 @@ void UGunDongusu::FenerleriKoy(UWorld& Dunya)
 		return;
 	}
 
-	// Kapılar: kapının 6 m içine, şehrin ortasına (Dört Yol) doğru
+	// Kapılar: kapının 6 m içine, şehrin ortasına (Dört Yol) doğru; direk geçişin ortasında durmasın diye 4 m yana
 	const TSharedPtr<FJsonObject>* HaritaYerleri = nullptr;
 	const TSharedPtr<FJsonObject>* DortYol = nullptr;
 	const FVector Orta = Harita->TryGetObjectField(TEXT("yerler"), HaritaYerleri) && (*HaritaYerleri)->TryGetObjectField(TEXT("dortYol"), DortYol)
 		? Konum(*DortYol) : FVector::ZeroVector;
 	auto KapiyaKoy = [&Yerler, &Orta](const FVector& Kapi)
 	{
-		Yerler.Add(Kapi + (Orta - Kapi).GetSafeNormal2D() * 600.f);
+		const FVector Iceri = (Orta - Kapi).GetSafeNormal2D();
+		Yerler.Add(Kapi + Iceri * 600.f + FVector(-Iceri.Y, Iceri.X, 0.f) * 400.f);
 	};
 	const TArray<TSharedPtr<FJsonValue>>* Kapilar = nullptr;
 	if (Harita->TryGetArrayField(TEXT("kapilar"), Kapilar))

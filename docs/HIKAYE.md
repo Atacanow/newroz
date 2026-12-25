@@ -45,6 +45,13 @@ Bunlar ilk bölümün, yani Kawa ile Dehak'ın parçaları.
 | 7 | Dehak'ın Sonu | İçkale Sarayı | Kawa sarayın önünde Dehak'ı çekiciyle yere serer; mangallar söner. |
 | 8 | Newroz | Dört Yol, burçlar, köprü, dağlar | Gün doğarken Keçi Burcu'ndan dağlara kadar 44 ateş yanar; halk halay çeker. |
 
+### Altı arkadaş ve altı söz
+
+Taş kapıdan altı arkadaş geçer; beşi Amed'de uyanır, biri Dehak'ın elindedir. Yolda her biri bir söz verir, söz tutulunca Kawa'nın çekicine bir kıvılcım düşer.
+Beş kıvılcım tamam olunca taş kapı yeniden açılır ve Zerzevan'daki yer altı tapınağına çıkar; çekiç orada kutsanır. Son savaşta kayıp arkadaş kurtulunca altıncı kıvılcım yanar, gün doğarken çekiç Newroz ateşi gibi parlar. *(uyarlama)*
+
+Mitra'nın çekici kutsaması bizim uyarlamamızdır. Zerzevan'daki tapınak gerçektir ama Roma dönemindendir; oyundaki oda birebir kopyası değildir. Newroz'un kökeninin Mitra olduğunu söylemiyoruz, bunun kaynağını bulamadık.
+
 ## Mekân: Diyarbakır Sur İçi
 
 Oyun haritası gerçek kente sadık, ama ölçeği sıkıştırılmıştır. Gerçek surların çevresi ~5,5 km; oyunda ~1,2 km.
@@ -136,6 +143,7 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Avlulu, eyvanlı bazalt evler | ❓ | |
 | On Gözlü Köprü (1065), Gazi Köşkü, Kırklar Dağı | ❓ | Köprünün tarihi için kaynak bekleniyor |
 | Şahmaran Kuyusu | 🎭 | Kurgusal |
+| Zerzevan'daki yer altı tapınağı | ✅ 🎭 | Tapınak gerçek, Roma döneminden [5]; oyundaki oda, taş kapıyla gidilmesi ve çekicin orada kutsanması uyarlama |
 | El-Cezerî'nin Fil Saati | ✅ 🎭 | Saat kitapta anlatılır [4]; İçkale'de durması ve modelin ayrıntıları uyarlama |
 
 ### Karakterler
@@ -155,6 +163,7 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Sîmir | ❓ | *(ileride)* |
 | Dêw | ❓ 🎭 | Dêw'ler halk anlatılarında geçer; Dehak'ın muhafızı olmaları uyarlama |
 | Amed Halkı | 🎭 | Oyun için genel bir topluluk |
+| Altı arkadaş, sözleri ve kıvılcımlar | 🎭 | Oyun için yazıldı |
 
 ## Kaynaklar ve Uyarlamalar
 
@@ -162,6 +171,31 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 2. Firdevsi, *Şehname* (yaklaşık 1010), Zahhak ve Kaveh bölümü.
 3. Şerefxanê Bedlîsî, *Şerefname* (1597).
 4. El-Cezerî, *el-Câmi' beyne'l-ilm ve'l-amel en-nâfi' fî sınâati'l-hiyel* (1206).
+5. Dicle Üniversitesi, "Zerzevan Kalesi Kazısı", https://www.dicle.edu.tr/tr/birimler/arkeolojik-kazilarimiz/sayfalar/zerzevan-kalesi-kazisi-9937
+
+### The four gates
+
+How each gate is built in the game (`Veri/harita.json` → `kapilar[].yapi`) and what it rests on:
+
+| Gate | In the game | Source |
+|---|---|---|
+| Dağ Kapı (Harput Kapısı) | One arch between two round bastions, half columns and a moulding around the portal, an inscription band over the door and on the eastern bastion, a relief panel on each side | Rebuilt in 909 under the Abbasid caliph al-Muqtadir; his inscriptions are over the gate and on the eastern bastion, with animal reliefs east and west of it (5, 6) |
+| Mardin Kapı (Tel Kapı) | The same plan as Dağ Kapı with slightly smaller bastions | Rebuilt in the same year, "similar in plan and decoration" to the Harput gate (6) |
+| Urfa Kapı (Rum Kapısı) | A large arch with a small square-headed door on each side, between two 20 m towers, a relief panel on each side | Three passages between two 20 m towers; Artuqid work of 1183-84, with an eagle and a lion and bull in its niches (5, 7) |
+| Yeni Kapı (Dicle Kapısı) | The plainest: one smaller arch and two small towers | The sources only say that it leads down to the Tigris valley by a ramp (5). **Its plain look is our reading, not sourced.** |
+
+The relief panels are blank slabs: no animal is modelled yet. The door leaves are wood on every gate.
+
+5. Columbia University, Media Center for Art History, "Diyarbakır City Walls, Gates & Towers", https://mcid.mcah.columbia.edu/node/87371
+6. Archnet, "Diyarbakır Surları", https://archnet.org/sites/3600
+7. KÜRE Ansiklopedi, "Diyarbakır Surları", https://kureansiklopedi.com/en/detay/diyarbakir-surlari
+
+### Ulu Cami
+
+What the game builds and what it rests on: the prayer hall on the south side of the court, much wider than it is deep, with a raised central hall; columns with Corinthian capitals on the east and west court fronts; the square minaret against the hall's south wall; dated inscription bands on the fronts; a fountain in the court (8, 9). The capitals are plain blocks and the inscriptions plain bands: nothing is carved. The hall can be entered: three aisles on stone piers in each wing, the raised central hall with its timber beams (8), and the mihrab and minbar on the qibla wall, whose forms are ours.
+
+8. Wikipedia, "Great Mosque of Diyarbakır", https://en.wikipedia.org/wiki/Great_Mosque_of_Diyarbak%C4%B1r
+9. Archnet, "Diyarbakır Ulu Camii", https://archnet.org/sites/1927
 
 Notlar:
 

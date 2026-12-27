@@ -17,11 +17,17 @@ class NEWROZ_API ANewrozHUD : public AHUD
 
 public:
 	virtual void DrawHUD() override;
-	/** Telefonda görev kutusuna dokununca görev listesi açılır. */
+	/** Dokunma kutuları (telefon) ve harita açıkken fare: görev kutusu, Etkileşim düğmesi, harita düğmesi ve kapılar. */
 	virtual void NotifyHitBoxClick(FName BoxName) override;
+
+	/** Harita açıkken ekranda bir yere tıklandı/dokunuldu: altında bir kapı ya da düğme varsa çalıştırır. */
+	bool Tikla(const FVector2D& Konum);
 
 	/** Bu oyuncunun fotoğraf modu (P). */
 	AFotografModu* GetFotografModu() const { return Foto; }
+
+	/** Fotoğraf modu ya da harita bütün ekranı kaplıyor: can, çanta, tarihçe kartı gibi öbür paneller gizlenir. */
+	bool EkraniKapliyor() const;
 
 protected:
 	virtual void BeginPlay() override;
@@ -33,6 +39,13 @@ private:
 	/** Fotoğraf modunda ayarlar paneli ve çekim bildirimi. */
 	void FotoPaneli(float Olcek);
 	void Kutu(float X, float Y, float G, float Y2, const FLinearColor& Renk);
+	/** Bu karede çizilen tıklanabilir alanlar (harita satırları, kapılar, düğmeler). */
+	TArray<TPair<FBox2D, FName>> Tiklanabilir;
+	void Alan(const FVector2D& Yer, const FVector2D& Boyut, FName Ad);
+	/** Hızlı seyahat haritası (M): sur, İçkale, Dicle, Kawa ve kapılar; yanda kapı listesi. */
+	void HaritayiCiz(class UHizliSeyahat& Seyahat, float Olcek);
+	/** Kapı açıldı, kilitli, yolda... (YOrani: ekranın neresinde). */
+	void SeyahatBildirimi(const UHizliSeyahat& Seyahat, float YOrani, float Olcek);
 	void Yaz(const FString& Metin, float X, float Y, const FLinearColor& Renk, UFont* Yazi, float Olcek, bool bOrtala);
 	/** Metni verilen genişliğe sığacak satırlara böler. */
 	TArray<FString> Sar(const FString& Metin, UFont* Yazi, float Olcek, float Genislik) const;

@@ -1,5 +1,5 @@
 {
-  "aciklama": "Açılış uçuşu ve jenerik. yer/bak: hikaye.json'daki yer kimliği (kawa: oyuncunun yeri), uzak/bakUzak: oradan metre olarak x, y (yukarı), z. sure: sıradaki durağa kaç saniyede varılır.",
+  "aciklama": "Açılış uçuşu ve jenerik. yer/bak: hikaye.json'daki yer kimliği (kawa: oyuncunun yeri), uzak/bakUzak: oradan metre olarak x, y (yukarı), z. sure: sıradaki durağa kaç saniyede varılır. acilisSozu: açılıştan sonra siyah zeminde görünen söz ve kaç saniye kalacağı.",
   "acilis": [
     { "yer": "kopru", "uzak": [10, 34, 120], "bak": "kopru", "sure": 3.5, "yazi": "Dicle ile Fırat’ın arasında eski bir ülke: Mezopotamya." },
     { "yer": "kopru", "uzak": [5, 32, 100], "bak": "kopru", "bakUzak": [0, 0, -30], "sure": 3.5, "yazi": "Onlarca halk bu iki nehrin suyuyla büyüdü." },
@@ -25,6 +25,11 @@
       { "bas": 5700, "hiz": 60, "sure": 8.5, "cirpma": [0.9, 0.1], "kamera": [[-15, 4, 7], [-46, 9, 3]], "bak": [[8, 0, 0], [30, 2, 0]] }
     ]
   },
+  "acilisSozu": {
+    "yazi": "Ziman awêneya mirov e, dema awêne şikestî be mirov xwe nas nake.",
+    "anlam": "Dil insanın aynasıdır; ayna kırılınca insan kendini tanıyamaz.",
+    "sure": 7
+  },
   "jenerikKamera": [
     { "yer": "keciBurcu", "uzak": [30, 24, 34], "bak": "keciBurcu", "bakUzak": [0, 12, 0], "sure": 10 },
     { "yer": "keciBurcu", "uzak": [-30, 28, 40], "bak": "keciBurcu", "bakUzak": [0, 12, 0], "sure": 10 },
@@ -35,6 +40,7 @@
     { "baslik": "BİR HAPPY HACKING SPACE OYUNU", "satirlar": ["github.com/HappyHackingSpace/newroz"] },
     { "baslik": "KATKIDA BULUNANLAR", "isimler": true },
     { "baslik": "KARAKTER MODELLERİ", "satirlar": ["Quaternius (CC0)"] },
+    { "baslik": "HAYVAN MODELLERİ", "satirlar": ["Kedi: guillaume bolis (CC BY 4.0)", "Eşek: vinish.dev (CC BY 4.0)"] },
     { "baslik": "DOKULAR", "satirlar": ["Poly Haven (CC0)", "Rob Tuytel", "Amal Kumar"] },
     { "baslik": "MOTOR", "satirlar": ["Unreal Engine"] },
     { "baslik": "TEŞEKKÜRLER", "satirlar": ["Bu efsaneyi bugüne taşıyan dengbêjlere", "ve Diyarbakır’a"] }

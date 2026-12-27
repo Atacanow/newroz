@@ -259,7 +259,7 @@ void UCombat::Tick(float DeltaTime)
 	}
 	const APlayerController* Player = Cast<APlayerController>(Smith->GetController());
 	const ANewrozHUD* Hud = Player ? Cast<ANewrozHUD>(Player->GetHUD()) : nullptr;
-	bHidden = Hud && Hud->GetFotografModu() && Hud->GetFotografModu()->Acik();
+	bHidden = Hud && Hud->EkraniKapliyor();
 
 	if (HeldFor >= 0.f)
 	{

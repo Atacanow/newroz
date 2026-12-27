@@ -4,7 +4,45 @@ Türkçe · [Kurmancî](README.kmr.md)
 
 **Newroz**, [Happy Hacking Space](https://github.com/HappyHackingSpace) topluluğunun bilgisayar ve telefon için açık kaynak 3D oyunudur.
 Oyun Mezopotamya'da, **Diyarbakır Sur İçi**'nde, kara bazalt surların içinde geçer ve **Demirci Kawa ile zalim Dehak** efsanesini anlatır.
-Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) ([yaşayan belge #70](https://github.com/HappyHackingSpace/newroz/issues/70)) · Oyunun vizyonu: [docs/NOTLAR.md](docs/NOTLAR.md) · Katkı için görevler: [docs/GOREVLER.md](docs/GOREVLER.md)
+Hikâye, mekân ve karakterler: [docs/HIKAYE.md](docs/HIKAYE.md) ([yaşayan belge #70](https://github.com/HappyHackingSpace/newroz/issues/70)) · Oyunun vizyonu: [docs/NOTLAR.md](docs/NOTLAR.md) · Katkı için görevler: [docs/GOREVLER.md](docs/GOREVLER.md) · Paketleme: [docs/PAKETLEME.md](docs/PAKETLEME.md)
+
+<p align="center">
+  <img src="docs/gorseller/tanitim.webp" width="800" alt="Oyundan kısa görüntüler: Dicle, surlar, sur kapısı, demirhanenin önünde yürüyen Kawa, çarşıda bir satıcı ve eşeği, sancak ve Newroz ateşi">
+</p>
+
+## Oyundan görüntüler
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/gorseller/surlar.webp" alt="Gün batımında surlar ve ardında Sur İçi"><br>Gün batımında surlar</td>
+    <td width="50%"><img src="docs/gorseller/dicle.webp" alt="Sabah güneşinde parlayan Dicle ve uzakta surlar"><br>Sabah Dicle</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/gorseller/demirhane.webp" alt="Demirhanenin önünde yürüyen Kawa"><br>Kawa, demirhanenin önünde</td>
+    <td width="50%"><img src="docs/gorseller/sancak.webp" alt="Sancağı sırtında taşıyan Kawa"><br>Kawa sancağı taşıyor</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/gorseller/carsi.webp" alt="Çarşıda yüklü eşeğini çeken satıcı"><br>Çarşıda satıcı ve eşeği</td>
+    <td width="50%"><img src="docs/gorseller/newroz-atesi.webp" alt="Keçi Burcu'nda yanan ateşin çevresinde toplanan halk"><br>Keçi Burcu'nda Newroz ateşi</td>
+  </tr>
+</table>
+
+<sub>Görüntüler oyunun yapım aşamasındaki sürümünden. Sancak ile satıcı ve eşeği henüz incelemede, `main`'i açtığında göremeyebilirsin.</sub>
+
+## Oyunda neler var?
+
+- **Sur İçi:** Bazalt surlar, burçlar ve kapılar gerçek kentin planından, ölçeği küçültülerek yerleştirildi. İçinde avlulu evler, çarşı tezgâhları ve gezilebilen Ulu Cami, dışarıda akan Dicle, bahar çayırları, ufukta Karacadağ ve Toroslar var.
+- **Yedi görev:** Bakırcılar Çarşısı'nda Deri Ustası'yla buluşmaktan Keçi Burcu'nda Newroz ateşini yakmaya, oradan Hevsel'e ve İçkale'ye.
+- **Dövüş ve son savaş:** İçkale'nin önünde nöbet tutan dêw'lere çekiçle hafif ve ağır vuruş, savunma, yuvarlanma. Yanında seninle dövüşen bir yoldaş var, sonunda Dehak'la karşılaşıyorsun.
+- **Newroz ateşi ve halay:** Ateşi yakınca halk çevresinde toplanıp halaya duruyor, sen de katılabiliyorsun.
+- **Dört Yol'da şenlik:** Yemek tezgâhları, davulcu ve üstünden atlanan küçük Newroz ateşleri.
+- **Tavla:** Halktan biriyle masaya oturup tam kurallı tavla oynayabiliyorsun.
+- **Yaşayan sokaklar:** Dolaşan ve konuşan halk, yaklaşınca havalanan güvercinler, değişen hava.
+- **Sinematikler:** Mezopotamya'dan Amed'e inen açılış uçuşu, Kawa'nın oğullarını anlatan geri dönüş bölümü ve bitiş jeneriği.
+- **Fotoğraf modu:** Zamanı durdur, kamerayı serbest bırak, filtre seç, çek.
+- **Telefonda dokunmatik kontroller:** Ekran düğmeleri ve sürükleyerek bakma.
+
+Şu an Kawa'yı oynuyoruz. Hikâyenin ileride nereye gideceği [docs/HIKAYE.md](docs/HIKAYE.md)'de.
 
 > 🔁 **Unreal Engine'e geçtik.** Oyun artık Unreal Engine 5 ile yapılıyor. İlk sürüm Three.js ile tarayıcıda çalışan bir prototipti; o sürümün kodu [`web-surum`](https://github.com/HappyHackingSpace/newroz/tree/web-surum) dalında ve [`web-son-surum`](https://github.com/HappyHackingSpace/newroz/releases/tag/web-son-surum) etiketinde duruyor.
 
@@ -42,13 +80,20 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Halay çek | `H` | Yön tuşu yukarı | |
 | Halayda adım (yanan ateşin yanında) | Yön tuşları: sol, yukarı (vur), sağ | `LT`, `LB`, `RT` | Ekrandaki SOL / VUR / SAĞ |
 | Demir döv (Demirhane'deki örste, etkileşimden sonra) | Sol tık / `Boşluk` | X / □ ya da A / ✕ | Ekrana dokun |
-| Görev listesi | `J` | Yön tuşu aşağı | Görev kutusuna dokun |
+| Görevler, başarımlar (sırayla açılır, sonra kapanır) | `J` | Yön tuşu aşağı | Görev kutusuna dokun |
 | Tarihçe kartı (kaynağı olan yerlerde) | `B` | Yön tuşu sol | Tarihçe yazısına dokun |
 | Çanta (envanter) | `I` | Sağ omuz tuşu (RB / R1) | Çanta düğmesine dokun |
+| Harita, hızlı seyahat | `M` | Yön tuşu sağ | Sol üstteki **Harita** düğmesi |
 | Fotoğraf modu | `P` | Görünüm (Geri) tuşu | |
 | Menü (ayarlar, tuş atama) | `Esc` | Menü (Start) tuşu | Sol üstteki **Menü** düğmesi ya da Android'in geri tuşu |
 
 Ekrandaki tuş ipuçları kullanılan aygıta göre değişir: oyun kolunda bir tuşa basınca ya da çubuğu itince kol tuşlarını (Xbox harfleriyle: A, B, X, Y), klavye ya da fareye dönünce klavye tuşlarını gösterir.
+
+Dört ana kapı ve İçkale Kapısı, yürüyerek gidilince hızlı seyahat noktası olarak açılır (kaydedilir). Haritada açık bir kapıyı seçip `E` ile (ya da tıklayarak) oraya gidilir; gidilmemiş kapılar kilitli görünür. Peşinde dêw varken, halayda ve tapınakta hızlı seyahat kapalıdır.
+
+### Başarımlar
+
+Sur İçi'ni gezerek, görevleri bitirerek, Newroz ateşini yakarak ve halay çekerek 10 başarım kazanılır. Gezilen yerler ve kazanılanlar `Saved/SaveGames/Basarimlar.sav` dosyasına kaydedilir. Liste `Source/Newroz/Basarimlar.cpp` içindeki `ListeyiKur()`'da; yeni bir gezme başarımı için yerin `Veri/hikaye.json`'daki kimliğini yazmak yeter.
 
 ### Fotoğraf modu
 
@@ -70,6 +115,14 @@ Ekrandaki tuş ipuçları kullanılan aygıta göre değişir: oyun kolunda bir 
 | Paneli gizle | `H` | X / □ |
 | Sıfırla | `R` | |
 | Çık | `P` ya da `Esc` | B / ○ ya da Menü (Start) tuşu |
+
+### Sur üstü
+
+Surların üstünde yürünebilir: Keçi, Yedi Kardeş ve Evli Beden burçlarının ve iki burcun daha yakınında, sur içinden sur üstüne çıkan taş merdivenler var. Yol köşe burçlarının tepesine çıkar, ara kuleleri ve kapıları basamaklarla aşar; dış kenardan düşülmez, sur içine doğru ise atlanabilir. İçkale'de Artuklu Sarayı surun üstüne oturduğu için yol yalnız orada kesilir.
+
+### Gece ve gündüz
+
+Oyunda zaman akar: bir gün varsayılan olarak 20 dakika sürer, oyun sabah 10'da başlar. Akşam kapılardaki ve önemli yerlerdeki fenerler yanar, gece ay ışığı vardır. Gün uzunluğu `Config/DefaultGame.ini` → `[/Script/Newroz.GunDongusu]` ile, oyunda da konsoldan `newroz.GunUzunlugu <dakika>` (0: saat durur) ve `newroz.Saat <saat>` ile değiştirilir.
 
 ### Errands
 

@@ -167,7 +167,7 @@ void UFireJumps::Tick(float DeltaTime)
 	}
 	const APlayerController* Player = Cast<APlayerController>(Kawa->GetController());
 	const ANewrozHUD* Hud = Player ? Cast<ANewrozHUD>(Player->GetHUD()) : nullptr;
-	bHidden = Hud && Hud->GetFotografModu() && Hud->GetFotografModu()->Acik();
+	bHidden = Hud && Hud->EkraniKapliyor();
 
 	const bool bFalling = Kawa->GetCharacterMovement()->IsFalling();
 	const FVector Here = Kawa->GetActorLocation();

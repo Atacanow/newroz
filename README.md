@@ -80,7 +80,7 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Halay çek | `H` | Yön tuşu yukarı | |
 | Halayda adım (yanan ateşin yanında) | Yön tuşları: sol, yukarı (vur), sağ | `LT`, `LB`, `RT` | Ekrandaki SOL / VUR / SAĞ |
 | Demir döv (Demirhane'deki örste, etkileşimden sonra) | Sol tık / `Boşluk` | X / □ ya da A / ✕ | Ekrana dokun |
-| Görev listesi | `J` | Yön tuşu aşağı | Görev kutusuna dokun |
+| Görevler, başarımlar (sırayla açılır, sonra kapanır) | `J` | Yön tuşu aşağı | Görev kutusuna dokun |
 | Tarihçe kartı (kaynağı olan yerlerde) | `B` | Yön tuşu sol | Tarihçe yazısına dokun |
 | Çanta (envanter) | `I` | Sağ omuz tuşu (RB / R1) | Çanta düğmesine dokun |
 | Harita, hızlı seyahat | `M` | Yön tuşu sağ | Sol üstteki **Harita** düğmesi |
@@ -89,6 +89,10 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 Ekrandaki tuş ipuçları kullanılan aygıta göre değişir: oyun kolunda bir tuşa basınca ya da çubuğu itince kol tuşlarını (Xbox harfleriyle: A, B, X, Y), klavye ya da fareye dönünce klavye tuşlarını gösterir.
 
 Dört ana kapı ve İçkale Kapısı, yürüyerek gidilince hızlı seyahat noktası olarak açılır (kaydedilir). Haritada açık bir kapıyı seçip `E` ile (ya da tıklayarak) oraya gidilir; gidilmemiş kapılar kilitli görünür. Peşinde dêw varken, halayda ve tapınakta hızlı seyahat kapalıdır.
+
+### Başarımlar
+
+Sur İçi'ni gezerek, görevleri bitirerek, Newroz ateşini yakarak ve halay çekerek 10 başarım kazanılır. Gezilen yerler ve kazanılanlar `Saved/SaveGames/Basarimlar.sav` dosyasına kaydedilir. Liste `Source/Newroz/Basarimlar.cpp` içindeki `ListeyiKur()`'da; yeni bir gezme başarımı için yerin `Veri/hikaye.json`'daki kimliğini yazmak yeter.
 
 ### Fotoğraf modu
 

@@ -111,6 +111,10 @@ Dört ana kapı ve İçkale Kapısı, yürüyerek gidilince hızlı seyahat nokt
 | Sıfırla | `R` | |
 | Çık | `P` ya da `Esc` | B / ○ |
 
+### Sur üstü
+
+Surların üstünde yürünebilir: Keçi, Yedi Kardeş ve Evli Beden burçlarının ve iki burcun daha yakınında, sur içinden sur üstüne çıkan taş merdivenler var. Yol köşe burçlarının tepesine çıkar, ara kuleleri ve kapıları basamaklarla aşar; dış kenardan düşülmez, sur içine doğru ise atlanabilir. İçkale'de Artuklu Sarayı surun üstüne oturduğu için yol yalnız orada kesilir.
+
 ### Errands
 
 Now and then one of the townspeople near Kawa has something to ask, shown by a `!` over their head: carry word to a place, find what they dropped near one, or bring firewood from Hevsel. Talking to them takes it on; a panel on the right says what is left to do, and a `?` marks them when it is time to go back. Each errand done adds to Kawa's standing (itibar). The templates are in `Veri/yanGorevler.json`, and the same one never comes twice running.

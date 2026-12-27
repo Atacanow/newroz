@@ -85,6 +85,7 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Çanta (envanter) | `I` | Sağ omuz tuşu (RB / R1) | Çanta düğmesine dokun |
 | Harita, hızlı seyahat | `M` | Yön tuşu sağ | Sol üstteki **Harita** düğmesi |
 | Fotoğraf modu | `P` | Görünüm (Geri) tuşu | |
+| Menü (ayarlar, tuş atama) | `Esc` | Menü (Start) tuşu | Sol üstteki **Menü** düğmesi ya da Android'in geri tuşu |
 
 Ekrandaki tuş ipuçları kullanılan aygıta göre değişir: oyun kolunda bir tuşa basınca ya da çubuğu itince kol tuşlarını (Xbox harfleriyle: A, B, X, Y), klavye ya da fareye dönünce klavye tuşlarını gösterir.
 
@@ -113,7 +114,7 @@ Sur İçi'ni gezerek, görevleri bitirerek, Newroz ateşini yakarak ve halay çe
 | Zamanı akıt / durdur | `T` | |
 | Paneli gizle | `H` | X / □ |
 | Sıfırla | `R` | |
-| Çık | `P` ya da `Esc` | B / ○ |
+| Çık | `P` ya da `Esc` | B / ○ ya da Menü (Start) tuşu |
 
 ### Sur üstü
 

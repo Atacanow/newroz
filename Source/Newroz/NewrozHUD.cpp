@@ -15,6 +15,8 @@
 #include "HizliSeyahat.h"
 #include "GunDongusu.h"
 #include "KawaCharacter.h"
+#include "NewrozAyarlar.h"
+#include "NewrozOyuncuKontrol.h"
 #include "PadHints.h"
 #include "SonSavas.h"
 
@@ -61,6 +63,8 @@ void ANewrozHUD::DrawHUD()
 
 	const AKawaCharacter* Kawa = Cast<AKawaCharacter>(GetOwningPawn());
 	if (!Kawa) return;
+	// Menü açıkken oyun yazıları menünün altında kalmasın
+	if (const ANewrozOyuncuKontrol* Oyuncu = Cast<ANewrozOyuncuKontrol>(PlayerOwner); Oyuncu && Oyuncu->MenuAcik()) return;
 
 	const float G = Canvas->ClipX;
 	const float Y = Canvas->ClipY;
@@ -78,12 +82,31 @@ void ANewrozHUD::DrawHUD()
 		return;
 	}
 
-#if !(PLATFORM_ANDROID || PLATFORM_IOS)
-	// Tuşlar (sol üst); telefonda klavye yok, yerine dokunulacak düğmeler var
+#if PLATFORM_ANDROID || PLATFORM_IOS
+	// Telefonda Esc yok: sol üstte dokunulacak bir menü düğmesi (Android'de geri tuşu da açar)
+	{
+		const FVector2D Boyut(150.f * Olcek, 64.f * Olcek);
+		const FVector2D Yer(24.f * Olcek, 24.f * Olcek);
+		FCanvasTileItem Zemin(Yer, Boyut, FLinearColor(0.f, 0.f, 0.f, 0.45f));
+		Zemin.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Zemin);
+		Yaz(TEXT("Menü"), Yer.X + Boyut.X * 0.5f, Yer.Y + 14.f * Olcek, FLinearColor(1.f, 0.82f, 0.3f), Kucuk, 1.6f * Olcek, true);
+		AddHitBox(Yer, Boyut, TEXT("MenuDugmesi"), true);
+	}
+#else
+	// Tuşlar (sol üst): ayarlardaki atamalara göre
+	const UNewrozAyarlar* Ayarlar = UNewrozAyarlar::Get();
+	auto Ad = [Ayarlar](ETusEylemi E)
+	{
+		return UNewrozAyarlar::TusAdi(Ayarlar ? Ayarlar->Tus(E) : UNewrozAyarlar::VarsayilanTus(E)).ToString();
+	};
+	const FString Tuslar = FString::Printf(TEXT("%s%s%s%s yürü · %s koş · %s zıpla · %s yuvarlan · %s çekiç (basılı tut: ağır) · %s savunma · %s halay · %s etkileşim · J görevler · M harita · Esc menü"),
+		*Ad(ETusEylemi::Ileri), *Ad(ETusEylemi::Sol), *Ad(ETusEylemi::Geri), *Ad(ETusEylemi::Sag),
+		*Ad(ETusEylemi::Kos), *Ad(ETusEylemi::Zipla), *Ad(ETusEylemi::Yuvarlan), *Ad(ETusEylemi::Vur),
+		*Ad(ETusEylemi::Savun), *Ad(ETusEylemi::Halay), *Ad(ETusEylemi::Etkilesim));
 	// With a pad in the hands the hints name its buttons (#54)
-	Yaz(UPadHints::Pick(this,
-			TEXT("WASD yürü · Shift koş · Boşluk zıpla · Q yuvarlan · Sol tık çekiç (basılı tut: ağır) · Sağ tık savunma · H halay · E etkileşim · J görevler · M harita"),
-			TEXT("Sol çubuk yürü · L3 koş · A zıpla · B yuvarlan · X çekiç (basılı tut: ağır) · LT savunma · D-pad ↑ halay · Y etkileşim · D-pad ↓ görevler · D-pad → harita")),
+	Yaz(UPadHints::Pick(this, *Tuslar,
+			TEXT("Sol çubuk yürü · L3 koş · A zıpla · B yuvarlan · X çekiç (basılı tut: ağır) · LT savunma · D-pad ↑ halay · Y etkileşim · D-pad ↓ görevler · D-pad → harita · Start menü")),
 		20.f * Olcek, 16.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.75f), Kucuk, 1.2f * Olcek, false);
 #endif
 
@@ -111,7 +134,7 @@ void ANewrozHUD::DrawHUD()
 		// A phone has no E key: the on-screen Interact button does it, and this only says what it will do
 		Yaz(Hedef->EtkilesimYazisi().ToString(), G * 0.5f, Y * 0.78f, FLinearColor(1.f, 0.82f, 0.3f), Buyuk, 1.1f * Olcek, true);
 #else
-		Yaz(FString::Printf(TEXT("[%s]  %s"), UPadHints::Pick(this, TEXT("E"), TEXT("Y")), *Hedef->EtkilesimYazisi().ToString()),
+		Yaz(FString::Printf(TEXT("[%s]  %s"), *EtkilesimTusAdi(), *Hedef->EtkilesimYazisi().ToString()),
 			G * 0.5f, Y * 0.78f, FLinearColor(1.f, 0.82f, 0.3f), Buyuk, 1.1f * Olcek, true);
 #endif
 	}
@@ -230,7 +253,14 @@ void ANewrozHUD::GoreviCiz(float Olcek)
 		const float Uzaklik = Kawa ? FMath::Max(0.f, FVector::Dist2D(Kawa->GetActorLocation(), Gorev->Hedef) - Gorev->Yaricap) / 100.f : 0.f;
 		if (bIcinde)
 		{
-			Alt = Gorev->Kosul == EGorevKosulu::AtesiYak ? TEXT("Buradasın: Newroz ateşini yak (E)") : TEXT("Buradasın");
+#if PLATFORM_ANDROID || PLATFORM_IOS
+			// Telefonda tuş yok: ateş Etkileşim düğmesiyle yakılır
+			Alt = Gorev->Kosul == EGorevKosulu::AtesiYak ? TEXT("Buradasın: Newroz ateşini yak (Etkileşim)") : TEXT("Buradasın");
+#else
+			Alt = Gorev->Kosul == EGorevKosulu::AtesiYak
+				? FString::Printf(TEXT("Buradasın: Newroz ateşini yak (%s)"), *EtkilesimTusAdi())
+				: FString(TEXT("Buradasın"));
+#endif
 		}
 		else
 		{
@@ -522,12 +552,27 @@ void ANewrozHUD::BasarimListesi(float Olcek)
 	AddHitBox(FVector2D(X, Ust), FVector2D(Genislik, Yukseklik), TEXT("Gorevler"), true);
 }
 
+FString ANewrozHUD::EtkilesimTusAdi() const
+{
+	const UNewrozAyarlar* Ayarlar = UNewrozAyarlar::Get();
+	const FKey Tus = Ayarlar ? Ayarlar->Tus(ETusEylemi::Etkilesim) : UNewrozAyarlar::VarsayilanTus(ETusEylemi::Etkilesim);
+	const FString Klavye = UNewrozAyarlar::TusAdi(Tus).ToString();
+	return UPadHints::Pick(this, *Klavye, TEXT("Y"));
+}
+
 void ANewrozHUD::NotifyHitBoxClick(FName BoxName)
 {
 	Super::NotifyHitBoxClick(BoxName);
 	// Arayüz gizliyken (açılış filmi) eski düğme alanları duruyor; görünmeyen düğme çalışmasın
 	if (!bShowHUD) return;
-	if (BoxName == TEXT("Gorevler"))
+	if (BoxName == TEXT("MenuDugmesi"))
+	{
+		if (ANewrozOyuncuKontrol* Oyuncu = Cast<ANewrozOyuncuKontrol>(PlayerOwner))
+		{
+			Oyuncu->MenuyuAc();
+		}
+	}
+	else if (BoxName == TEXT("Gorevler"))
 	{
 		if (UGorevYoneticisi* Gorevler = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGorevYoneticisi>() : nullptr)
 		{

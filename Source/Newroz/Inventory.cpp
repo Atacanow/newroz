@@ -376,8 +376,8 @@ TSharedRef<SWidget> UInventoryScreen::Build()
 				})
 			]
 		]
-		// Phones have no I key
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20, 70, 0, 0)
+		// Phones have no I key; the HUD's Menu button sits right above
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20, 100, 0, 0)
 		[
 			SNew(SBox).Visibility(Button)
 			[

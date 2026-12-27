@@ -12,6 +12,7 @@
 #include "KawaCharacter.h"
 #include "Misc/App.h"
 #include "Kismet/GameplayStatics.h"
+#include "NewrozAyarlar.h"
 #include "NewrozHUD.h"
 #include "Sound/SoundBase.h"
 #include "Styling/CoreStyle.h"
@@ -263,7 +264,10 @@ void UCombat::Tick(float DeltaTime)
 	if (HeldFor >= 0.f)
 	{
 		// His keys can be switched off under a held button (photo mode, the anvil, a catch): then no release ever comes
-		const bool bStillDown = Player && (Player->IsInputKeyDown(EKeys::LeftMouseButton) || Player->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left));
+		// The player may have moved the blow to another key in the settings
+		const UNewrozAyarlar* Settings = UNewrozAyarlar::Get();
+		const FKey BlowKey = Settings ? Settings->Tus(ETusEylemi::Vur) : UNewrozAyarlar::VarsayilanTus(ETusEylemi::Vur);
+		const bool bStillDown = Player && (Player->IsInputKeyDown(BlowKey) || Player->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left));
 		// A press and its release in one frame: the button already reads up here, and the release only arrives
 		// next frame. One tick of patience, or the quickest clicks would never swing.
 		UpTicks = bStillDown ? 0 : UpTicks + 1;

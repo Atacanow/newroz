@@ -54,6 +54,8 @@ public:
 
 	/** Ortadaki liste (J / dokunmatikte görev kutusuna dokun): görevler → başarımlar → kapalı. */
 	void ListeyiAcKapat() { AcikListe = AcikListe == EListe::Kapali ? EListe::Gorevler : AcikListe == EListe::Gorevler ? EListe::Basarimlar : EListe::Kapali; }
+	/** Hangi liste açıksa kapatır (Esc). */
+	void ListeleriKapat() { AcikListe = EListe::Kapali; }
 	bool ListeAcik() const { return AcikListe == EListe::Gorevler; }
 	bool BasarimListesiAcik() const { return AcikListe == EListe::Basarimlar; }
 	/** Ortada iki listeden biri açık: çanta ve tarihçe kartı o sırada gizlenir. */

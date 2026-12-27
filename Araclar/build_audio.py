@@ -258,6 +258,9 @@ def import_sound(name, path):
     sound = unreal.load_asset(f"{FOLDER}/{name}")
     # The import records the source file's full path, which would commit the home folder of whoever ran this
     sound.get_editor_property("asset_import_data").scripted_add_filename(os.path.basename(path), 0, "")
+    # The volume sliders in the settings act on these two classes (Araclar/sesleri_kur.py makes them)
+    group = "SC_Ortam" if name in LOOPS else "SC_Efekt"
+    sound.set_editor_property("sound_class_object", unreal.load_asset(f"{FOLDER}/{group}"))
     if name in LOOPS:
         sound.set_editor_property("looping", True)
         # A loop out of earshot must keep its place and come back, not stop for good

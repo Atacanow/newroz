@@ -4,6 +4,8 @@
 //   newroz.Foto [sn]       ekran görüntüsü alır (Saved/Screenshots)
 //   newroz.SuraGit [n] [sn] Kawa'yı n'inci sur merdiveninin dibine götürür (0: Keçi Burcu);
 //                          merdivenlerden sonraki sıralar kapı kulelerinin önündeki sur üstü
+//   newroz.Saat <saat>     günün saatini ayarlar (ör. newroz.Saat 19.5)
+//   newroz.GunUzunlugu <dk> bir oyun gününün uzunluğu (0: saat durur)
 //   newroz.GoreveGit [sn]  Kawa'yı sıradaki görevin hedefine götürür
 //   newroz.GorevAtla [sn]  sıradaki görevi bitmiş sayar
 //   newroz.GorevSifirla    görevleri baştan başlatır (kaydı siler)
@@ -20,6 +22,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "GorevYoneticisi.h"
+#include "GunDongusu.h"
 #include "HAL/IConsoleManager.h"
 #include "KawaCharacter.h"
 #include "HizliSeyahat.h"
@@ -147,6 +150,13 @@ namespace
 	{
 		TWeakObjectPtr<UWorld> W = Dunya;
 		Sonra(Arg, Dunya, [W]() { if (W.IsValid() && W->GetFirstPlayerController()) W->GetFirstPlayerController()->ConsoleCommand(TEXT("HighResShot 1600x900")); });
+	}));
+
+	FAutoConsoleCommandWithWorldAndArgs KomutSaat(TEXT("newroz.Saat"), TEXT("Günün saatini ayarlar (0-24, ör. 19.5)"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Arg, UWorld* Dunya)
+	{
+		UGunDongusu* Gun = Dunya ? Dunya->GetSubsystem<UGunDongusu>() : nullptr;
+		if (Gun && Arg.Num() > 0) Gun->SaatiAyarla(FCString::Atof(*Arg[0]));
 	}));
 
 	UGorevYoneticisi* Gorevler(UWorld* Dunya)

@@ -12,6 +12,7 @@
 #include "GorevYoneticisi.h"
 #include "HaritaKesfi.h"
 #include "HizliSeyahat.h"
+#include "GunDongusu.h"
 #include "KawaCharacter.h"
 #include "PadHints.h"
 #include "SonSavas.h"
@@ -84,6 +85,23 @@ void ANewrozHUD::DrawHUD()
 			TEXT("Sol çubuk yürü · L3 koş · A zıpla · B yuvarlan · X çekiç (basılı tut: ağır) · LT savunma · D-pad ↑ halay · Y etkileşim · D-pad ↓ görevler · D-pad → harita")),
 		20.f * Olcek, 16.f * Olcek, FLinearColor(1.f, 1.f, 1.f, 0.75f), Kucuk, 1.2f * Olcek, false);
 #endif
+
+	// Saat (tuşların altında)
+	const UGunDongusu* Gun = GetWorld()->GetSubsystem<UGunDongusu>();
+	if (Gun && Gun->Etkin())
+	{
+		const float S = Gun->Saat();
+		const int32 Saat = FMath::FloorToInt(S);
+		const int32 Dakika = FMath::FloorToInt((S - Saat) * 60.f);
+#if PLATFORM_ANDROID || PLATFORM_IOS
+		// Telefonda sol üstte dokunulacak düğmeler var (menü, harita); saat onların altında
+		const float SaatY = 100.f * Olcek;
+#else
+		const float SaatY = 40.f * Olcek;
+#endif
+		Yaz(FString::Printf(TEXT("%02d:%02d  ·  %s"), Saat, Dakika, *Gun->VaktinAdi().ToString()),
+			20.f * Olcek, SaatY, FLinearColor(1.f, 0.85f, 0.55f, 0.9f), Kucuk, 1.4f * Olcek, false);
+	}
 
 	// Etkileşim (alt orta)
 	if (const IEtkilesimli* Hedef = Cast<IEtkilesimli>(Kawa->GetOdak()))

@@ -156,6 +156,48 @@
    "en": "On the way to {0}…"
   },
   {
+   "alan": "Gun",
+   "anahtar": "Aksam",
+   "tr": "Akşam",
+   "ku": "",
+   "en": "Evening"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Gece",
+   "tr": "Gece",
+   "ku": "",
+   "en": "Night"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Ikindi",
+   "tr": "İkindi",
+   "ku": "",
+   "en": "Afternoon"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Ogle",
+   "tr": "Öğle",
+   "ku": "",
+   "en": "Noon"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Sabah",
+   "tr": "Sabah",
+   "ku": "",
+   "en": "Morning"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Safak",
+   "tr": "Şafak",
+   "ku": "",
+   "en": "Dawn"
+  },
+  {
    "alan": "Sinema",
    "anahtar": "GecDokun",
    "tr": "Geçmek için dokun",

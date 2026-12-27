@@ -17,6 +17,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GorevYoneticisi.h"
+#include "GunDongusu.h"
 #include "KawaCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "NewrozHUD.h"
@@ -1067,8 +1068,11 @@ void USonSavas::IsikAyarla(float DeltaTime)
 		P->Settings.bOverride_ColorGain = true;
 		Renk = P;
 	}
+	UGunDongusu* Gun = GetWorld()->GetSubsystem<UGunDongusu>();
 	if (Safak == 0.f && Gunes.IsValid())
 	{
+		// Şafağı bu sahne oynatır; gündüzün güneşi okunmadan önce saat durur, geceyse sabaha alınır
+		if (Gun) Gun->GunesiBirak(true);
 		GunesAcisi = Gunes->GetActorRotation();
 		GunesGucu = Gunes->GetLightComponent()->Intensity;
 	}
@@ -1088,7 +1092,11 @@ void USonSavas::IsikAyarla(float DeltaTime)
 		Gunes->SetActorRotation(Safak == 0.f ? GunesAcisi : Aci.Rotator());
 		Gunes->GetLightComponent()->SetIntensity(Safak == 0.f ? GunesGucu : GunesGucu * FMath::Lerp(1.f, 0.45f, Bas));
 	}
-	if (Safak == 0.f) Renk->Destroy();
+	if (Safak == 0.f)
+	{
+		Renk->Destroy();
+		if (Gun) Gun->GunesiBirak(false);
+	}
 }
 
 void USonSavas::Tick(float DeltaTime)

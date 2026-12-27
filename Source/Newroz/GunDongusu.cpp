@@ -285,17 +285,18 @@ void UGunDongusu::Uygula()
 		// Ay gece boyunca gökte, güneşin karşı yanında; şafakta da batmamış olsun ki
 		// güneş doğana kadar ortalık zifiri karanlık kalmasın
 		A->GetOwner()->SetActorRotation(FRotator(-35.f, Yon + 180.f, 0.f));
-		A->SetIntensity(0.35f * GeceDegeri);
+		A->SetIntensity(1.5f * GeceDegeri);
 		A->SetVisibility(GeceDegeri > 0.001f);
 	}
 	if (ASkyLight* Gok = GokIsigi.Get())
 	{
-		Gok->GetLightComponent()->SetIntensity(GokIsigiSiddeti * FMath::Lerp(1.f, 0.35f, GeceDegeri));
+		// Koyu bazalt ay ışığını yutuyor; gölgedeki duvar ve merdiven gece de seçilsin
+		Gok->GetLightComponent()->SetIntensity(GokIsigiSiddeti * FMath::Lerp(1.f, 2.5f, GeceDegeri));
 	}
 
 	if (APostProcessVolume* Hacim = GecePozlamasi.Get())
 	{
-		Hacim->Settings.AutoExposureBias = -2.5f * GeceDegeri;
+		Hacim->Settings.AutoExposureBias = -1.5f * GeceDegeri;
 	}
 
 	// Fenerler gün batarken yanar, şafakta söner

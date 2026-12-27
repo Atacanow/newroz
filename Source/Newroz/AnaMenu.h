@@ -44,7 +44,7 @@ private:
 
 /**
  * Ana menü ve ayarlar ekranı (#140). Blueprint'siz, tamamen C++ ile kurulur.
- * Üç sayfa: ana menü (Oyna / Devam et, Ayarlar, Çık), ayarlar (ses, fare, grafik) ve tuş atama.
+ * Üç sayfa: ana menü (Oyna / Devam et, Ayarlar, Çık), ayarlar (ses, fare, erişilebilirlik, grafik) ve tuş atama.
  * Oyun açılınca ana menü olarak, oyunda Esc ile duraklatma menüsü olarak açılır.
  * Ayarlar her değişiklikte kaydedilir (UNewrozAyarlar).
  */
@@ -104,6 +104,9 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UMenuKaydirici> EfektKaydirici;
 	UPROPERTY(Transient) TObjectPtr<UMenuKaydirici> HassasiyetKaydirici;
 	UPROPERTY(Transient) TObjectPtr<UTextBlock> TersYYazisi;
+	UPROPERTY(Transient) TObjectPtr<UTextBlock> AltyaziYazisi;
+	UPROPERTY(Transient) TObjectPtr<UTextBlock> SarsintiYazisi;
+	UPROPERTY(Transient) TObjectPtr<UTextBlock> RenkYazisi;
 	UPROPERTY(Transient) TObjectPtr<UTextBlock> KaliteYazisi;
 	UPROPERTY(Transient) TObjectPtr<UTextBlock> TusMesaji;
 	UPROPERTY(Transient) TArray<TObjectPtr<UTextBlock>> TusYazilari;

@@ -20,6 +20,7 @@
 #include "GunDongusu.h"
 #include "KawaCharacter.h"
 #include "Kismet/GameplayStatics.h"
+#include "NewrozAyarlar.h"
 #include "NewrozHUD.h"
 #include "PlanData.h"
 #include "SahneParca.h"
@@ -1296,7 +1297,7 @@ TSharedRef<SWidget> USonSavas::PencereKur()
 				SNew(SBorder).BorderImage(Duz).BorderBackgroundColor(FLinearColor(0.02f, 0.02f, 0.02f, 0.6f)).Padding(FMargin(20, 10))
 				.Visibility(Gorunsun([](const USonSavas& S) { return S.YaziSuresi > 0.f; }))
 				[
-					SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 18)).ColorAndOpacity(SonSavasIci::Altin).WrapTextAt(900.f).Justification(ETextJustify::Center)
+					SNew(STextBlock).Font_Lambda([] { return FCoreStyle::GetDefaultFontStyle("Bold", FMath::RoundToInt32(18 * UNewrozAyarlar::AltyaziOlcegi())); }).ColorAndOpacity(SonSavasIci::Altin).WrapTextAt(900.f).Justification(ETextJustify::Center)
 					.Text_Lambda([Ben] { return Ben.IsValid() ? Ben->Yazi : FText::GetEmpty(); })
 				]
 			]

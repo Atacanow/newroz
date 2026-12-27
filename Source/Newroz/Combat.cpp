@@ -223,6 +223,12 @@ float UCombat::Hurt(float Damage, const AActor& From)
 	return Taken;
 }
 
+bool UCombat::ShakesAndFlashes() const
+{
+	const UNewrozAyarlar* Settings = UNewrozAyarlar::Get();
+	return bShakeAndFlash && (!Settings || Settings->bKameraSarsintisi);
+}
+
 void UCombat::Rattle(float DeltaTime)
 {
 	AKawaCharacter* Smith = Kawa();
@@ -237,7 +243,7 @@ void UCombat::Rattle(float DeltaTime)
 		bArmKnown = true;
 	}
 	Shake = FMath::Max(0.f, Shake - DeltaTime * 3.5f);
-	Arm->SocketOffset = ArmRest + (Shake > 0.f && bShakeAndFlash ? FMath::VRand() * Shake * Shake * Fight::ShakeCm : FVector::ZeroVector);
+	Arm->SocketOffset = ArmRest + (Shake > 0.f && ShakesAndFlashes() ? FMath::VRand() * Shake * Shake * Fight::ShakeCm : FVector::ZeroVector);
 }
 
 void UCombat::Tick(float DeltaTime)
@@ -311,7 +317,7 @@ TSharedRef<SWidget> UCombat::Build()
 		+ SOverlay::Slot()
 		[
 			SNew(SBorder).BorderImage(White)
-			.Visibility_Lambda([Self] { return Self.IsValid() && Self->bShakeAndFlash && Self->Flash > 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			.Visibility_Lambda([Self] { return Self.IsValid() && Self->ShakesAndFlashes() && Self->Flash > 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			.BorderBackgroundColor_Lambda([Self] { return FSlateColor(FLinearColor(0.55f, 0.f, 0.f, Self.IsValid() ? Self->Flash : 0.f)); })
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(28, 0, 0, 96))

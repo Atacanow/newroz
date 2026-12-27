@@ -15,6 +15,7 @@
 #include "HizliSeyahat.h"
 #include "KawaCharacter.h"
 #include "NewrozAyarlar.h"
+#include "NewrozKamera.h"
 #include "PlaceCards.h"
 
 namespace
@@ -22,6 +23,11 @@ namespace
 	TAutoConsoleVariable<int32> CVarAnaMenu(
 		TEXT("newroz.AnaMenu"), 1,
 		TEXT("1: oyun ana menüyle açılır. 0: menü atlanır, doğrudan oynanır (geliştirirken)."));
+}
+
+ANewrozOyuncuKontrol::ANewrozOyuncuKontrol()
+{
+	PlayerCameraManagerClass = ANewrozKamera::StaticClass();
 }
 
 void ANewrozOyuncuKontrol::BeginPlay()
@@ -32,6 +38,7 @@ void ANewrozOyuncuKontrol::BeginPlay()
 	if (UNewrozAyarlar* Ayarlar = UNewrozAyarlar::Get())
 	{
 		Ayarlar->SesleriUygula(this, true);
+		Ayarlar->RenkleriUygula();
 		// Kawa tuşlarını bu atamalarla kurar; boş kalırsa menüdeki ilk kaydırıcı hareketi
 		// tuş değişmemişken de eşlemeyi yeniden kurar.
 		UygulananTuslar = Ayarlar->Tuslar;
@@ -179,6 +186,7 @@ void ANewrozOyuncuKontrol::AyarlariUygula()
 	if (const UNewrozAyarlar* Ayarlar = UNewrozAyarlar::Get())
 	{
 		Ayarlar->SesleriUygula(this);
+		Ayarlar->RenkleriUygula();
 	}
 	// Tuş eşlemesi yalnız bir tuş ataması değişince yeniden kurulur (kaydırıcı her adımda buraya gelir)
 	const UNewrozAyarlar* Ayarlar = UNewrozAyarlar::Get();

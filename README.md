@@ -83,9 +83,12 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Görev listesi | `J` | Yön tuşu aşağı | Görev kutusuna dokun |
 | Tarihçe kartı (kaynağı olan yerlerde) | `B` | Yön tuşu sol | Tarihçe yazısına dokun |
 | Çanta (envanter) | `I` | Sağ omuz tuşu (RB / R1) | Çanta düğmesine dokun |
+| Harita, hızlı seyahat | `M` | Yön tuşu sağ | Sol üstteki **Harita** düğmesi |
 | Fotoğraf modu | `P` | Görünüm (Geri) tuşu | |
 
 Ekrandaki tuş ipuçları kullanılan aygıta göre değişir: oyun kolunda bir tuşa basınca ya da çubuğu itince kol tuşlarını (Xbox harfleriyle: A, B, X, Y), klavye ya da fareye dönünce klavye tuşlarını gösterir.
+
+Dört ana kapı ve İçkale Kapısı, yürüyerek gidilince hızlı seyahat noktası olarak açılır (kaydedilir). Haritada açık bir kapıyı seçip `E` ile (ya da tıklayarak) oraya gidilir; gidilmemiş kapılar kilitli görünür. Peşinde dêw varken, halayda ve tapınakta hızlı seyahat kapalıdır.
 
 ### Fotoğraf modu
 

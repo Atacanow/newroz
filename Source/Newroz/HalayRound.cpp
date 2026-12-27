@@ -244,7 +244,7 @@ void UHalayRound::Tick(float DeltaTime)
 	APlayerController* Player = GetWorld()->GetFirstPlayerController();
 	AKawaCharacter* Kawa = Player ? Cast<AKawaCharacter>(Player->GetPawn()) : nullptr;
 	const ANewrozHUD* Hud = Player ? Cast<ANewrozHUD>(Player->GetHUD()) : nullptr;
-	bHidden = Hud && Hud->GetFotografModu() && Hud->GetFotografModu()->Acik();
+	bHidden = Hud && Hud->EkraniKapliyor();
 	if (!bDancing)
 	{
 		ANewrozAtesi* At = Kawa && Kawa->HalayCekiyor() ? LitFireNear(*Kawa) : nullptr;

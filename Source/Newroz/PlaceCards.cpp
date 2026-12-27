@@ -132,7 +132,7 @@ void UPlaceCards::Tick(float DeltaTime)
 	const UGameInstance* Game = GetWorld()->GetGameInstance();
 	const UGorevYoneticisi* Quests = Game ? Game->GetSubsystem<UGorevYoneticisi>() : nullptr;
 	// A cutscene, the anvil or a board game has the screen whenever the view is not the player's own; the quest list is drawn where the card is
-	bHidden = (Hud && Hud->GetFotografModu() && Hud->GetFotografModu()->Acik()) || (Kawa && Player->GetViewTarget() != Kawa) || (Quests && Quests->ListeAcik());
+	bHidden = (Hud && Hud->EkraniKapliyor()) || (Kawa && Player->GetViewTarget() != Kawa) || (Quests && Quests->ListeAcik());
 	if (bHidden)
 	{
 		bOpen = false;

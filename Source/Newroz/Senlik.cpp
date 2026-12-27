@@ -489,7 +489,7 @@ void USenlik::Tick(float DeltaTime)
 	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	const AKawaCharacter* Kawa = PC ? Cast<AKawaCharacter>(PC->GetPawn()) : nullptr;
 	const ANewrozHUD* Hud = PC ? Cast<ANewrozHUD>(PC->GetHUD()) : nullptr;
-	bGizli = !Hud || !Hud->bShowHUD || (Hud->GetFotografModu() && Hud->GetFotografModu()->Acik());
+	bGizli = !Hud || !Hud->bShowHUD || Hud->EkraniKapliyor();
 	// Ekran gizliyken (jenerik, fotoğraf modu) yazı beklesin, açılınca kaldığı yerden okunur
 	if (!bGizli) YaziSuresi = FMath::Max(0.f, YaziSuresi - DeltaTime);
 	if (!Kawa) return;

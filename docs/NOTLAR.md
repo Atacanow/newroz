@@ -74,7 +74,7 @@ Aşağıdaki liste **başlangıç** için. Hepsi kaynakla doğrulanacak, katalog
 | Aziz Giorgis ve ejderha | İçkale'deki Aziz Giorgis Kilisesi'ne bağlı efsane | Yan hikâye |
 | El-Cezeri'nin makineleri | Artuklu sarayında yapılan otomatik makineler | Tarihsel, bulmaca |
 
-**Hassasiyet notu:** Dinî ve kutsal sayılan figürleri (peygamberler, azizler, inançlara göre kutsal varlıklar) **canavar ya da kötü karakter yapmıyoruz.** Saygılı anlatıyoruz, emin olmadığımız yerde topluluğa danışıyoruz.
+**Hassasiyet notu:** Dinî ve kutsal sayılan figürleri (peygamberler, azizler, inançlara göre kutsal varlıklar) **canavar ya da kötü karakter yapmıyoruz.** Saygılı anlatıyoruz, emin olmadığımız yerde topluluğa danışıyoruz. Ayrıntısı ve örnekler: [HASSASIYET.md](HASSASIYET.md).
 
 ## 4. Karakter oluşturma
 
@@ -116,7 +116,7 @@ Hikâyeden sonra açılan ekranda insanlar **istedikleri görünüşü** yapabil
 - **Yan diller: İngilizce ve Türkçe.**
 - İleride Zazaca ve Soranî eklenebilir.
 - Bütün metinler tek bir çeviri sisteminde toplanır; yazı tipi Kurmancî harfleri destekler (ê, î, û, ç, ş, x, q, w).
-- Kurmancî **terimler sözlüğü** tutulur: yer, karakter ve nesne adları her yerde aynı yazılır.
+- Kurmancî **terimler sözlüğü** tutulur: yer, karakter ve nesne adları her yerde aynı yazılır: [SOZLUK.md](SOZLUK.md).
 - Seslendirme önce Kurmancî.
 
 ## 7. Harita: daha fazla detay

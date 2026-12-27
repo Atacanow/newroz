@@ -63,6 +63,12 @@ void UTouchLook::Tick(float DeltaSeconds)
 	{
 		return;
 	}
+	// The map is dragged and tapped under the same fingers
+	if (Player->IsLookInputIgnored())
+	{
+		Last = Places[Finger];
+		return;
+	}
 	const FVector2D Moved = (Places[Finger] - Last) * (TouchLookSet::DegreesPerScreen / Height);
 	Last = Places[Finger];
 	// Straight into the rotation the controller applies this frame, past the mouse scales, so a

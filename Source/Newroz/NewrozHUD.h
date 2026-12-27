@@ -17,11 +17,17 @@ class NEWROZ_API ANewrozHUD : public AHUD
 
 public:
 	virtual void DrawHUD() override;
-	/** Telefondaki dokunma düğmeleri: Menü düğmesi menüyü, görev kutusu görev listesini açar, Etkileşim düğmesi E gibi. */
+	/** Dokunma kutuları (telefon) ve harita açıkken fare: Menü ve harita düğmesi, görev kutusu, Etkileşim düğmesi (E gibi) ve kapılar. */
 	virtual void NotifyHitBoxClick(FName BoxName) override;
+
+	/** Harita açıkken ekranda bir yere tıklandı/dokunuldu: altında bir kapı ya da düğme varsa çalıştırır. */
+	bool Tikla(const FVector2D& Konum);
 
 	/** Bu oyuncunun fotoğraf modu (P). */
 	AFotografModu* GetFotografModu() const { return Foto; }
+
+	/** Fotoğraf modu ya da harita bütün ekranı kaplıyor: can, çanta, tarihçe kartı gibi öbür paneller gizlenir. */
+	bool EkraniKapliyor() const;
 
 protected:
 	virtual void BeginPlay() override;
@@ -33,6 +39,13 @@ private:
 	/** Fotoğraf modunda ayarlar paneli ve çekim bildirimi. */
 	void FotoPaneli(float Olcek);
 	void Kutu(float X, float Y, float G, float Y2, const FLinearColor& Renk);
+	/** Bu karede çizilen tıklanabilir alanlar (harita satırları, kapılar, düğmeler). */
+	TArray<TPair<FBox2D, FName>> Tiklanabilir;
+	void Alan(const FVector2D& Yer, const FVector2D& Boyut, FName Ad);
+	/** Hızlı seyahat haritası (M): sur, İçkale, Dicle, Kawa ve kapılar; yanda kapı listesi. */
+	void HaritayiCiz(class UHizliSeyahat& Seyahat, float Olcek);
+	/** Kapı açıldı, kilitli, yolda... (YOrani: ekranın neresinde). */
+	void SeyahatBildirimi(const UHizliSeyahat& Seyahat, float YOrani, float Olcek);
 	void Yaz(const FString& Metin, float X, float Y, const FLinearColor& Renk, UFont* Yazi, float Olcek, bool bOrtala);
 	/** Ayarlardaki etkileşim tuşunun adı (ekrandaki "[E]" ipuçları tuş değişince doğru kalsın). */
 	FString EtkilesimTusAdi() const;
@@ -43,4 +56,8 @@ private:
 	void GoreviCiz(float Olcek);
 	void HedefIsareti(const FVector& Yer, const FString& Ad, float Olcek);
 	void GorevListesi(float Olcek);
+	/** Kazanılan başarım, sol üstte birkaç saniye. */
+	void BasarimiCiz(float Olcek);
+	/** Bütün başarımlar ve ne kadarının tamamlandığı. */
+	void BasarimListesi(float Olcek);
 };

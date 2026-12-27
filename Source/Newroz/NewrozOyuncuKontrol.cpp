@@ -12,6 +12,7 @@
 #include "InputMappingContext.h"
 #include "Inventory.h"
 #include "HAL/IConsoleManager.h"
+#include "HizliSeyahat.h"
 #include "KawaCharacter.h"
 #include "NewrozAyarlar.h"
 #include "NewrozKamera.h"
@@ -89,6 +90,13 @@ bool ANewrozOyuncuKontrol::BaskaEkranKapandi()
 	// Film, örs ve tavla kamerayı başka yere alır; Esc'yi kendileri işler ya da atlar
 	if (GetPawn() && GetViewTarget() != GetPawn()) return true;
 
+	// Harita açıkken Esc'yi harita bağlamı alır; başka yoldan gelinirse de önce harita kapanır
+	UHizliSeyahat* Seyahat = GetWorld()->GetSubsystem<UHizliSeyahat>();
+	if (Seyahat && Seyahat->HaritaAcik())
+	{
+		Seyahat->HaritaAcKapat();
+		return true;
+	}
 	UInventoryScreen* Canta = GetWorld()->GetSubsystem<UInventoryScreen>();
 	if (Canta && Canta->IsOpen())
 	{
@@ -102,9 +110,9 @@ bool ANewrozOyuncuKontrol::BaskaEkranKapandi()
 		return true;
 	}
 	UGorevYoneticisi* Gorevler = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGorevYoneticisi>() : nullptr;
-	if (Gorevler && Gorevler->ListeAcik())
+	if (Gorevler && Gorevler->OrtaDolu())
 	{
-		Gorevler->ListeyiAcKapat();
+		Gorevler->ListeleriKapat();
 		return true;
 	}
 	return false;

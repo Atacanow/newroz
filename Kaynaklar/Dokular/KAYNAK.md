@@ -19,7 +19,7 @@ Fabric, ablak stone, wood, kilim and the other textures are generated in code.
 
 ## Unreal textures
 
-`Araclar/build_kit.py` imports the 1K JPG sets below into `Content/Malzemeler/Dokular` (DirectX normal maps, so no green-channel flip is needed). All are CC0 from Poly Haven.
+`Araclar/build_kit.py` imports the 1K JPG sets below into `Content/Malzemeler/Dokular` (DirectX normal maps, so no green-channel flip is needed). The `_height` maps of the stone and wood sets sink the joints between the stones. All are CC0 from Poly Haven.
 
 | Assets | Poly Haven asset | Author | Used for |
 | --- | --- | --- | --- |

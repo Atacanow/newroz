@@ -107,6 +107,55 @@
    "en": "Light the Newroz fire on top of the tower"
   },
   {
+   "alan": "Newroz",
+   "anahtar": "SeyahatAcildi",
+   "tr": "Hızlı seyahat noktası açıldı: {0}  ({1}: harita)",
+   "ku": "",
+   "en": "Fast travel point unlocked: {0}  ({1}: map)"
+  },
+  {
+   "alan": "Newroz",
+   "anahtar": "SeyahatAcildiDokunma",
+   "tr": "Hızlı seyahat noktası açıldı: {0}",
+   "ku": "",
+   "en": "Fast travel point unlocked: {0}"
+  },
+  {
+   "alan": "Newroz",
+   "anahtar": "SeyahatDew",
+   "tr": "Peşinde dêw varken yola çıkılmaz",
+   "ku": "",
+   "en": "You cannot travel while a dêw is after you"
+  },
+  {
+   "alan": "Newroz",
+   "anahtar": "SeyahatKilitli",
+   "tr": "{0} kilitli: önce oraya yürüyerek git",
+   "ku": "",
+   "en": "{0} is locked: walk there first"
+  },
+  {
+   "alan": "Newroz",
+   "anahtar": "SeyahatSifir",
+   "tr": "Hızlı seyahat noktaları sıfırlandı",
+   "ku": "",
+   "en": "Fast travel points reset"
+  },
+  {
+   "alan": "Newroz",
+   "anahtar": "SeyahatTapinak",
+   "tr": "Tapınaktan hızlı seyahatle çıkılmaz",
+   "ku": "",
+   "en": "You cannot fast travel out of the temple"
+  },
+  {
+   "alan": "Newroz",
+   "anahtar": "SeyahatYolda",
+   "tr": "{0} yolunda…",
+   "ku": "",
+   "en": "On the way to {0}…"
+  },
+  {
    "alan": "Gun",
    "anahtar": "Aksam",
    "tr": "Akşam",

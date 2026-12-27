@@ -2,11 +2,19 @@
 //   newroz.AteseGit [n]    Kawa'yı en yakın (ya da yakından uzağa n'inci) Newroz ateşinin önüne götürür
 //   newroz.Etkiles [sn]    E'ye basmış gibi yapar
 //   newroz.Foto [sn]       ekran görüntüsü alır (Saved/Screenshots)
+//   newroz.SuraGit [n] [sn] Kawa'yı n'inci sur merdiveninin dibine götürür (0: Keçi Burcu);
+//                          merdivenlerden sonraki sıralar kapı kulelerinin önündeki sur üstü
 //   newroz.Saat <saat>     günün saatini ayarlar (ör. newroz.Saat 19.5)
 //   newroz.GunUzunlugu <dk> bir oyun gününün uzunluğu (0: saat durur)
 //   newroz.GoreveGit [sn]  Kawa'yı sıradaki görevin hedefine götürür
 //   newroz.GorevAtla [sn]  sıradaki görevi bitmiş sayar
 //   newroz.GorevSifirla    görevleri baştan başlatır (kaydı siler)
+//   newroz.KapiyaYaklas [n] [sn]  Kawa'yı n'inci kapının 20 m içine, kapıya bakarak koyar (kapıyı açmaz)
+//   newroz.KapilariAc      bütün hızlı seyahat noktalarını açar
+//   newroz.SeyahatSifirla  açılmış hızlı seyahat noktalarını siler
+//   newroz.Harita [sn]     haritayı açar/kapatır (M)
+//   newroz.HaritaSec <n> [sn]  haritada n'inci kapıyı seçer
+//   newroz.HaritaGit [sn]  haritada seçili kapıya gider (E)
 #if !UE_BUILD_SHIPPING
 
 #include "Engine/GameInstance.h"
@@ -17,15 +25,16 @@
 #include "GunDongusu.h"
 #include "HAL/IConsoleManager.h"
 #include "KawaCharacter.h"
+#include "HizliSeyahat.h"
 #include "NewrozAtesi.h"
+#include "SurYolu.h"
 #include "TimerManager.h"
 
 namespace
 {
 	AKawaCharacter* Kawa(UWorld* Dunya)
 	{
-		const APlayerController* Oyuncu = Dunya ? Dunya->GetFirstPlayerController() : nullptr;
-		return Oyuncu ? Cast<AKawaCharacter>(Oyuncu->GetPawn()) : nullptr;
+		return AKawaCharacter::Bul(Dunya);
 	}
 
 	void Sonra(const TArray<FString>& Arg, UWorld* Dunya, TFunction<void()> Is)
@@ -33,6 +42,85 @@ namespace
 		FTimerHandle Sayac;
 		Dunya->GetTimerManager().SetTimer(Sayac, FTimerDelegate::CreateLambda(MoveTemp(Is)), FMath::Max(0.05f, Arg.Num() ? FCString::Atof(*Arg[0]) : 0.f), false);
 	}
+
+	UHizliSeyahat* Seyahat(UWorld* Dunya)
+	{
+		return Dunya ? Dunya->GetSubsystem<UHizliSeyahat>() : nullptr;
+	}
+
+	/** İlk argüman sayıysa onu ayırır, kalan (gecikme) Sonra'ya gider. */
+	int32 SiraAl(TArray<FString>& Arg)
+	{
+		const int32 Sira = Arg.Num() ? FCString::Atoi(*Arg[0]) : 0;
+		if (Arg.Num()) Arg.RemoveAt(0);
+		return Sira;
+	}
+
+	FAutoConsoleCommandWithWorldAndArgs KomutYaklas(TEXT("newroz.KapiyaYaklas"), TEXT("Kawa'yı n'inci kapının 20 m içine koyar (kaç saniye sonra)"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Girdi, UWorld* Dunya)
+		{
+			TArray<FString> Arg = Girdi;
+			const int32 Sira = SiraAl(Arg);
+			TWeakObjectPtr<UWorld> W = Dunya;
+			Sonra(Arg, Dunya, [W, Sira]()
+			{
+				AKawaCharacter* K = Kawa(W.Get());
+				UHizliSeyahat* S = Seyahat(W.Get());
+				FVector Yer;
+				FRotator Yon;
+				if (!K || !S || !S->KapiOnu(Sira, 20.f, Yer, Yon)) return;
+				K->TeleportTo(Yer, Yon);
+				if (AController* C = K->GetController()) C->SetControlRotation(Yon + FRotator(-10.f, 0.f, 0.f));
+			});
+		}));
+
+	FAutoConsoleCommandWithWorld KomutAc(TEXT("newroz.KapilariAc"), TEXT("Bütün hızlı seyahat noktalarını açar"),
+		FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* Dunya) { if (UHizliSeyahat* S = Seyahat(Dunya)) S->HepsiniAc(); }));
+
+	FAutoConsoleCommandWithWorld KomutSifirla(TEXT("newroz.SeyahatSifirla"), TEXT("Açılmış hızlı seyahat noktalarını siler"),
+		FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* Dunya) { if (UHizliSeyahat* S = Seyahat(Dunya)) S->Sifirla(); }));
+
+	FAutoConsoleCommandWithWorldAndArgs KomutHarita(TEXT("newroz.Harita"), TEXT("Haritayı açar/kapatır (kaç saniye sonra)"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Arg, UWorld* Dunya)
+		{
+			TWeakObjectPtr<UWorld> W = Dunya;
+			Sonra(Arg, Dunya, [W]() { if (UHizliSeyahat* S = Seyahat(W.Get())) S->HaritaAcKapat(); });
+		}));
+
+	FAutoConsoleCommandWithWorldAndArgs KomutSec(TEXT("newroz.HaritaSec"), TEXT("Haritada n'inci kapıyı seçer (kaç saniye sonra)"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Girdi, UWorld* Dunya)
+		{
+			TArray<FString> Arg = Girdi;
+			const int32 Sira = SiraAl(Arg);
+			TWeakObjectPtr<UWorld> W = Dunya;
+			Sonra(Arg, Dunya, [W, Sira]() { if (UHizliSeyahat* S = Seyahat(W.Get())) S->Sec(Sira); });
+		}));
+
+	FAutoConsoleCommandWithWorldAndArgs KomutHaritaGit(TEXT("newroz.HaritaGit"), TEXT("Haritada seçili kapıya gider (kaç saniye sonra)"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Arg, UWorld* Dunya)
+		{
+			TWeakObjectPtr<UWorld> W = Dunya;
+			Sonra(Arg, Dunya, [W]() { if (UHizliSeyahat* S = Seyahat(W.Get())) S->Git(); });
+		}));
+
+	FAutoConsoleCommandWithWorldAndArgs KomutSur(TEXT("newroz.SuraGit"), TEXT("Kawa'yı n'inci sur merdiveninin dibine götürür (kaç saniye sonra)"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Arg, UWorld* Dunya)
+		{
+			const int32 Sira = Arg.Num() ? FCString::Atoi(*Arg[0]) : 0;
+			TWeakObjectPtr<UWorld> W = Dunya;
+			Sonra(Arg.Num() > 1 ? TArray<FString>{ Arg[1] } : TArray<FString>(), Dunya, [W, Sira]()
+			{
+				AKawaCharacter* K = Kawa(W.Get());
+				TActorIterator<ASurYolu> It(W.Get());
+				if (!K || !It) return;
+				TArray<FTransform> Yerler = It->MerdivenBaslari;
+				Yerler.Append(It->KapiUstleri);
+				if (Yerler.IsEmpty()) return;
+				const FTransform& Yer = Yerler[FMath::Abs(Sira) % Yerler.Num()];
+				K->TeleportTo(Yer.GetLocation(), Yer.Rotator());
+				if (AController* C = K->GetController()) C->SetControlRotation(Yer.Rotator() + FRotator(-10.f, 0.f, 0.f));
+			});
+		}));
 
 	FAutoConsoleCommandWithWorldAndArgs KomutGit(TEXT("newroz.AteseGit"), TEXT("Kawa'yı en yakın Newroz ateşinin önüne götürür"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Arg, UWorld* Dunya)

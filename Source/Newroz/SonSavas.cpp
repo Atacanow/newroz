@@ -1106,7 +1106,7 @@ void USonSavas::Tick(float DeltaTime)
 	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	AKawaCharacter* Kawa = PC ? Cast<AKawaCharacter>(PC->GetPawn()) : nullptr;
 	const ANewrozHUD* Hud = PC ? Cast<ANewrozHUD>(PC->GetHUD()) : nullptr;
-	bGizli = !Hud || !Hud->bShowHUD || (Hud->GetFotografModu() && Hud->GetFotografModu()->Acik());
+	bGizli = !Hud || !Hud->bShowHUD || Hud->EkraniKapliyor();
 	const UGorevYoneticisi* Gorevler = GetWorld()->GetGameInstance() ? GetWorld()->GetGameInstance()->GetSubsystem<UGorevYoneticisi>() : nullptr;
 	if (!Kawa || !Gorevler) return;
 

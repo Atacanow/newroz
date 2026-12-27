@@ -40,6 +40,7 @@ Bunlar ilk bölümün, yani Kawa ile Dehak'ın parçaları.
 | 3 | Demirci Kawa ve Deri Ustası | Bakırcılar Çarşısı | Kawa örse çekiç vurur; Deri Ustası sancak olacak deri önlüğü hazırlar. |
 | 3 (geri dönüş) | Kawa'nın Oğulları | Bakırcılar Çarşısı, yıllar önce | Dêw'ler Kawa'nın elinde kalan oğlunu götürür, Kawa durduramaz. Soluk renklerle anlatılır. *(uyarlama)* |
 | 4 | Dağlara Kaçanlar | İçkale → Yeni Kapı → Hevsel | Aşçıların kurtardığı gençler gece Hevsel'den dağlara kaçar. |
+| 4 (Sîmir) | Sîmir’in Sırtında | Sur İçi → Hevsel → Dicle → Toroslar | Hevsel’deki gençler bulununca iki arkadaşlarının dev kuşun sırtında dağlara gidişini anlatır. *(uyarlama)* |
 | 5 | Şahmaran | Şahmaran Kuyusu (Urfa Kapı yakını) | Şahmaran kuyudan yükselir ve Kawa'ya yılanların sırrını söyler. *(uyarlama)* |
 | 6 | Ayaklanma | Dört Yol → İçkale önü | Kawa deri önlüğü sancak yapar; meşaleli halk Dêw'lerle savaşır. *(savaş simülasyonu)* |
 | 7 | Dehak'ın Sonu | İçkale Sarayı | Kawa sarayın önünde Dehak'ı çekiciyle yere serer; mangallar söner. |
@@ -91,7 +92,7 @@ Binalar ve insanlar gerçek boydadır.
 
 ### Müttefikler
 - **Şahmaran**: Belden yukarısı insan, aşağısı yılan olan bilge kraliçe. Mardin, Cizre ve Tarsus çevresinin anlatılarında geçer.
-- **Sîmir** *(ileride)*: Kahramanları sırtında taşıyan dev kuş.
+- **Sîmir**: Kürt masallarının dev kuşu; masallarda yol gösterir, iyileştirir, kahramana yardım eder. Oyunda iki genci sırtında Toroslar’a götürür *(uyarlama)*.
 
 ### Canavarlar
 - **Dehak** (Zihak, Ejdehak): Omuzlarından iki yılan çıkan zalim hükümdar.
@@ -160,7 +161,9 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Rostemê Zal | ❓ | *(ileride)* |
 | Şahmaran | ❓ | Hangi yörelerin anlatısında geçtiği için kaynak bekleniyor |
 | Şahmaran'ın Kawa ile karşılaşması | 🎭 | Özgün anlatılarda yok; oyun için yazıldı |
-| Sîmir | ❓ | *(ileride)* |
+| Sîmir | ✅ | Kürt folklorundaki yeri: K. Subaşı ve A. Roder, "Teyrê Sîmir û Rengvedanên Wê di Folklora Kurdî da", *The Journal of Mesopotamian Studies* 8(2), 2023, https://doi.org/10.35859/jms.2023.1330548; *Şehname*’de Zal’ı büyüten Simurg [2] |
+| Sîmir’in gençleri dağlara taşıması | 🎭 | C. V. Trever’in aktardığı iki Kürt masalında Sîmir kahramanı uzak diyarlara taşır (https://en.wikipedia.org/wiki/Simurgh); Kawa ile Dehak anlatısında yoktur, bu sahne oyun için yazıldı |
+| Sîmir’in görünüşü | 🎭 | Anlatılarda dev, bakır tüylü ve otuz renkli bir kuştur, İran sanatında tavus gibi çizilir (https://en.wikipedia.org/wiki/Simurgh); bakır kanatlar ve tavus kuyruğu buradan. Kartal başı ve kızıl sorguç oyun için tasarlandı |
 | Dêw | ❓ 🎭 | Dêw'ler halk anlatılarında geçer; Dehak'ın muhafızı olmaları uyarlama |
 | Amed Halkı | 🎭 | Oyun için genel bir topluluk |
 | Altı arkadaş, sözleri ve kıvılcımlar | 🎭 | Oyun için yazıldı |

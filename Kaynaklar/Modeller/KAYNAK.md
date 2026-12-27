@@ -35,3 +35,15 @@ python Araclar/kol_ekle.py Superhero_Male_FullBody.gltf Kaynaklar/Modeller/kawa.
 ```
 
 Unreal'a aktarmak için: `Araclar/karakter_aktar.py`.
+
+## Sîmir
+
+`simir.glb` bu oyun için yapıldı: gövdeyi, kemikleri ve tüyleri `Araclar/simir_modeli.py` kurar, tüylerin rengini ve kabartmasını `Araclar/simir_dokusu.py` çizer. Dışarıdan model, fotoğraf ya da doku kullanılmadı.
+
+```bash
+pip install numpy opencv-python
+python Araclar/simir_dokusu.py
+blender -b --factory-startup -P Araclar/simir_modeli.py   # Blender 4.5
+```
+
+Unreal'a aktarmak için: `Araclar/simir_aktar.py`.

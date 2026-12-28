@@ -17,6 +17,7 @@ Bu klasördeki dosyalar Three.js web sürümünün (`web-son-surum` etiketi) kod
 | `esyalar.json` | Envanterdeki eşyalar: ad, açıklama, renk (#29) |
 | `yoldaslar.json` | Kawa'nın yanında yürüyen yoldaşlar: ad, kıyafet, işi ve söyledikleri (#168) |
 | `yanGorevler.json` | Halkın verdiği küçük işlerin şablonları: haber götürme, kayıp emanet, odun getirme (#108) |
+| `kuslar.json` | Yörenin kuşları: leylek yuvaları, süzülen leylekler, ebabil sürüleri, akbalıkçılların durakları, çamurcun öbekleri (#45). Türlerin kaynakları `docs/HIKAYE.md`'de |
 | `diyaloglar.json` | Halkın Kawa'ya söylediği kısa konuşmalar, satır satır (#10) |
 
 ## Koordinatlar

@@ -51,3 +51,14 @@ Lisansın istediği gibi, özgün modellerde değiştirilenler:
 - **Eşek:** parçaları birleştirilip üçgen sayısı azaltıldı. Başı yeniden biçimlendirildi; kulakları, göz yuvarı, göz kapakları ve burun delikleri yeniden modellendi, göz kapağı kemikleri eklendi. Tüyü, sırt çizgisi, omuz haçı ve gözü yeniden boyandı; yelesi, kuyruğu, kirpikleri ve kaba tüyü tel tel yeniden yapıldı. Kilim, küfe, ceviz, ip ve yular eklendi. Kilimin deseni bu oyun için çizildi, belirli bir yörenin kilimi değildir.
 
 Unreal'a aktarmak için: `Araclar/hayvan_aktar.py`.
+
+## Kuşlar
+
+`kuslar/` klasöründeki güvercin, leylek, küçük akbalıkçıl, çamurcun ve ebabil modelleri, leylek yuvası ve bütün tüy dokuları bu proje için `Araclar/kuslar/` altındaki betiklerle üretildi; dışarıdan model ya da doku kullanılmadı. Boy, kanat açıklığı ve renkler `Araclar/kuslar/olcu.py` ile `doku.py`'de sayı olarak durur. Yeniden üretmek için:
+
+```bash
+pip install numpy opencv-python
+python Araclar/kuslar/doku.py Kaynaklar/Modeller/kuslar
+blender -b --factory-startup -P Araclar/kuslar/model.py -- Kaynaklar/Modeller/kuslar Kaynaklar/Modeller/kuslar
+UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/kuslar/aktar.py" -unattended -nosplash -AllowCommandletRendering
+```

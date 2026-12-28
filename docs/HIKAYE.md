@@ -163,6 +163,7 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Sîmir | ❓ | *(ileride)* |
 | Dêw | ❓ 🎭 | Dêw'ler halk anlatılarında geçer; Dehak'ın muhafızı olmaları uyarlama |
 | Amed Halkı | 🎭 | Oyun için genel bir topluluk |
+| Zanaatkârlar ve gündelik hayat sahneleri (#95) | ❓ 🎭 | Kaynağı olan ve olmayan tek tek [aşağıda](#günlük-hayat-ve-meslekler); kişiler ve yerleri oyun için kuruldu |
 | Altı arkadaş, sözleri ve kıvılcımlar | 🎭 | Oyun için yazıldı |
 
 ## Kaynaklar ve Uyarlamalar
@@ -196,6 +197,36 @@ What the game builds and what it rests on: the prayer hall on the south side of 
 
 8. Wikipedia, "Great Mosque of Diyarbakır", https://en.wikipedia.org/wiki/Great_Mosque_of_Diyarbak%C4%B1r
 9. Archnet, "Diyarbakır Ulu Camii", https://archnet.org/sites/1927
+
+### Günlük hayat ve meslekler
+
+Oyun mart ayında, Newroz günlerinde geçer. Halkın günü `Veri/hayat.json`'da: sabah çarşı, öğle Ulu Cami avlusu, akşam ev. Meslekler mevsime ve şehre uyduğu ölçüde seçildi:
+
+| Oyunda | Neye dayanıyor | Oyun için uyarlanan |
+| --- | --- | --- |
+| Bakırcı, demirci | Bakırcılık şehrin eski ve bilinen zanaatı [10] | Aletler ve tezgâhlar genel biçimde |
+| Hevsel bahçıvanı | Bahçeler sur dibinden Dicle'ye iner, yılın her mevsiminde ürün verir [11, 12] | Martta toprağı çapalarken gösterilir |
+| Dengbêj | Kılam söyleyen sözlü gelenek; şehirde 2007'den beri Dengbêj Evi var [13, 14] | Söylediği kılamın sözü yazılmadı |
+| Kahveci ve tavla | Hasan Paşa Hanı 1572-1575'te yapıldı [15]; mırra Mardin ve Urfa çevresinde bilinen, küçük fincanda verilen acı kahve [16] | Handa kahveci ve tavla için Diyarbakır'a özel kaynak bulunamadı |
+| Kilimci | Şehre özel kaynak bulunamadı; bölgede yaygın bir ev zanaatı olarak eklendi | Tezgâhın biçimi ve kilimin deseni bizim çizimimiz; belirli bir yörenin deseni değildir |
+| Tandırda ekmek | Avlularda toprak tandır geleneği [17] | Tandırın yeri ve ölçüsü |
+| Aşık oynayan çocuklar | Aşık kemiğiyle oynanan çocuk oyunu [18] | Komşu Gaziantep'ten derlenmiş; Diyarbakır'a özel kural bulunamadı |
+| Damda akşam sohbeti | Yörede düz damlar ev hayatının parçası, yazın üstünde yatılır [19] | Martta yatılmaz; kilim üstünde kısa bir akşam sohbeti olarak gösterilir |
+
+Almadıklarımız: **karpuzcu**, çünkü Diyarbakır karpuzunun hasadı temmuzda başlar [20]; martta tezgâhta karpuz olmaz. **Çaycı** yerine kahveci var, çünkü çay kahvehanelere ancak 19. yüzyılda girdi [21]. **Çoban** koyun modeli gelince eklenebilir.
+
+10. Diyarbakır Hafızası, "The Story of the Land of Copper", https://diyarbakirhafizasi.org/en/the-story-of-the-land-of-copper/
+11. Wikipedia, "Hevsel Gardens", https://en.wikipedia.org/wiki/Hevsel_Gardens
+12. UNESCO, yukarıdaki 1 numaralı kaynak
+13. European Journal of Turkish Studies, dengbêjlik üzerine makale, https://journals.openedition.org/ejts/4055
+14. Diyarbakır Büyükşehir Belediyesi, https://diyarbakir.bel.tr/en/news/children-introduced-to-the-dengbej-tradition
+15. Columbia University, "Hasan Paşa Hanı", https://mcid.mcah.columbia.edu/art-atlas/mapping-mesopotamian-monuments/hasan-pasa-hani ve Archnet, https://archnet.org/sites/18059
+16. Wikipedia, "Mırra", https://en.wikipedia.org/wiki/M%C4%B1rra
+17. Gazete Birlik, Diyarbakır'da toprak tandır geleneği, https://www.gazetebirlik.com/yasam/diyarbakirda-toprak-tandir-gelenegi-18-yila-kadar-dayaniyor/1050531
+18. KÜRE Ansiklopedi, "Aşık Oyunu", https://kureansiklopedi.com/cocuk-detay/asik-oyunu-ff7de
+19. Milliyet, Mardin ve Batman'da damda yatma, https://www.milliyet.com.tr/gundem/mardin-ve-batmanda-dam-palas-keyfi-yildizlarin-altinda-yatiyoruz-6987279
+20. NTV, Diyarbakır karpuzunda hasat, https://www.ntv.com.tr/yerel-haberler/galeri-gecen-ay-dolu-vurmustu-diyarbakir-karpuzunda-hasat-gecikecek-1728986
+21. TDV İslâm Ansiklopedisi, "Kahvehane", https://islamansiklopedisi.org.tr/kahvehane
 
 Notlar:
 

@@ -23,7 +23,7 @@ namespace
 		for (int32 I = 0; I < Merlons; ++I)
 		{
 			const double Angle = I * UE_TWO_PI / Merlons;
-			Ground.Box(1.15, SurWall::MerlonHeight, 0.75, Basalt, At.X + FMath::Sin(Angle) * (R - 0.3), H, At.Y + FMath::Cos(Angle) * (R - 0.3), Angle);
+			Ground.Box(1.15, SurWall::MerlonHeight, SurWall::ParapetThickness, Basalt, At.X + FMath::Sin(Angle) * (R - SurWall::TowerMerlonInset), H, At.Y + FMath::Cos(Angle) * (R - SurWall::TowerMerlonInset), Angle);
 		}
 	}
 
@@ -51,12 +51,12 @@ namespace
 		// Merlons stand on the outer edge, which is local +Z or -Z depending on how the wall runs
 		const double OutSide = FVector2D::DotProduct(Stretch.Ground(0, 1) - Mid, Out) > 0 ? 1 : -1;
 		const int32 Merlons = FMath::FloorToInt32(Length / SurWall::MerlonStep);
-		const double Edge = OutSide * (T / 2 - 0.35);
+		const double Edge = OutSide * (T / 2 - SurWall::ParapetInset);
 		// The gaps between merlons are wide enough to walk through, so a parapet closes them
-		Stretch.Box(Length, SurWall::ParapetHeight, 0.75, Basalt, 0, H, Edge);
+		Stretch.Box(Length, SurWall::ParapetHeight, SurWall::ParapetThickness, Basalt, 0, H, Edge);
 		for (int32 I = 0; I < Merlons; ++I)
 		{
-			Stretch.Box(1.15, SurWall::MerlonHeight, 0.75, Basalt, ((I + 0.5) / Merlons - 0.5) * Length, H + SurWall::ParapetHeight, Edge);
+			Stretch.Box(1.15, SurWall::MerlonHeight, SurWall::ParapetThickness, Basalt, ((I + 0.5) / Merlons - 0.5) * Length, H + SurWall::ParapetHeight, Edge);
 		}
 		return Out;
 	}
@@ -71,17 +71,11 @@ namespace
 	/** Measures of the gate details in metres. */
 	namespace GateDetail
 	{
-		/** The gatehouse is this much deeper than the wall it stands in. */
-		constexpr double Proud = 1.6;
-		constexpr double SideDoorWidth = 2.2;
 		constexpr double SideDoorHeight = 3.6;
-		/** Solid stone between the large arch and a side door, and beyond the door to the end of the block. */
-		constexpr double SideDoorPier = 1.3;
 		constexpr double PilasterRadius = 0.42;
 		constexpr double ReliefWidth = 1.5;
 		constexpr double ReliefHeight = 1.1;
 		constexpr double ReliefBase = 4.6;
-		constexpr double BastionBite = 0.6;
 	}
 
 	/**
@@ -92,20 +86,20 @@ namespace
 	{
 		const FSurPlace Gate{Kit, Centre.X, Centre.Y, YawOf(Along)};
 		const double H = Build.Height;
-		const double Depth = T + GateDetail::Proud;
+		const double Depth = T + SurWall::GatehouseExtraDepth;
 		const double Face = Depth / 2;
 		if (Build.Passages >= 3)
 		{
 			// A large arch with a small square-headed door on each side: stone to the door, the door, stone to the end
-			const double Bay = Build.ArchWidth + 2 * GateDetail::SideDoorPier;
+			const double Bay = Build.ArchWidth + 2 * SurWall::SideDoorPier;
 			Gate.Arches(Bay, H, Depth, Build.ArchWidth, Build.ArchHeight, 1, Basalt, 0, 0, 0);
 			const double Wing = (Width - Bay) / 2;
-			const double End = Wing - GateDetail::SideDoorWidth;
+			const double End = Wing - SurWall::SideDoorWidth;
 			for (const int32 Side : {-1, 1})
 			{
-				const double Door = Side * (Bay / 2 + GateDetail::SideDoorWidth / 2);
-				Gate.Box(GateDetail::SideDoorWidth, H - GateDetail::SideDoorHeight, Depth, Basalt, Door, GateDetail::SideDoorHeight, 0);
-				Gate.Box(GateDetail::SideDoorWidth + 0.5, 0.4, Depth + 0.1, Limestone, Door, GateDetail::SideDoorHeight, 0);
+				const double Door = Side * (Bay / 2 + SurWall::SideDoorWidth / 2);
+				Gate.Box(SurWall::SideDoorWidth, H - GateDetail::SideDoorHeight, Depth, Basalt, Door, GateDetail::SideDoorHeight, 0);
+				Gate.Box(SurWall::SideDoorWidth + 0.5, 0.4, Depth + 0.1, Limestone, Door, GateDetail::SideDoorHeight, 0);
 				if (End > UE_KINDA_SMALL_NUMBER)
 				{
 					Gate.Box(End, H, Depth, Basalt, Side * (Width / 2 - End / 2), 0, 0);
@@ -183,24 +177,19 @@ void ASurWalls::Rebuild()
 		if (Plan.GateEdges.Contains(I))
 		{
 			const FVector2D Mid = (A + B) * 0.5;
-			const int32 Index = Plan.GateEdges.IndexOfByKey(I);
-			const FSurGate Build = Plan.Gates.IsValidIndex(Index) ? Plan.Gates[Index] : FSurGate();
-			double Block = Build.BlockWidth > 0 ? Build.BlockWidth : GateBlock;
-			// Side doors need room beside the arch, clear of the bastions that bite into the block's ends
-			const double Least = Build.ArchWidth + 2 * (GateDetail::SideDoorPier + GateDetail::SideDoorWidth + GateDetail::BastionBite);
-			if (Build.Passages >= 3 && Block < Least)
+			const FSurGateLayout Layout = Plan.GateLayout(I);
+			const FSurGate& Build = Layout.Build;
+			const double Block = Layout.Block;
+			if (Layout.bWidened)
 			{
-				UE_LOG(LogTemp, Warning, TEXT("%s: the gate on edge %d is %.1f m wide, too narrow for side doors; built %.1f m wide"), *GetName(), I, Block, Least);
-				Block = Least;
+				UE_LOG(LogTemp, Warning, TEXT("%s: the gate on edge %d is too narrow for side doors; built %.1f m wide"), *GetName(), I, Block);
 			}
 			const FVector2D Out = Wall(Builder, A, Mid - Dir * Block / 2, SurWall::Height, SurWall::Thickness, Inside);
 			Wall(Builder, Mid + Dir * Block / 2, B, SurWall::Height, SurWall::Thickness, Inside);
 			Gate(Builder, Mid, Dir, Block, SurWall::Thickness, Build, OutSideOf(Builder, Mid, Dir, Out));
-			// A bastion bites no more than this into the gatehouse, so it hides neither a side door nor the portal's trim
-			const double Gap = FMath::Max(SurWall::GateTowerGap, Build.BastionRadius - GateDetail::BastionBite);
 			for (const int32 Side : {-1, 1})
 			{
-				const FVector2D At = Mid + Dir * Side * (Block / 2 + Gap) + Out * Build.BastionOffset;
+				const FVector2D At = Mid + Dir * Side * Layout.Bastion + Out * Build.BastionOffset;
 				Tower(Ground, At, Build.BastionRadius, Build.BastionHeight);
 				if (FVector2D::DotProduct(Dir * Side, Build.InscribedBastion) > 0.5)
 				{

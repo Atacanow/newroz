@@ -4,6 +4,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GorevHedefi.h"
+#include "HaritaKesfi.h"
 #include "Kismet/GameplayStatics.h"
 #include "NewrozAtesi.h"
 
@@ -148,6 +149,8 @@ void UGorevYoneticisi::Tamamla()
 	BildirimUstu = FText::Format(NSLOCTEXT("Gorev", "Bitti", "Görev tamamlandı · {0}/{1}"), SiraNo + 1, Satirlar.Num());
 	BildirimYazisi = Biten.BitisMesaji;
 	BildirimZamani = FPlatformTime::Seconds();
+	// Başarım listesi görev mesajını gizler; mesaj kaçmasın
+	if (BasarimListesiAcik()) AcikListe = EListe::Kapali;
 	SirayiBul();
 	Kaydet();
 	UE_LOG(LogGorev, Log, TEXT("Görev bitti: %s"), *Biten.Baslik.ToString());
@@ -163,6 +166,9 @@ void UGorevYoneticisi::Sifirla()
 	UGameplayStatics::DeleteGameInSlot(KayitAdi, 0);
 	SirayiBul();
 	BildirimZamani = -1000.0;
-	HedefiKur(Hedef.IsValid() ? Hedef->GetWorld() : GetGameInstance()->GetWorld());
+	UWorld* Dunya = Hedef.IsValid() ? Hedef->GetWorld() : GetGameInstance()->GetWorld();
+	HedefiKur(Dunya);
 	StartedOver.Broadcast();
+	// Oyun baştan başlayınca harita da yeniden kararır
+	if (UHaritaKesfi* Kesif = Dunya ? Dunya->GetSubsystem<UHaritaKesfi>() : nullptr) Kesif->Sifirla();
 }

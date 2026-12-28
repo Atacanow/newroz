@@ -13,7 +13,8 @@ class UInputMappingContext;
 /**
  * Demirci Kawa: üçüncü şahıs kamerayla oynanan karakter.
  * Yürür, koşar, zıplar, yuvarlanır, çekiçle vurur, halay çeker ve yakındaki şeylerle etkileşir.
- * Tuşlar kodda tanımlı; klavye/fare, oyun kolu ve telefondaki ekran joystickleri desteklenir.
+ * Klavye tuşları ayarlardan (UNewrozAyarlar) okunur ve menüden değiştirilebilir;
+ * oyun kolu ve telefondaki ekran joystickleri de desteklenir.
  */
 UCLASS()
 class NEWROZ_API AKawaCharacter : public AKitKarakter
@@ -34,6 +35,12 @@ public:
 	/** Önündeki şeyle etkileşir (E). */
 	void Etkiles();
 
+	/** Oyuncunun yönettiği Kawa (yoksa null). */
+	static AKawaCharacter* Bul(const UWorld* Dunya);
+
+	/** Harita açıkken harita tuşları (seç, git, kapat) öbür tuşların önüne geçer. */
+	void HaritaTuslari(bool bAcik);
+
 	/** Swings the hammer (left click); the anvil calls it for every blow of the smithing game. */
 	void Vur();
 
@@ -50,6 +57,9 @@ public:
 	const FText& GetKonusma() const { return Konusma; }
 	bool KonusmaVar() const { return KonusmaSure > 0.f; }
 	bool HalayCekiyor() const { return DonguVar(); }
+
+	/** Ayarlarda tuşlar değişince tuş eşlemelerini baştan kurar. */
+	void TuslariYenile();
 
 protected:
 	virtual void BeginPlay() override;
@@ -75,6 +85,16 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> HalayEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> EtkilesimEylemi;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> GorevEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> HaritaEylemi;
+
+	/** Harita ekranının tuşları; açıkken üstte durur, aynı tuşları Kawa'dan alır. */
+	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> HaritaBaglami;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> HaritaYukariEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> HaritaAsagiEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> HaritaGitEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> HaritaKapatEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> HaritaBosEylemi;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> HaritaTiklaEylemi;
 
 	bool bSavunuyor = false;
 	bool bKosuyor = false;
@@ -85,6 +105,8 @@ private:
 	float KonusmaSure = 0.f;
 
 	void TuslariHazirla();
+	UInputMappingContext* EslemeleriKur();
+	UInputMappingContext* HaritaEslemeleriKur();
 	void Yuru(const FInputActionValue& Deger);
 	void Bak(const FInputActionValue& Deger);
 	void KosmayaBasla();
@@ -97,4 +119,11 @@ private:
 	void SavunmaBirakti() { Savun(false); }
 	void OdagiBul();
 	void GorevListesi();
+	void HaritaAcKapat();
+	/** Harita açıksa Kawa'nın kendi tuşları (yürüme, bakma, vuruş...) iş görmez. */
+	bool HaritaAcik() const;
+	void HaritaYukari();
+	void HaritaAsagi();
+	void HaritaGit();
+	void HaritaTikla();
 };

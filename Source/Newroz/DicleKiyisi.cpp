@@ -20,6 +20,12 @@ DEFINE_LOG_CATEGORY_STATIC(LogDicleKiyisi, Log, All);
 // Adlı ad alanı: modül tek birim olarak derleniyor, başka dosyalarda aynı adlı yardımcılar var
 namespace DicleKiyi
 {
+#if PLATFORM_ANDROID || PLATFORM_IOS
+	/** Telefonda dereler köpüksüz, kıyı taşları seyrek ve daha yakından çizilir. */
+	constexpr bool bSade = true;
+#else
+	constexpr bool bSade = false;
+#endif
 	/** Bundan uzaktaki çark ve tekneler kımıldamaz (cm): oradan hareketi seçilmiyor. */
 	constexpr double HareketUzakligi = 25000.0;
 	/** Şeridin zeminden yüksekliği (cm); dere patikanın üstünden geçer. */
@@ -214,7 +220,7 @@ void UDicleKiyisi::Ser(const FJsonObject& Kayit, UMaterialInterface* Malzeme, bo
 		}
 	}
 
-	if (bDere)
+	if (bDere && !DicleKiyi::bSade)
 	{
 		// Akan suyun üstündeki köpük lifleri: aynı yüzey, bir parmak yukarıda
 		TArray<FVector> Ust = Koseler;
@@ -246,7 +252,7 @@ void UDicleKiyisi::Taslar(const FSerit& Serit)
 		const bool bGecit = Kapali(Serit.Yol[I]);
 		for (const double Kenar : { -1.0, 1.0 })
 		{
-			for (int32 K = 0; K < 3; ++K)
+			for (int32 K = 0; K < (DicleKiyi::bSade ? 1 : 3); ++K)
 			{
 				const double Boy = bGecit ? Sans.FRandRange(0.45f, 0.62f) : FMath::Lerp(0.16, 0.55, FMath::Square(double(Sans.FRand())));
 				const double Uzak = bGecit ? Serit.Yari * Sans.FRandRange(0.1f, 1.f) : Serit.Yari * Sans.FRandRange(0.92f, 1.12f) + Boy * 0.3;
@@ -268,7 +274,7 @@ void UDicleKiyisi::Taslar(const FSerit& Serit)
 		// Ayak boyundaki taşlara takılmak yürüyüşü bozar
 		Obek->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Obek->SetCanEverAffectNavigation(false);
-		Obek->SetCullDistances(6000, 9000);
+		Obek->SetCullDistances(DicleKiyi::bSade ? 2500 : 6000, DicleKiyi::bSade ? 4000 : 9000);
 		Obek->SetupAttachment(Tutucu->GetRootComponent());
 		Obek->RegisterComponent();
 		Obek->AddInstances(Yerler[T], false, true);

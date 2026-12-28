@@ -4,24 +4,19 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameInstance.h"
-#include "EngineUtils.h"
+#include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GorevYoneticisi.h"
-#include "HalkKarakteri.h"
 #include "KawaCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "PlanData.h"
 #include "ZincirGovde.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogHikayeKisileri, Log, All);
+DEFINE_LOG_CATEGORY_STATIC(LogSahmaran, Log, All);
 
-namespace HikayeKisileriIci
+namespace SahmaranIci
 {
 	const TCHAR* const Kuyruk = TEXT("/Game/Karakterler/SahmaranKuyrugu/sahmaran_kuyrugu/SkeletalMeshes/sahmaran_kuyrugu.sahmaran_kuyrugu");
-	const TCHAR* const UstaKiti = TEXT("/Game/Karakterler/DeriUstasi/deri_ustasi");
-	const TCHAR* const UstaAdi = TEXT("Deri Ustası");
-	// Plan metresi: demirhanenin önü
-	const FVector2D UstaYeri(38.5, 57);
 	const FName KuyuYeri(TEXT("kuyu"));
 
 	// Kuyruğun boyu ve kıvrımı (cm)
@@ -39,19 +34,6 @@ namespace HikayeKisileriIci
 			if (Uzak <= Olcu[I].X) return FMath::GetMappedRangeValueClamped(FVector2D(Olcu[I - 1].X, Olcu[I].X), FVector2D(Olcu[I - 1].Y, Olcu[I].Y), Uzak);
 		}
 		return 0.4;
-	}
-
-	/** Çarşının üstü örtülü: üstünde insan boyu boşluk olan en alttaki yüzey zemindir. */
-	TOptional<FVector> OrtuluZemin(UWorld& Dunya, const FVector2D& Plan)
-	{
-		const FVector Yer(Plan.X * 100.0, Plan.Y * 100.0, 0.0);
-		TArray<FHitResult> Vuruslar;
-		Dunya.LineTraceMultiByObjectType(Vuruslar, Yer + FVector(0, 0, 8000), Yer - FVector(0, 0, 8000), FCollisionObjectQueryParams(ECC_WorldStatic));
-		for (int32 I = Vuruslar.Num() - 1; I > 0; --I)
-		{
-			if (Vuruslar[I - 1].ImpactPoint.Z - Vuruslar[I].ImpactPoint.Z > 200.0) return Vuruslar[I].ImpactPoint;
-		}
-		return Vuruslar.IsEmpty() ? TOptional<FVector>() : Vuruslar[0].ImpactPoint;
 	}
 
 	/** Şahmaran'ın bölümündeki tırnak içi sözler. */
@@ -103,14 +85,14 @@ void ASahmaran::BeginPlay()
 {
 	Super::BeginPlay();
 	KuyrukYonu = GetActorRotation().Yaw;
-	Sozler = HikayeKisileriIci::Sozler();
+	Sozler = SahmaranIci::Sozler();
 	GetCharacterMovement()->DisableMovement();
 	// Kuyruk kendi dünyasında kalsın, gövdeyle dönmesin
 	Kuyruk->SetUsingAbsoluteRotation(true);
 	Kuyruk->SetWorldRotation(FRotator(0.f, KuyrukYonu, 0.f));
-	if (!Kuyruk->Kur(HikayeKisileriIci::Kuyruk))
+	if (!Kuyruk->Kur(SahmaranIci::Kuyruk))
 	{
-		UE_LOG(LogHikayeKisileri, Warning, TEXT("Şahmaran'ın kuyruğu yüklenemedi: %s"), HikayeKisileriIci::Kuyruk);
+		UE_LOG(LogSahmaran, Warning, TEXT("Şahmaran'ın kuyruğu yüklenemedi: %s"), SahmaranIci::Kuyruk);
 	}
 	KuyruguOynat();
 }
@@ -139,7 +121,7 @@ void ASahmaran::Tick(float DeltaSeconds)
 
 void ASahmaran::KuyruguOynat()
 {
-	using namespace HikayeKisileriIci;
+	using namespace SahmaranIci;
 	const double Taban = -double(GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight());
 	const FName KalcaKemigi(TEXT("pelvis"));
 	const FVector Kalca = Kuyruk->GetComponentTransform().InverseTransformPosition(GetMesh()->GetSocketLocation(KalcaKemigi));
@@ -181,7 +163,7 @@ FText ASahmaran::EtkilesimYazisi() const
 FVector ASahmaran::EtkilesimYeri(const FVector& Kimden) const
 {
 	const FVector Fark = Kimden - GetActorLocation();
-	return GetActorLocation() + Fark.GetSafeNormal2D() * FMath::Min(Fark.Size2D(), HikayeKisileriIci::KivrimYaricapi);
+	return GetActorLocation() + Fark.GetSafeNormal2D() * FMath::Min(Fark.Size2D(), SahmaranIci::KivrimYaricapi);
 }
 
 void ASahmaran::Etkiles(AKawaCharacter* Kawa)
@@ -195,29 +177,28 @@ void ASahmaran::Etkiles(AKawaCharacter* Kawa)
 
 // --- Yerleştirme
 
-bool UHikayeKisileri::DoesSupportWorldType(const EWorldType::Type Type) const
+bool USahmaranKuyuda::DoesSupportWorldType(const EWorldType::Type Type) const
 {
 	return Type == EWorldType::Game || Type == EWorldType::PIE;
 }
 
-TStatId UHikayeKisileri::GetStatId() const
+TStatId USahmaranKuyuda::GetStatId() const
 {
-	RETURN_QUICK_DECLARE_CYCLE_STAT(UHikayeKisileri, STATGROUP_Tickables);
+	RETURN_QUICK_DECLARE_CYCLE_STAT(USahmaranKuyuda, STATGROUP_Tickables);
 }
 
-void UHikayeKisileri::Tick(float DeltaTime)
+void USahmaranKuyuda::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	if ((Bekleme -= DeltaTime) > 0.f) return;
 	Bekleme = 1.f;
-	if (!Usta.IsValid() || bUstaBizden) UstayiKoy();
 	const bool bKuyu = KuyuSirasi();
 	if (bKuyu && !Sahmaran.IsValid()) SahmaraniKoy();
 	// Hikâye baştan başladı: kuyusuna döner
 	else if (!bKuyu && Sahmaran.IsValid()) Sahmaran->Destroy();
 }
 
-bool UHikayeKisileri::KuyuSirasi() const
+bool USahmaranKuyuda::KuyuSirasi() const
 {
 	const UGameInstance* Oyun = GetWorld()->GetGameInstance();
 	const UGorevYoneticisi* Gorevler = Oyun ? Oyun->GetSubsystem<UGorevYoneticisi>() : nullptr;
@@ -225,43 +206,14 @@ bool UHikayeKisileri::KuyuSirasi() const
 	for (int32 I = 0; I < Gorevler->Sayi(); ++I)
 	{
 		const FGorevSatiri* Satir = Gorevler->Satir(I);
-		if (Satir && Satir->Yer == HikayeKisileriIci::KuyuYeri) return Gorevler->Sira() >= I;
+		if (Satir && Satir->Yer == SahmaranIci::KuyuYeri) return Gorevler->Sira() >= I;
 	}
 	return false;
 }
 
-void UHikayeKisileri::UstayiKoy()
+void USahmaranKuyuda::SahmaraniKoy()
 {
-	using namespace HikayeKisileriIci;
-	UWorld& Dunya = *GetWorld();
-	// Bir görev kendi ustasını koyduysa (bizden sonra bile) ikisi yan yana durmaz: onunki giydirilir, bizimki gider
-	for (TActorIterator<AHalkKarakteri> It(&Dunya); It; ++It)
-	{
-		if (It->Ad != UstaAdi || *It == Usta.Get()) continue;
-		It->KitDegistir(UstaKiti);
-		if (Usta.IsValid()) Usta->Destroy();
-		Usta = *It;
-		bUstaBizden = false;
-		return;
-	}
-	if (Usta.IsValid()) return;
-	const TOptional<FVector> Zemin = OrtuluZemin(Dunya, UstaYeri);
-	if (!Zemin) return;
-	const FTransform Yer(FRotator(0, 90, 0), *Zemin + FVector(0, 0, 95));
-	AHalkKarakteri* Kisi = Dunya.SpawnActorDeferred<AHalkKarakteri>(AHalkKarakteri::StaticClass(), Yer, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
-	if (!Kisi) return;
-	Kisi->Kit = UstaKiti;
-	Kisi->bSohbetci = true;
-	Kisi->FinishSpawning(Yer);
-	Kisi->Ad = UstaAdi;
-	Usta = Kisi;
-	bUstaBizden = true;
-	UE_LOG(LogHikayeKisileri, Log, TEXT("Deri Ustası %s"), *Kisi->GetActorLocation().ToCompactString());
-}
-
-void UHikayeKisileri::SahmaraniKoy()
-{
-	using namespace HikayeKisileriIci;
+	using namespace SahmaranIci;
 	UWorld& Dunya = *GetWorld();
 	const TSharedPtr<FJsonObject> Plan = PlanData::Read(TEXT("harita.json"));
 	const TSharedPtr<FJsonObject>* Yerler = nullptr;
@@ -278,5 +230,5 @@ void UHikayeKisileri::SahmaraniKoy()
 	if (!Zemin) return;
 	const FTransform Yer(FRotator(0, (*Zemin - Orta).Rotation().Yaw, 0), *Zemin + FVector(0, 0, 90));
 	Sahmaran = Dunya.SpawnActor<ASahmaran>(ASahmaran::StaticClass(), Yer);
-	UE_LOG(LogHikayeKisileri, Log, TEXT("Şahmaran kuyunun yanında: %s"), *Zemin->ToCompactString());
+	UE_LOG(LogSahmaran, Log, TEXT("Şahmaran kuyunun yanında: %s"), *Zemin->ToCompactString());
 }

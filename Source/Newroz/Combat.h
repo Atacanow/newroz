@@ -35,9 +35,12 @@ public:
 	/** Nothing solid stands between the two, so a blow can land: reach alone would strike through a wall. */
 	static bool Clear(const AActor& From, const AActor& To);
 
-	/** The camera shakes and the screen flashes red with a blow; off for players who cannot have that ([/Script/Newroz.Combat] in DefaultGame.ini, and the settings screen once it is in). */
+	/** The camera shakes and the screen flashes red with a blow. False in [/Script/Newroz.Combat] of DefaultGame.ini turns it off for everyone. */
 	UPROPERTY(Config)
 	bool bShakeAndFlash = true;
+
+	/** The switch above and the player's own choice in the settings menu. */
+	bool ShakesAndFlashes() const;
 
 	virtual void OnWorldBeginPlay(UWorld& World) override;
 	virtual void Deinitialize() override;

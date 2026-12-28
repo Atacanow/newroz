@@ -4,6 +4,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
+#include "NewrozAyarlar.h"
 
 // Named, not anonymous: file-local names of different files must not meet when the module is compiled as one unit
 namespace Device
@@ -42,6 +43,17 @@ void UPadHints::Tick(float DeltaTime)
 		if (Player->WasInputKeyJustPressed(Key))
 		{
 			bPad = false;
+		}
+	}
+	// Keys the player chose in the settings
+	if (const UNewrozAyarlar* Settings = UNewrozAyarlar::Get())
+	{
+		for (const FKey& Key : Settings->Tuslar)
+		{
+			if (Player->WasInputKeyJustPressed(Key))
+			{
+				bPad = false;
+			}
 		}
 	}
 	float MouseX = 0.f, MouseY = 0.f;

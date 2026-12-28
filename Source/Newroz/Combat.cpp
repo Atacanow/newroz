@@ -12,6 +12,7 @@
 #include "KawaCharacter.h"
 #include "Misc/App.h"
 #include "Kismet/GameplayStatics.h"
+#include "NewrozAyarlar.h"
 #include "NewrozHUD.h"
 #include "Sound/SoundBase.h"
 #include "Styling/CoreStyle.h"
@@ -222,6 +223,12 @@ float UCombat::Hurt(float Damage, const AActor& From)
 	return Taken;
 }
 
+bool UCombat::ShakesAndFlashes() const
+{
+	const UNewrozAyarlar* Settings = UNewrozAyarlar::Get();
+	return bShakeAndFlash && (!Settings || Settings->bKameraSarsintisi);
+}
+
 void UCombat::Rattle(float DeltaTime)
 {
 	AKawaCharacter* Smith = Kawa();
@@ -236,7 +243,7 @@ void UCombat::Rattle(float DeltaTime)
 		bArmKnown = true;
 	}
 	Shake = FMath::Max(0.f, Shake - DeltaTime * 3.5f);
-	Arm->SocketOffset = ArmRest + (Shake > 0.f && bShakeAndFlash ? FMath::VRand() * Shake * Shake * Fight::ShakeCm : FVector::ZeroVector);
+	Arm->SocketOffset = ArmRest + (Shake > 0.f && ShakesAndFlashes() ? FMath::VRand() * Shake * Shake * Fight::ShakeCm : FVector::ZeroVector);
 }
 
 void UCombat::Tick(float DeltaTime)
@@ -258,12 +265,15 @@ void UCombat::Tick(float DeltaTime)
 	}
 	const APlayerController* Player = Cast<APlayerController>(Smith->GetController());
 	const ANewrozHUD* Hud = Player ? Cast<ANewrozHUD>(Player->GetHUD()) : nullptr;
-	bHidden = Hud && Hud->GetFotografModu() && Hud->GetFotografModu()->Acik();
+	bHidden = Hud && Hud->EkraniKapliyor();
 
 	if (HeldFor >= 0.f)
 	{
 		// His keys can be switched off under a held button (photo mode, the anvil, a catch): then no release ever comes
-		const bool bStillDown = Player && (Player->IsInputKeyDown(EKeys::LeftMouseButton) || Player->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left));
+		// The player may have moved the blow to another key in the settings
+		const UNewrozAyarlar* Settings = UNewrozAyarlar::Get();
+		const FKey BlowKey = Settings ? Settings->Tus(ETusEylemi::Vur) : UNewrozAyarlar::VarsayilanTus(ETusEylemi::Vur);
+		const bool bStillDown = Player && (Player->IsInputKeyDown(BlowKey) || Player->IsInputKeyDown(EKeys::Gamepad_FaceButton_Left));
 		// A press and its release in one frame: the button already reads up here, and the release only arrives
 		// next frame. One tick of patience, or the quickest clicks would never swing.
 		UpTicks = bStillDown ? 0 : UpTicks + 1;
@@ -307,7 +317,7 @@ TSharedRef<SWidget> UCombat::Build()
 		+ SOverlay::Slot()
 		[
 			SNew(SBorder).BorderImage(White)
-			.Visibility_Lambda([Self] { return Self.IsValid() && Self->bShakeAndFlash && Self->Flash > 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			.Visibility_Lambda([Self] { return Self.IsValid() && Self->ShakesAndFlashes() && Self->Flash > 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			.BorderBackgroundColor_Lambda([Self] { return FSlateColor(FLinearColor(0.55f, 0.f, 0.f, Self.IsValid() ? Self->Flash : 0.f)); })
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(28, 0, 0, 96))

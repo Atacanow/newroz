@@ -6,7 +6,6 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "Sahmaran.generated.h"
 
-class AHalkKarakteri;
 class UZincirGovdesi;
 
 /**
@@ -46,12 +45,9 @@ private:
 	void KuyruguOynat();
 };
 
-/**
- * Hikâyenin haritada elle yerleştirilmeyen kişileri (#3): Deri Ustası demirhanenin önünde,
- * Şahmaran sıra kuyusuna gelince orada durur.
- */
+/** Kuyu görevinin sırası gelince Şahmaran'ı kuyusunun yanına koyar (#3); harita dosyasında yeri yok. */
 UCLASS()
-class NEWROZ_API UHikayeKisileri : public UTickableWorldSubsystem
+class NEWROZ_API USahmaranKuyuda : public UTickableWorldSubsystem
 {
 	GENERATED_BODY()
 
@@ -61,13 +57,9 @@ public:
 	virtual TStatId GetStatId() const override;
 
 private:
-	TWeakObjectPtr<AHalkKarakteri> Usta;
-	/** Ustayı bir görev değil biz koyduk */
-	bool bUstaBizden = false;
 	TWeakObjectPtr<ASahmaran> Sahmaran;
 	float Bekleme = 1.f;
 
-	void UstayiKoy();
 	void SahmaraniKoy();
 	/** Şahmaran kuyu görevi sırası gelince çıkar, sonra hep orada kalır. */
 	bool KuyuSirasi() const;

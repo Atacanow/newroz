@@ -17,6 +17,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "NewrozAtesi.h"
+#include "NewrozAyarlar.h"
 #include "NewrozHUD.h"
 #include "PlanData.h"
 #include "SahneParca.h"
@@ -489,7 +490,7 @@ void USenlik::Tick(float DeltaTime)
 	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	const AKawaCharacter* Kawa = PC ? Cast<AKawaCharacter>(PC->GetPawn()) : nullptr;
 	const ANewrozHUD* Hud = PC ? Cast<ANewrozHUD>(PC->GetHUD()) : nullptr;
-	bGizli = !Hud || !Hud->bShowHUD || (Hud->GetFotografModu() && Hud->GetFotografModu()->Acik());
+	bGizli = !Hud || !Hud->bShowHUD || Hud->EkraniKapliyor();
 	// Ekran gizliyken (jenerik, fotoğraf modu) yazı beklesin, açılınca kaldığı yerden okunur
 	if (!bGizli) YaziSuresi = FMath::Max(0.f, YaziSuresi - DeltaTime);
 	if (!Kawa) return;
@@ -582,7 +583,7 @@ TSharedRef<SWidget> USenlik::PencereKur()
 				SNew(SBorder).BorderImage(Duz).BorderBackgroundColor(FLinearColor(0.02f, 0.02f, 0.02f, 0.6f)).Padding(FMargin(20, 10))
 				.Visibility_Lambda([Ben] { return Ben.IsValid() && Ben->YaziSuresi > 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 				[
-					SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 18)).ColorAndOpacity(SenlikIci::Altin)
+					SNew(STextBlock).Font_Lambda([] { return FCoreStyle::GetDefaultFontStyle("Bold", FMath::RoundToInt32(18 * UNewrozAyarlar::AltyaziOlcegi())); }).ColorAndOpacity(SenlikIci::Altin).WrapTextAt(1100.f).Justification(ETextJustify::Center)
 					.Text_Lambda([Ben] { return Ben.IsValid() ? Ben->Yazi : FText::GetEmpty(); })
 				]
 			]

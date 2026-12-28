@@ -242,7 +242,7 @@ void UInventoryScreen::Tick(float DeltaTime)
 	const UGameInstance* Game = GetWorld()->GetGameInstance();
 	const UGorevYoneticisi* Quests = Game ? Game->GetSubsystem<UGorevYoneticisi>() : nullptr;
 	// A cutscene, the anvil or a board game has the screen whenever the view is not the player's own; the quest list is drawn where this is
-	bHidden = (Hud && Hud->GetFotografModu() && Hud->GetFotografModu()->Acik()) || (Pawn && Player->GetViewTarget() != Pawn) || (Quests && Quests->ListeAcik());
+	bHidden = (Hud && Hud->EkraniKapliyor()) || (Pawn && Player->GetViewTarget() != Pawn) || (Quests && Quests->OrtaDolu());
 	if (bHidden)
 	{
 		bOpen = false;
@@ -376,8 +376,8 @@ TSharedRef<SWidget> UInventoryScreen::Build()
 				})
 			]
 		]
-		// Phones have no I key
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20, 70, 0, 0)
+		// Phones have no I key; the HUD's Menu button sits right above
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20, 100, 0, 0)
 		[
 			SNew(SBox).Visibility(Button)
 			[

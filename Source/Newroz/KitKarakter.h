@@ -44,9 +44,6 @@ public:
 	/** Durdurulana kadar döngüde oynatır (halay, sohbet). Boş klip döngüyü bitirir. */
 	void Dongu(const TCHAR* Klip);
 
-	/** Oyun sırasında başka bir kıyafete geçirir. */
-	void KitDegistir(const FString& Yeni);
-
 	bool Mesgul() const { return MesgulSure > 0.f; }
 	bool DonguVar() const { return DonguAnim != nullptr; }
 

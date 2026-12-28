@@ -164,6 +164,7 @@ protected:
 private:
 	static constexpr float AtilmaSuresi = 0.35f;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UZincirGovdesi> Yilan[2];
+	UPROPERTY() TObjectPtr<UPointLightComponent> Kor;
 	FName Omuzlar[2];
 	bool bKalkan = false;
 	bool bSonDarbe = false;

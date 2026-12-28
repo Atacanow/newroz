@@ -156,7 +156,7 @@ The weather changes by itself: mostly clear, with rain, mist and dust in between
 
 ### Languages
 
-The game starts in Kurmancî; Turkish and English can be chosen with the console command `newroz.Dil ku|tr|en`, and the choice is kept for the next start. Texts are written in Turkish in the code as `NSLOCTEXT("Alan", "Anahtar", "metin")`. Their Kurmancî and English lines are in `Veri/ceviriler.json`, which can be edited on GitHub without Unreal. A text with no line in the chosen language shows in Turkish.
+The game starts in Kurmancî; Turkish and English can be chosen in the settings screen or with the console command `newroz.Dil ku|tr|en`, and the choice is kept for the next start. Texts are written in Turkish in the code as `NSLOCTEXT("Alan", "Anahtar", "metin")`. Their Kurmancî and English lines are in `Veri/ceviriler.json`, which can be edited on GitHub without Unreal. A text with no line in the chosen language shows in Turkish.
 
 After adding or changing a text in the code, run `python3 Araclar/check_translations.py --write`: it adds the new text to the file and clears lines whose Turkish changed. Without `--write` it lists what is missing in each language. Kurmancî lines are written or read by someone who knows the language, never taken from a translation program.
 

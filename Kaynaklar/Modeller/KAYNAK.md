@@ -51,3 +51,16 @@ Lisansın istediği gibi, özgün modellerde değiştirilenler:
 - **Eşek:** parçaları birleştirilip üçgen sayısı azaltıldı. Başı yeniden biçimlendirildi; kulakları, göz yuvarı, göz kapakları ve burun delikleri yeniden modellendi, göz kapağı kemikleri eklendi. Tüyü, sırt çizgisi, omuz haçı ve gözü yeniden boyandı; yelesi, kuyruğu, kirpikleri ve kaba tüyü tel tel yeniden yapıldı. Kilim, küfe, ceviz, ip ve yular eklendi. Kilimin deseni bu oyun için çizildi, belirli bir yörenin kilimi değildir.
 
 Unreal'a aktarmak için: `Araclar/hayvan_aktar.py`.
+
+## Günlük hayat eşyaları
+
+`hayat_esyalari.glb` (örs, tandır, kilim tezgâhı, tavla, ibrik...) ve `hayat_kilim.png` bu oyun için `Araclar/hayat_esyalari.py` ile üretildi; dışarıdan model ya da doku alınmadı. Kilimin deseni belirli bir yörenin kilimi değildir.
+
+Zanaatkârların hareketlerini `Araclar/hayat_canlandirma.py` yukarıdaki karakter iskeletleri için hesaplar. Yeniden üretmek için:
+
+```bash
+python Araclar/hayat_canlandirma.py
+blender -b -P Araclar/hayat_esyalari.py
+```
+
+Unreal'a aktarmak için: `Araclar/hayat_aktar.py`.

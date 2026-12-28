@@ -107,6 +107,20 @@
    "en": "Light the Newroz fire on top of the tower"
   },
   {
+   "alan": "Hikaye",
+   "anahtar": "Sahmaran",
+   "tr": "Şahmaran",
+   "ku": "",
+   "en": "Shahmaran"
+  },
+  {
+   "alan": "Hikaye",
+   "anahtar": "SahmaranKonus",
+   "tr": "Şahmaran ile konuş",
+   "ku": "",
+   "en": "Talk to Shahmaran"
+  },
+  {
    "alan": "Sinema",
    "anahtar": "GecDokun",
    "tr": "Geçmek için dokun",

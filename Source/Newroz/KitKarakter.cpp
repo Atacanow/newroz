@@ -96,6 +96,18 @@ void AKitKarakter::Giydir()
 	}
 }
 
+void AKitKarakter::KitDegistir(const FString& Yeni)
+{
+	if (Yeni == Kit) return;
+	Kit = Yeni;
+	Giydir();
+	// Eski kıyafetin animasyonları bu iskelete ait değil; sıradaki hareket yenisinden seçilir
+	const bool bSohbet = DonguAnim != nullptr;
+	DonguAnim = nullptr;
+	SuankiAnim = nullptr;
+	if (bSohbet) Dongu(TEXT("Idle_Talking_Loop"));
+}
+
 UAnimSequence* AKitKarakter::Anim(const TCHAR* Klip)
 {
 	const FName Ad(Klip);

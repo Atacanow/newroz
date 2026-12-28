@@ -82,6 +82,8 @@ private:
 	/** Bir metrelik kareler: hiçbir şey dikilmeyen yerler ve bahçenin toprağını ya da yolunu örttüğü yerler. */
 	TBitArray<> Yasak;
 	TBitArray<> Ekili;
+	/** Dicle kıyısının dereleri: toprak yol burada kesilir, su üstünden akar. */
+	TBitArray<> Dere;
 	int32 Kare = 0;
 
 	TArray<TArray<FVector2D>> Yollar;

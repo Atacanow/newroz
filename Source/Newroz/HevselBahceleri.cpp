@@ -165,6 +165,7 @@ void UHevselBahceleri::SinirlariKur(const FJsonObject& Bahce)
 	Kare = FMath::RoundToInt32(Arazi.Yari() * 2);
 	Yasak.Init(false, Kare * Kare);
 	Ekili.Init(false, Kare * Kare);
+	Dere.Init(false, Kare * Kare);
 	Tohum = Bahce.GetIntegerField(TEXT("tohum"));
 	const auto Cift = [&Bahce](const TCHAR* Alan)
 	{
@@ -202,6 +203,7 @@ void UHevselBahceleri::SinirlariKur(const FJsonObject& Bahce)
 				double Genislik = 2.0;
 				Hat->TryGetNumberField(TEXT("genislik"), Genislik);
 				HatIsaretle(Yasak, HevselBahce::Noktalar(*Hat), Genislik * 0.5 + 2.2);
+				if (FCString::Strcmp(Alan, TEXT("dereler")) == 0) HatIsaretle(Dere, HevselBahce::Noktalar(*Hat), Genislik * 0.5 + 1.0);
 			}
 		}
 		for (const TSharedPtr<FJsonObject>& Kutu : HevselBahce::Kayitlar(*Dicle, TEXT("otsuz")))
@@ -279,11 +281,14 @@ void UHevselBahceleri::Serit(EOrtu Ortu, const TArray<FVector2D>& Hat, TConstArr
 				const double Egim = J == 0 ? (Kesit[1].Y - Kesit[0].Y) / (Kesit[1].X - Kesit[0].X)
 					: J == En - 1 ? (Kesit[J].Y - Kesit[J - 1].Y) / (Kesit[J].X - Kesit[J - 1].X)
 					: (Kesit[J + 1].Y - Kesit[J - 1].Y) / (Kesit[J + 1].X - Kesit[J - 1].X);
-				Y->Kose.Add(FVector(Metre, Arazi.Yukseklik(Metre) + Kesit[J].Y) * 100.0);
+				const double Uclar = FMath::Clamp(FMath::Min(I, Hat.Num() - 1 - I) / 2.0, 0.0, 1.0);
+				// Arkın suyu iki ucunda toprağa dalar, kesik bir levha gibi bitmez
+				const double Yukari = Ortu == EOrtu::Su ? FMath::Lerp(-0.4, Kesit[J].Y, Uclar) : Kesit[J].Y;
+				Y->Kose.Add(FVector(Metre, Arazi.Yukseklik(Metre) + Yukari) * 100.0);
 				Y->Normal.Add((Arazi.Normal(Metre) - FVector(Yan * Egim, 0.0)).GetSafeNormal());
 				Y->UV.Add(FVector2D(Kesit[J].X, Akis));
-				const double Uclar = FMath::Clamp(FMath::Min(I, Hat.Num() - 1 - I) / 2.0, 0.0, 1.0);
-				Y->Renk.Add(FLinearColor(float((1.0 - FMath::Square(Kesit[J].X / Yari)) * Uclar), 0.5f, 1.f));
+				const double Kenar = Ortu == EOrtu::Yol && Dolu(Dere, Metre) ? 0.0 : (1.0 - FMath::Square(Kesit[J].X / Yari)) * Uclar;
+				Y->Renk.Add(FLinearColor(float(Kenar), 0.5f, 1.f));
 				Y->Teget.Add(FVector(Yan, 0.0));
 				if (bDevam && J > 0)
 				{
@@ -439,7 +444,7 @@ void UHevselBahceleri::Vadi(int32 Taraf, double Bas, double Son, bool bBostan, F
 			if (Huy + Zar * 0.5 < (bBostan ? 0.04 : 0.0))
 			{
 				Ser(EOrtu::Cimen, Yer, PEn, PBoy, 4.0, Sans.FRand(), 0.03);
-				Dolur(EBitki::Kavak1, bBostan ? 3.4 : 4.2);
+				Dolur(EBitki::Kavak1, bBostan ? 3.9 : 4.6);
 			}
 			else if (Zar < (bBostan ? 0.24f : 0.16f))
 			{

@@ -369,7 +369,7 @@ def model(ad, malzemeler, yaricap):
         incelt.set_editor_property("percent_triangles", 1.0)
         incelt.set_editor_property("base_lod_model", no)
         DUZEN.set_lod_reduction_settings(mesh, no, incelt)
-    ekran = {4: [1.0, 0.65, 0.32, 0.15], 3: [1.0, 0.22, 0.07], 2: [1.0, 0.10]}[len(tanimlar)]
+    ekran = {4: [1.0, 0.85, 0.42, 0.18], 3: [1.0, 0.22, 0.07], 2: [1.0, 0.10]}[len(tanimlar)]
     if not DUZEN.set_lod_screen_sizes(mesh, ekran):
         unreal.log_error(f"Hevsel: {ad} basamak esikleri yazilamadi")
     govde = mesh.get_editor_property("body_setup")

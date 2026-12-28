@@ -35,3 +35,12 @@ python Araclar/kol_ekle.py Superhero_Male_FullBody.gltf Kaynaklar/Modeller/kawa.
 ```
 
 Unreal'a aktarmak için: `Araclar/karakter_aktar.py`.
+
+## Dicle kıyısı
+
+`dicle_kiyisi/` altındaki modeller (Fiskaya, su kemeri, değirmen ve çarkı, iskele, sandal, kelek, pınar, dere taşları) bu proje için `Araclar/dicle_modelleri.py` ile kuruluyor; dışarıdan model yok, projenin lisansıyla dağıtılıyor. Dokuları için: [Kaynaklar/Dokular/KAYNAK.md](../Dokular/KAYNAK.md).
+
+```bash
+blender -b --factory-startup -P Araclar/dicle_modelleri.py            # hepsi; sonuna "-- sandal kelek" gibi adlar da verilebilir
+UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script=Araclar/dicle_kiyisi_kur.py -AllowCommandletRendering
+```

@@ -28,4 +28,14 @@ Fabric, ablak stone, wood, kilim and the other textures are generated in code.
 | `T_sparse_grass_*` | [sparse_grass](https://polyhaven.com/a/sparse_grass) | Amal Kumar | Open ground of the terrain: earth, grass and rock under a tint |
 | `T_cobblestone_floor_08_*` | [cobblestone_floor_08](https://polyhaven.com/a/cobblestone_floor_08) | Rob Tuytel | Paving inside the walls, avenues and squares |
 
+`Araclar/dicle_kiyisi_kur.py` imports these for the river bank in the same way:
+
+| Assets | Poly Haven asset | Author | Used for |
+| --- | --- | --- | --- |
+| `T_rock_face_03_*` | [rock_face_03](https://polyhaven.com/a/rock_face_03) | Dario Barresi, Rico Cilliers | Fiskaya's basalt, boulders, millstones |
+| `T_rough_wood_*` | [rough_wood](https://polyhaven.com/a/rough_wood) | Rob Tuytel | Jetty, boats, rafts, mill wheel and timber |
+| `T_rocky_trail_*` | [rocky_trail](https://polyhaven.com/a/rocky_trail) | Amal Kumar | Path, stream banks, earth roof |
+| `T_brown_leather_*` | [brown_leather](https://polyhaven.com/a/brown_leather) | Rob Tuytel | Skins under the rafts |
+| `T_hessian_230_*` | [hessian_230](https://polyhaven.com/a/hessian_230) | colormass, Rico Cilliers | Sacks and rope |
+
 `T_TerrainMask` is drawn by the script from `Veri/harita.json`: red inside the walls and brighter on the avenues, green in the citadel, blue for the Hevsel gardens.

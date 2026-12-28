@@ -94,6 +94,8 @@ void UGunDongusu::IsiklariBul(UWorld& Dunya)
 	{
 		GokIsigi = *It;
 		GokIsigiSiddeti = It->GetLightComponent()->Intensity;
+		// Telefonun çiziminde yansıyan ışık (Lumen) yok; gölgede kalan bazalt simsiyah çıkmasın (#171)
+		if (Dunya.GetFeatureLevel() <= ERHIFeatureLevel::ES3_1) GokIsigiSiddeti *= 3.f;
 	}
 #if PLATFORM_ANDROID || PLATFORM_IOS
 	// Telefonda gökyüzü sürekli yakalanmasın; Tick'te birkaç saniyede bir yenilenir

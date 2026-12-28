@@ -357,7 +357,7 @@ void ADehak::BeginPlay()
 	Omuzlar[0] = SonSavasIci::Kemik(*GetMesh(), TEXT("upperarm_l"));
 	Omuzlar[1] = SonSavasIci::Kemik(*GetMesh(), TEXT("upperarm_r"));
 	// Savaş geceye kalırsa karanlıkta kaybolmasın: önünde, omuz hizasında kor ışığı
-	Kor = SonSavasIci::IsikKoy(*this, FVector(75, 0, 95), 260.f, 420.f, SonSavasIci::Ates);
+	Kor = SonSavasIci::IsikKoy(*this, FVector(95, 0, 95), 1100.f, 650.f, SonSavasIci::Ates);
 	YilanlariOynat(0.f);
 }
 

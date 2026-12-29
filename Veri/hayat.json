@@ -126,7 +126,7 @@
         }
       ]
     },
-    {"ad": "bahce", "x": 270.0, "z": 40.0, "yon": 0, "y": -13.1, "duraklar": [{"ad": "bahcivan", "klip": "Bahcivan"}]},
+    {"ad": "bahce", "x": 277, "z": 41, "yon": 0, "y": -13.1, "duraklar": [{"ad": "bahcivan", "klip": "Bahcivan"}]},
     {"ad": "bahce2", "x": 273.0, "z": 44.0, "yon": 200, "y": -13.1, "duraklar": [{"ad": "bahcivan", "klip": "Bahcivan"}]}
   ],
   "mekanlar": {

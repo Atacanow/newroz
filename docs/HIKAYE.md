@@ -146,6 +146,22 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Zerzevan'daki yer altı tapınağı | ✅ 🎭 | Tapınak gerçek, Roma döneminden [5]; oyundaki oda, taş kapıyla gidilmesi ve çekicin orada kutsanması uyarlama |
 | El-Cezerî'nin Fil Saati | ✅ 🎭 | Saat kitapta anlatılır [4]; İçkale'de durması ve modelin ayrıntıları uyarlama |
 
+### Kuşlar
+
+Yerleri `Veri/kuslar.json`'da. Kaynağı bulunamayan tür eklenmedi.
+
+| Öğe | Durum | Kaynak / not |
+| --- | --- | --- |
+| Kaya güvercini (*Columba livia*) | ✅ | Bölgenin yerleşik kuşu: bmag, "Mezopotamya kuşları", https://bmag.com.tr/haber/mezopotamya-kuslari |
+| Ak leylek (*Ciconia ciconia*) | ✅ | Dicle Vadisi'nde kuluçkaya yatar, yuvası bazen 1,5 metreyi geçer: Habertürk / AA, "Dicle Vadisi leyleklere yuva oldu", https://www.haberturk.com/dicle-vadisi-leyleklere-yuva-oldu-3447024 |
+| Leylek yuvalarının minarede ve burçta olması | 🎭 | Haberdeki yuvalar elektrik direklerinde; oyunun çağında direk yok, Sur İçi'nde yuva için kaynak bulunamadı |
+| Küçük akbalıkçıl (*Egretta garzetta*) | ✅ | Diyarbakır'daki Kabaklı Göleti'nde yıl boyu görülür: DHA, https://www.dha.com.tr/foto-galeri/diyarbakirdaki-kabakli-goletinde-binlerce-kus-bir-arada-beslenirken-goruntulendi-2819829 |
+| Çamurcun (*Anas crecca*) | ✅ | Kabaklı Göleti'nde, özellikle kışın gruplar hâlinde: DHA, https://www.dha.com.tr/foto-galeri/diyarbakirda-kabakli-goletinde-binlerce-kusun-bir-arada-ucusu-kamerada-2538215 |
+| Akbalıkçılın ve çamurcunun Dicle'nin Sur'un altındaki kıyısında olması | 🎭 | Kaynaklar yakındaki göleti anlatıyor; Dicle'de balıkçıl ve ördek yaşadığını tür adı vermeden Halk TV yazıyor, https://halktv.com.tr/turkiye/piknikci-atiklari-tarihi-nehrin-cevresini-copluge-cevirdi-su-kuslari-kirliligin-etkisinde-kaldi-824582h |
+| Ebabil (*Apus apus*) | ✅ | Diyarbakır'da bulunan bir ebabil: İLKHA, 30.03.2020, https://ilkha.com/gundem/diyarbakir-da-ebabil-kusu-bulundu-117854 |
+| Ebabillerin surların çevresinde sürü hâlinde uçması | 🎭 | Surlar için ayrı bir kaynak bulunamadı |
+| Türlerin aynı anda görülmesi | 🎭 | Leylek ve ebabil yazın, çamurcun daha çok kışın görülür; oyunda mevsim yok |
+
 ### Karakterler
 
 | Öğe | Durum | Kaynak / not |

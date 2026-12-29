@@ -145,6 +145,11 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Şahmaran Kuyusu | 🎭 | Kurgusal |
 | Zerzevan'daki yer altı tapınağı | ✅ 🎭 | Tapınak gerçek, Roma döneminden [5]; oyundaki oda, taş kapıyla gidilmesi ve çekicin orada kutsanması uyarlama |
 | El-Cezerî'nin Fil Saati | ✅ 🎭 | Saat kitapta anlatılır [4]; İçkale'de durması ve modelin ayrıntıları uyarlama |
+| Fiskaya: İçkale'den çıkan suyun kayalıktan dökülmesi | ✅ 🎭 | Suyun yolu Evliya Çelebi'den aktarılıyor [10]; kayalığın biçimi, yüksekliği ve yeri uyarlama |
+| Fiskaya'daki su değirmeni ve yatay çarkı | ❓ 🎭 | L biçimli, avlulu, yatay çarklı değirmen bir haberde geçiyor [11], akademik kaynak bekleniyor; ölçüleri, odanın içi ve suyu getiren kemer uyarlama |
+| Dicle'de kelek | ✅ | Osmanlı döneminde Diyarbakır ile Musul arasında nehir taşımacılığı kelekle yapılırdı [12] |
+| Sandallar ve ahşap iskele | 🎭 | Kaynaklar yalnız keleği anlatıyor [12]; oyun için eklendi |
+| Yamacın dibindeki taş yalaklı pınar | 🎭 | Belirli bir pınarın modeli değil |
 
 ### Kuşlar
 
@@ -212,6 +217,19 @@ What the game builds and what it rests on: the prayer hall on the south side of 
 
 8. Wikipedia, "Great Mosque of Diyarbakır", https://en.wikipedia.org/wiki/Great_Mosque_of_Diyarbak%C4%B1r
 9. Archnet, "Diyarbakır Ulu Camii", https://archnet.org/sites/1927
+
+### Dicle kıyısı
+
+Oyundaki kıyı (`Veri/dicleKiyisi.json`) ve dayandığı bilgiler:
+
+- **Fiskaya.** Evliya Çelebi, İçkale'deki kayadan çıkan suyun değirmenleri döndürdüğünü, Bıyıklı Mehmet Paşa Sarayı'ndan geçip demir kafesli bir pencereden kale dışına çıktığını, Fiskaya'dan aşağı dökülüp Dicle'ye karıştığını anlatır (10). Oyunda su bu yüzden demir kafesli, kemerli bir ağızdan çıkıp bazalt sütunların üstünden bir havuza düşer. Kayalığın sütunlu biçimi, yaklaşık 7 metrelik düşüş ve havuz **oyun için tasarlandı**; oyundaki şehir küçültülmüş olduğundan yeri de yaklaşıktır.
+- **Değirmen.** Bir habere göre Fiskaya'da dikdörtgen, "L" biçimli, avlulu ve yatay çarklı bir su değirmeni var (11). Haberin yalnız özetini görebildik, bu yüzden bilgi doğrulanmayı bekliyor. Oyundaki de L biçimlidir, avlusu vardır ve çarkı yataydır: dişli yoktur, çarkın düşey mili üst değirmen taşını doğrudan döndürür. Havuzdan değirmene giden kemerli su yolu, odanın içi ve bütün ölçüler **oyun için tasarlandı**. Değirmenin yapım tarihi için kaynak bulamadığımızdan oyunda tarih yazmıyoruz.
+- **Kelek.** Osmanlı döneminde Diyarbakır ile Musul arasında Dicle'de kelekle taşımacılık yapılırdı: şişirilmiş tulumların üstüne ağaçtan bir döşeme kurulur (12). Ahşap sandallar ve iskele için kaynağımız yok; **oyun için eklendi**.
+- Bu kaynaklar Kawa efsanesinden çok sonrasını anlatır. Oyun, şehrin geri kalanında olduğu gibi ayrı dönemlerin yapılarını bir araya getirir.
+
+10. İ. Koca ve D. T. Kejanlı, "Geçmişten günümüze Diyarbakır'da su yapılarının gelişimi", *DÜMF Mühendislik Dergisi* 9:2 (2018), s. 983-998, https://dergipark.org.tr/en/download/article-file/532634
+11. Daily Sabah, "Historical mill in Turkey's Diyarbakır to grind wheat after decades", https://www.dailysabah.com/life/historical-mill-in-turkeys-diyarbakir-to-grind-wheat-after-decades/news
+12. "Osmanlı Diyarbakır'ında Kelekçilerin Örgütlenme Yapısı ve İlişki Ağları", *Belleten* 85/302 (Nisan 2021), https://belleten.gov.tr/ozet/3648/tur
 
 Notlar:
 

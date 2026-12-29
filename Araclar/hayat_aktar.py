@@ -4,7 +4,7 @@ yanına, Kaynaklar/Modeller/hayat_esyalari.glb'deki eşyalar /Game/Modeller/Haya
 elde duruşu Veri/hayat_aletler.json'a yazılır.
 
   python Araclar/hayat_canlandirma.py
-  UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script=Araclar/hayat_aktar.py -unattended -nosplash
+  UnrealEditor-Cmd.exe Newroz.uproject -ExecutePythonScript=Araclar/hayat_aktar.py -unattended -nosplash
 
 Yalnız birini aktarmak için: set HAYAT=hareket ya da HAYAT=esya
 """
@@ -159,7 +159,8 @@ def malzemeler():
 
 def esyalar():
     if VARLIK.does_directory_exist(HAYAT):
-        VARLIK.delete_directory(HAYAT)
+        # Editör açıkken silinince birbirine bağlı malzemeler kalıyor, klasör yarım yamalak yazılıyordu
+        raise RuntimeError("önce editör kapalıyken Content/Modeller/Hayat klasörünü silin")
     mal = malzemeler()
     sehir = {ad: unreal.load_asset(f"/Game/Malzemeler/{yol}") for ad, yol in SEHIR.items()}
     ham = f"{HAYAT}/Ham"

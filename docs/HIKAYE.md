@@ -145,6 +145,27 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Şahmaran Kuyusu | 🎭 | Kurgusal |
 | Zerzevan'daki yer altı tapınağı | ✅ 🎭 | Tapınak gerçek, Roma döneminden [5]; oyundaki oda, taş kapıyla gidilmesi ve çekicin orada kutsanması uyarlama |
 | El-Cezerî'nin Fil Saati | ✅ 🎭 | Saat kitapta anlatılır [4]; İçkale'de durması ve modelin ayrıntıları uyarlama |
+| Fiskaya: İçkale'den çıkan suyun kayalıktan dökülmesi | ✅ 🎭 | Suyun yolu Evliya Çelebi'den aktarılıyor [10]; kayalığın biçimi, yüksekliği ve yeri uyarlama |
+| Fiskaya'daki su değirmeni ve yatay çarkı | ❓ 🎭 | L biçimli, avlulu, yatay çarklı değirmen bir haberde geçiyor [11], akademik kaynak bekleniyor; ölçüleri, odanın içi ve suyu getiren kemer uyarlama |
+| Dicle'de kelek | ✅ | Osmanlı döneminde Diyarbakır ile Musul arasında nehir taşımacılığı kelekle yapılırdı [12] |
+| Sandallar ve ahşap iskele | 🎭 | Kaynaklar yalnız keleği anlatıyor [12]; oyun için eklendi |
+| Yamacın dibindeki taş yalaklı pınar | 🎭 | Belirli bir pınarın modeli değil |
+
+### Kuşlar
+
+Yerleri `Veri/kuslar.json`'da. Kaynağı bulunamayan tür eklenmedi.
+
+| Öğe | Durum | Kaynak / not |
+| --- | --- | --- |
+| Kaya güvercini (*Columba livia*) | ✅ | Bölgenin yerleşik kuşu: bmag, "Mezopotamya kuşları", https://bmag.com.tr/haber/mezopotamya-kuslari |
+| Ak leylek (*Ciconia ciconia*) | ✅ | Dicle Vadisi'nde kuluçkaya yatar, yuvası bazen 1,5 metreyi geçer: Habertürk / AA, "Dicle Vadisi leyleklere yuva oldu", https://www.haberturk.com/dicle-vadisi-leyleklere-yuva-oldu-3447024 |
+| Leylek yuvalarının minarede ve burçta olması | 🎭 | Haberdeki yuvalar elektrik direklerinde; oyunun çağında direk yok, Sur İçi'nde yuva için kaynak bulunamadı |
+| Küçük akbalıkçıl (*Egretta garzetta*) | ✅ | Diyarbakır'daki Kabaklı Göleti'nde yıl boyu görülür: DHA, https://www.dha.com.tr/foto-galeri/diyarbakirdaki-kabakli-goletinde-binlerce-kus-bir-arada-beslenirken-goruntulendi-2819829 |
+| Çamurcun (*Anas crecca*) | ✅ | Kabaklı Göleti'nde, özellikle kışın gruplar hâlinde: DHA, https://www.dha.com.tr/foto-galeri/diyarbakirda-kabakli-goletinde-binlerce-kusun-bir-arada-ucusu-kamerada-2538215 |
+| Akbalıkçılın ve çamurcunun Dicle'nin Sur'un altındaki kıyısında olması | 🎭 | Kaynaklar yakındaki göleti anlatıyor; Dicle'de balıkçıl ve ördek yaşadığını tür adı vermeden Halk TV yazıyor, https://halktv.com.tr/turkiye/piknikci-atiklari-tarihi-nehrin-cevresini-copluge-cevirdi-su-kuslari-kirliligin-etkisinde-kaldi-824582h |
+| Ebabil (*Apus apus*) | ✅ | Diyarbakır'da bulunan bir ebabil: İLKHA, 30.03.2020, https://ilkha.com/gundem/diyarbakir-da-ebabil-kusu-bulundu-117854 |
+| Ebabillerin surların çevresinde sürü hâlinde uçması | 🎭 | Surlar için ayrı bir kaynak bulunamadı |
+| Türlerin aynı anda görülmesi | 🎭 | Leylek ve ebabil yazın, çamurcun daha çok kışın görülür; oyunda mevsim yok |
 
 ### Karakterler
 
@@ -198,35 +219,48 @@ What the game builds and what it rests on: the prayer hall on the south side of 
 8. Wikipedia, "Great Mosque of Diyarbakır", https://en.wikipedia.org/wiki/Great_Mosque_of_Diyarbak%C4%B1r
 9. Archnet, "Diyarbakır Ulu Camii", https://archnet.org/sites/1927
 
+### Dicle kıyısı
+
+Oyundaki kıyı (`Veri/dicleKiyisi.json`) ve dayandığı bilgiler:
+
+- **Fiskaya.** Evliya Çelebi, İçkale'deki kayadan çıkan suyun değirmenleri döndürdüğünü, Bıyıklı Mehmet Paşa Sarayı'ndan geçip demir kafesli bir pencereden kale dışına çıktığını, Fiskaya'dan aşağı dökülüp Dicle'ye karıştığını anlatır (10). Oyunda su bu yüzden demir kafesli, kemerli bir ağızdan çıkıp bazalt sütunların üstünden bir havuza düşer. Kayalığın sütunlu biçimi, yaklaşık 7 metrelik düşüş ve havuz **oyun için tasarlandı**; oyundaki şehir küçültülmüş olduğundan yeri de yaklaşıktır.
+- **Değirmen.** Bir habere göre Fiskaya'da dikdörtgen, "L" biçimli, avlulu ve yatay çarklı bir su değirmeni var (11). Haberin yalnız özetini görebildik, bu yüzden bilgi doğrulanmayı bekliyor. Oyundaki de L biçimlidir, avlusu vardır ve çarkı yataydır: dişli yoktur, çarkın düşey mili üst değirmen taşını doğrudan döndürür. Havuzdan değirmene giden kemerli su yolu, odanın içi ve bütün ölçüler **oyun için tasarlandı**. Değirmenin yapım tarihi için kaynak bulamadığımızdan oyunda tarih yazmıyoruz.
+- **Kelek.** Osmanlı döneminde Diyarbakır ile Musul arasında Dicle'de kelekle taşımacılık yapılırdı: şişirilmiş tulumların üstüne ağaçtan bir döşeme kurulur (12). Ahşap sandallar ve iskele için kaynağımız yok; **oyun için eklendi**.
+- Bu kaynaklar Kawa efsanesinden çok sonrasını anlatır. Oyun, şehrin geri kalanında olduğu gibi ayrı dönemlerin yapılarını bir araya getirir.
+
+10. İ. Koca ve D. T. Kejanlı, "Geçmişten günümüze Diyarbakır'da su yapılarının gelişimi", *DÜMF Mühendislik Dergisi* 9:2 (2018), s. 983-998, https://dergipark.org.tr/en/download/article-file/532634
+11. Daily Sabah, "Historical mill in Turkey's Diyarbakır to grind wheat after decades", https://www.dailysabah.com/life/historical-mill-in-turkeys-diyarbakir-to-grind-wheat-after-decades/news
+12. "Osmanlı Diyarbakır'ında Kelekçilerin Örgütlenme Yapısı ve İlişki Ağları", *Belleten* 85/302 (Nisan 2021), https://belleten.gov.tr/ozet/3648/tur
+
 ### Günlük hayat ve meslekler
 
 Oyun mart ayında, Newroz günlerinde geçer. Halkın günü `Veri/hayat.json`'da: sabah çarşı, öğle Ulu Cami avlusu, akşam ev. Meslekler mevsime ve şehre uyduğu ölçüde seçildi:
 
 | Oyunda | Neye dayanıyor | Oyun için uyarlanan |
 | --- | --- | --- |
-| Bakırcı, demirci | Bakırcılık şehrin eski ve bilinen zanaatı [10] | Aletler ve tezgâhlar genel biçimde |
-| Hevsel bahçıvanı | Bahçeler sur dibinden Dicle'ye iner, yılın her mevsiminde ürün verir [11, 12] | Martta toprağı çapalarken gösterilir |
-| Dengbêj | Kılam söyleyen sözlü gelenek; şehirde 2007'den beri Dengbêj Evi var [13, 14] | Söylediği kılamın sözü yazılmadı |
-| Kahveci ve tavla | Hasan Paşa Hanı 1572-1575'te yapıldı [15]; mırra Mardin ve Urfa çevresinde bilinen, küçük fincanda verilen acı kahve [16] | Handa kahveci ve tavla için Diyarbakır'a özel kaynak bulunamadı |
+| Bakırcı, demirci | Bakırcılık şehrin eski ve bilinen zanaatı [13] | Aletler ve tezgâhlar genel biçimde |
+| Hevsel bahçıvanı | Bahçeler sur dibinden Dicle'ye iner, yılın her mevsiminde ürün verir [14, 15] | Martta toprağı çapalarken gösterilir |
+| Dengbêj | Kılam söyleyen sözlü gelenek; şehirde 2007'den beri Dengbêj Evi var [16, 17] | Söylediği kılamın sözü yazılmadı |
+| Kahveci ve tavla | Hasan Paşa Hanı 1572-1575'te yapıldı [18]; mırra Mardin ve Urfa çevresinde bilinen, küçük fincanda verilen acı kahve [19] | Handa kahveci ve tavla için Diyarbakır'a özel kaynak bulunamadı |
 | Kilimci | Şehre özel kaynak bulunamadı; bölgede yaygın bir ev zanaatı olarak eklendi | Tezgâhın biçimi ve kilimin deseni bizim çizimimiz; belirli bir yörenin deseni değildir |
-| Tandırda ekmek | Avlularda toprak tandır geleneği [17] | Tandırın yeri ve ölçüsü |
-| Aşık oynayan çocuklar | Aşık kemiğiyle oynanan çocuk oyunu [18] | Komşu Gaziantep'ten derlenmiş; Diyarbakır'a özel kural bulunamadı |
-| Damda akşam sohbeti | Yörede düz damlar ev hayatının parçası, yazın üstünde yatılır [19] | Martta yatılmaz; kilim üstünde kısa bir akşam sohbeti olarak gösterilir |
+| Tandırda ekmek | Avlularda toprak tandır geleneği [20] | Tandırın yeri ve ölçüsü |
+| Aşık oynayan çocuklar | Aşık kemiğiyle oynanan çocuk oyunu [21] | Komşu Gaziantep'ten derlenmiş; Diyarbakır'a özel kural bulunamadı |
+| Damda akşam sohbeti | Yörede düz damlar ev hayatının parçası, yazın üstünde yatılır [22] | Martta yatılmaz; kilim üstünde kısa bir akşam sohbeti olarak gösterilir |
 
-Almadıklarımız: **karpuzcu**, çünkü Diyarbakır karpuzunun hasadı temmuzda başlar [20]; martta tezgâhta karpuz olmaz. **Çaycı** yerine kahveci var, çünkü çay kahvehanelere ancak 19. yüzyılda girdi [21]. **Çoban** koyun modeli gelince eklenebilir.
+Almadıklarımız: **karpuzcu**, çünkü Diyarbakır karpuzunun hasadı temmuzda başlar [23]; martta tezgâhta karpuz olmaz. **Çaycı** yerine kahveci var, çünkü çay kahvehanelere ancak 19. yüzyılda girdi [24]. **Çoban** koyun modeli gelince eklenebilir.
 
-10. Diyarbakır Hafızası, "The Story of the Land of Copper", https://diyarbakirhafizasi.org/en/the-story-of-the-land-of-copper/
-11. Wikipedia, "Hevsel Gardens", https://en.wikipedia.org/wiki/Hevsel_Gardens
-12. UNESCO, yukarıdaki 1 numaralı kaynak
-13. European Journal of Turkish Studies, dengbêjlik üzerine makale, https://journals.openedition.org/ejts/4055
-14. Diyarbakır Büyükşehir Belediyesi, https://diyarbakir.bel.tr/en/news/children-introduced-to-the-dengbej-tradition
-15. Columbia University, "Hasan Paşa Hanı", https://mcid.mcah.columbia.edu/art-atlas/mapping-mesopotamian-monuments/hasan-pasa-hani ve Archnet, https://archnet.org/sites/18059
-16. Wikipedia, "Mırra", https://en.wikipedia.org/wiki/M%C4%B1rra
-17. Gazete Birlik, Diyarbakır'da toprak tandır geleneği, https://www.gazetebirlik.com/yasam/diyarbakirda-toprak-tandir-gelenegi-18-yila-kadar-dayaniyor/1050531
-18. KÜRE Ansiklopedi, "Aşık Oyunu", https://kureansiklopedi.com/cocuk-detay/asik-oyunu-ff7de
-19. Milliyet, Mardin ve Batman'da damda yatma, https://www.milliyet.com.tr/gundem/mardin-ve-batmanda-dam-palas-keyfi-yildizlarin-altinda-yatiyoruz-6987279
-20. NTV, Diyarbakır karpuzunda hasat, https://www.ntv.com.tr/yerel-haberler/galeri-gecen-ay-dolu-vurmustu-diyarbakir-karpuzunda-hasat-gecikecek-1728986
-21. TDV İslâm Ansiklopedisi, "Kahvehane", https://islamansiklopedisi.org.tr/kahvehane
+13. Diyarbakır Hafızası, "The Story of the Land of Copper", https://diyarbakirhafizasi.org/en/the-story-of-the-land-of-copper/
+14. Wikipedia, "Hevsel Gardens", https://en.wikipedia.org/wiki/Hevsel_Gardens
+15. UNESCO, yukarıdaki 1 numaralı kaynak
+16. European Journal of Turkish Studies, dengbêjlik üzerine makale, https://journals.openedition.org/ejts/4055
+17. Diyarbakır Büyükşehir Belediyesi, https://diyarbakir.bel.tr/en/news/children-introduced-to-the-dengbej-tradition
+18. Columbia University, "Hasan Paşa Hanı", https://mcid.mcah.columbia.edu/art-atlas/mapping-mesopotamian-monuments/hasan-pasa-hani ve Archnet, https://archnet.org/sites/18059
+19. Wikipedia, "Mırra", https://en.wikipedia.org/wiki/M%C4%B1rra
+20. Gazete Birlik, Diyarbakır'da toprak tandır geleneği, https://www.gazetebirlik.com/yasam/diyarbakirda-toprak-tandir-gelenegi-18-yila-kadar-dayaniyor/1050531
+21. KÜRE Ansiklopedi, "Aşık Oyunu", https://kureansiklopedi.com/cocuk-detay/asik-oyunu-ff7de
+22. Milliyet, Mardin ve Batman'da damda yatma, https://www.milliyet.com.tr/gundem/mardin-ve-batmanda-dam-palas-keyfi-yildizlarin-altinda-yatiyoruz-6987279
+23. NTV, Diyarbakır karpuzunda hasat, https://www.ntv.com.tr/yerel-haberler/galeri-gecen-ay-dolu-vurmustu-diyarbakir-karpuzunda-hasat-gecikecek-1728986
+24. TDV İslâm Ansiklopedisi, "Kahvehane", https://islamansiklopedisi.org.tr/kahvehane
 
 Notlar:
 

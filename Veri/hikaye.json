@@ -468,6 +468,21 @@
    "desc": "Surlarla Dicle arasındaki bereketli bahçeler; kavak ve dut koruları."
   },
   {
+   "id": "fiskaya",
+   "name": "Fiskaya ve Su Değirmeni",
+   "pos": {
+    "x": 284,
+    "y": -13,
+    "z": -128.5
+   },
+   "labelY": 14,
+   "r": 48,
+   "kind": "yer",
+   "desc": "Evliya Çelebi’ye göre İçkale’deki kayadan çıkan su değirmenleri döndürür, kaleden demir kafesli bir pencereyle çıkar, Fiskaya’dan aşağı dökülüp Dicle’ye karışır.",
+   "kurgu": "Kayalığın biçimi, su kemeri ve değirmenin içi oyun için tasarlandı.",
+   "kaynak": "https://dergipark.org.tr/en/download/article-file/532634"
+  },
+  {
    "id": "gaziKosku",
    "name": "Gazi Köşkü",
    "pos": {

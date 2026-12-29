@@ -93,6 +93,20 @@
    "en": "All"
   },
   {
+   "alan": "AnaMenu",
+   "anahtar": "Dil",
+   "tr": "Dil: {0}",
+   "ku": "",
+   "en": "Language: {0}"
+  },
+  {
+   "alan": "AnaMenu",
+   "anahtar": "DilEksik",
+   "tr": "Bu dile çevrilmemiş yazılar Türkçe görünür.",
+   "ku": "",
+   "en": "Texts without a line in this language show in Turkish."
+  },
+  {
    "alan": "Gorev",
    "anahtar": "Bitti",
    "tr": "Görev tamamlandı · {0}/{1}",
@@ -154,6 +168,48 @@
    "tr": "{0} yolunda…",
    "ku": "",
    "en": "On the way to {0}…"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Aksam",
+   "tr": "Akşam",
+   "ku": "",
+   "en": "Evening"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Gece",
+   "tr": "Gece",
+   "ku": "",
+   "en": "Night"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Ikindi",
+   "tr": "İkindi",
+   "ku": "",
+   "en": "Afternoon"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Ogle",
+   "tr": "Öğle",
+   "ku": "",
+   "en": "Noon"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Sabah",
+   "tr": "Sabah",
+   "ku": "",
+   "en": "Morning"
+  },
+  {
+   "alan": "Gun",
+   "anahtar": "Safak",
+   "tr": "Şafak",
+   "ku": "",
+   "en": "Dawn"
   },
   {
    "alan": "Sinema",

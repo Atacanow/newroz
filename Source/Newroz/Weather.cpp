@@ -11,6 +11,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/PlayerController.h"
+#include "GunDongusu.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
@@ -25,6 +26,8 @@ namespace Sky
 	constexpr float RainFog = 0.06f;
 	constexpr float MistFog = 0.11f;
 	constexpr float DustFog = 0.08f;
+	// The colours below are lit by day; at full night this much of them is left, or the air would glow in the dark
+	constexpr float NightFog = 0.04f;
 	const FLinearColor RainColour(0.40f, 0.44f, 0.50f);
 	const FLinearColor MistColour(0.72f, 0.77f, 0.82f);
 	const FLinearColor DustColour(0.80f, 0.56f, 0.28f);
@@ -153,7 +156,9 @@ void UWeather::Air()
 	{
 		Haze->SetFogDensity(ClearDensity + Sky::RainFog * Rain + Sky::MistFog * Mist + Sky::DustFog * Dust);
 		const float Clear = FMath::Max(0.f, 1.f - Rain - Mist - Dust);
-		Haze->SetFogInscatteringColor(ClearFog * Clear + Sky::RainColour * Rain + Sky::MistColour * Mist + Sky::DustColour * Dust);
+		const UGunDongusu* Day = GetWorld()->GetSubsystem<UGunDongusu>();
+		const float Lit = Day ? FMath::Lerp(1.f, Sky::NightFog, Day->Gece()) : 1.f;
+		Haze->SetFogInscatteringColor(ClearFog * Clear + (Sky::RainColour * Rain + Sky::MistColour * Mist + Sky::DustColour * Dust) * Lit);
 	}
 	if (APostProcessVolume* Volume = Grade.Get())
 	{

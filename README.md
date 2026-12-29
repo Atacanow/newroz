@@ -80,15 +80,20 @@ Oyun **bilgisayar (Windows) ve telefon (Android)** için yapılıyor. Telefonda 
 | Halay çek | `H` | Yön tuşu yukarı | |
 | Halayda adım (yanan ateşin yanında) | Yön tuşları: sol, yukarı (vur), sağ | `LT`, `LB`, `RT` | Ekrandaki SOL / VUR / SAĞ |
 | Demir döv (Demirhane'deki örste, etkileşimden sonra) | Sol tık / `Boşluk` | X / □ ya da A / ✕ | Ekrana dokun |
-| Görev listesi | `J` | Yön tuşu aşağı | Görev kutusuna dokun |
+| Görevler, başarımlar (sırayla açılır, sonra kapanır) | `J` | Yön tuşu aşağı | Görev kutusuna dokun |
 | Tarihçe kartı (kaynağı olan yerlerde) | `B` | Yön tuşu sol | Tarihçe yazısına dokun |
 | Çanta (envanter) | `I` | Sağ omuz tuşu (RB / R1) | Çanta düğmesine dokun |
 | Harita, hızlı seyahat | `M` | Yön tuşu sağ | Sol üstteki **Harita** düğmesi |
 | Fotoğraf modu | `P` | Görünüm (Geri) tuşu | |
+| Menü (ayarlar, tuş atama) | `Esc` | Menü (Start) tuşu | Sol üstteki **Menü** düğmesi ya da Android'in geri tuşu |
 
 Ekrandaki tuş ipuçları kullanılan aygıta göre değişir: oyun kolunda bir tuşa basınca ya da çubuğu itince kol tuşlarını (Xbox harfleriyle: A, B, X, Y), klavye ya da fareye dönünce klavye tuşlarını gösterir.
 
 Dört ana kapı ve İçkale Kapısı, yürüyerek gidilince hızlı seyahat noktası olarak açılır (kaydedilir). Haritada açık bir kapıyı seçip `E` ile (ya da tıklayarak) oraya gidilir; gidilmemiş kapılar kilitli görünür. Peşinde dêw varken, halayda ve tapınakta hızlı seyahat kapalıdır.
+
+### Başarımlar
+
+Sur İçi'ni gezerek, görevleri bitirerek, Newroz ateşini yakarak ve halay çekerek 10 başarım kazanılır. Gezilen yerler ve kazanılanlar `Saved/SaveGames/Basarimlar.sav` dosyasına kaydedilir. Liste `Source/Newroz/Basarimlar.cpp` içindeki `ListeyiKur()`'da; yeni bir gezme başarımı için yerin `Veri/hikaye.json`'daki kimliğini yazmak yeter.
 
 ### Fotoğraf modu
 
@@ -109,7 +114,15 @@ Dört ana kapı ve İçkale Kapısı, yürüyerek gidilince hızlı seyahat nokt
 | Zamanı akıt / durdur | `T` | |
 | Paneli gizle | `H` | X / □ |
 | Sıfırla | `R` | |
-| Çık | `P` ya da `Esc` | B / ○ |
+| Çık | `P` ya da `Esc` | B / ○ ya da Menü (Start) tuşu |
+
+### Sur üstü
+
+Surların üstünde yürünebilir: Keçi, Yedi Kardeş ve Evli Beden burçlarının ve iki burcun daha yakınında, sur içinden sur üstüne çıkan taş merdivenler var. Yol köşe burçlarının tepesine çıkar, ara kuleleri ve kapıları basamaklarla aşar; dış kenardan düşülmez, sur içine doğru ise atlanabilir. İçkale'de Artuklu Sarayı surun üstüne oturduğu için yol yalnız orada kesilir.
+
+### Gece ve gündüz
+
+Oyunda zaman akar: bir gün varsayılan olarak 20 dakika sürer, oyun sabah 10'da başlar. Akşam kapılardaki ve önemli yerlerdeki fenerler yanar, gece ay ışığı vardır. Gün uzunluğu `Config/DefaultGame.ini` → `[/Script/Newroz.GunDongusu]` ile, oyunda da konsoldan `newroz.GunUzunlugu <dakika>` (0: saat durur) ve `newroz.Saat <saat>` ile değiştirilir.
 
 ### Errands
 
@@ -131,7 +144,7 @@ A friend walks a step behind Kawa: she keeps his pace, is beside him again if sh
 
 ### Fighting
 
-A dêw that reaches Kawa strikes at him, and he can strike back with the hammer: a short press is a light blow, holding the button a heavy one that staggers. Holding the guard up takes most of a blow from the front, and a roll cannot be hit at all. Kawa's health shows at the bottom left while it matters and comes back on its own after a quiet moment; at zero he is back where he finished his last quest. The camera shake and the red flash of a blow can be switched off with `bShakeAndFlash=False` under `[/Script/Newroz.Combat]` in `Config/DefaultGame.ini`.
+A dêw that reaches Kawa strikes at him, and he can strike back with the hammer: a short press is a light blow, holding the button a heavy one that staggers. Holding the guard up takes most of a blow from the front, and a roll cannot be hit at all. Kawa's health shows at the bottom left while it matters and comes back on its own after a quiet moment; at zero he is back where he finished his last quest. The camera shake and the red flash of a blow can be switched off in the settings menu (Erişilebilirlik).
 
 ### Dêw patrols
 
@@ -143,7 +156,7 @@ The weather changes by itself: mostly clear, with rain, mist and dust in between
 
 ### Languages
 
-The game starts in Kurmancî; Turkish and English can be chosen with the console command `newroz.Dil ku|tr|en`, and the choice is kept for the next start. Texts are written in Turkish in the code as `NSLOCTEXT("Alan", "Anahtar", "metin")`. Their Kurmancî and English lines are in `Veri/ceviriler.json`, which can be edited on GitHub without Unreal. A text with no line in the chosen language shows in Turkish.
+The game starts in Kurmancî; Turkish and English can be chosen in the settings screen or with the console command `newroz.Dil ku|tr|en`, and the choice is kept for the next start. Texts are written in Turkish in the code as `NSLOCTEXT("Alan", "Anahtar", "metin")`. Their Kurmancî and English lines are in `Veri/ceviriler.json`, which can be edited on GitHub without Unreal. A text with no line in the chosen language shows in Turkish.
 
 After adding or changing a text in the code, run `python3 Araclar/check_translations.py --write`: it adds the new text to the file and clears lines whose Turkish changed. Without `--write` it lists what is missing in each language. Kurmancî lines are written or read by someone who knows the language, never taken from a translation program.
 

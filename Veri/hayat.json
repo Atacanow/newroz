@@ -97,17 +97,40 @@
       "esyalar": [{"ad": "kilim", "on": 0.75}, {"ad": "fener", "on": 0.75, "sag": 0.0}],
       "isiklar": [{"on": 0.75, "sag": 0.0, "yukari": 0.35, "siddet": 10, "yaricap": 7, "gece": true}],
       "duraklar": [
-        {"ad": "oturan1", "klip": "BagdasKonus"},
-        {"ad": "oturan2", "klip": "BagdasDinle", "on": 1.5, "yon": 180, "evre": 0.3},
-        {"ad": "oturan3", "klip": "BagdasDinle", "on": 0.75, "sag": 0.95, "yon": 270, "evre": 0.6},
-        {"ad": "oturan4", "klip": "BagdasKonus", "on": 0.75, "sag": -0.95, "yon": 90, "evre": 0.5}
+        {"ad": "oturan1", "klip": "BagdasKonus", "merdiven": [[-47.5, 40.7, 0.1], [-47.5, 41.4, 0.1], [-47.55, 45.1, 4.73], [-48.7, 45.0, 4.73]]},
+        {
+          "ad": "oturan2",
+          "klip": "BagdasDinle",
+          "on": 1.5,
+          "yon": 180,
+          "evre": 0.3,
+          "merdiven": [[-47.5, 40.7, 0.1], [-47.5, 41.4, 0.1], [-47.55, 45.1, 4.73], [-48.7, 45.0, 4.73]]
+        },
+        {
+          "ad": "oturan3",
+          "klip": "BagdasDinle",
+          "on": 0.75,
+          "sag": 0.95,
+          "yon": 270,
+          "evre": 0.6,
+          "merdiven": [[-47.5, 40.7, 0.1], [-47.5, 41.4, 0.1], [-47.55, 45.1, 4.73], [-48.7, 45.0, 4.73]]
+        },
+        {
+          "ad": "oturan4",
+          "klip": "BagdasKonus",
+          "on": 0.75,
+          "sag": -0.95,
+          "yon": 90,
+          "evre": 0.5,
+          "merdiven": [[-47.5, 40.7, 0.1], [-47.5, 41.4, 0.1], [-47.55, 45.1, 4.73], [-48.7, 45.0, 4.73]]
+        }
       ]
     },
     {"ad": "bahce", "x": 270.0, "z": 40.0, "yon": 0, "y": -13.1, "duraklar": [{"ad": "bahcivan", "klip": "Bahcivan"}]},
     {"ad": "bahce2", "x": 273.0, "z": 44.0, "yon": 200, "y": -13.1, "duraklar": [{"ad": "bahcivan", "klip": "Bahcivan"}]}
   ],
   "mekanlar": {
-    "carsi": {"alanlar": [[45, 57, 4], [23, 57, 4], [12, 57, 4], [34, 58, 3], [0, 34, 4], [2, 8, 3.5], [20, 20, 3.5]], "bekleme": [8, 22]},
+    "carsi": {"alanlar": [[44, 59.5, 3], [23, 57, 4], [15, 60, 3], [34, 58, 3], [60, 58, 2.5], [0, 34, 4], [2, 8, 3.5], [20, 20, 3.5]], "bekleme": [8, 22]},
     "cami": {"alanlar": [[40, -31, 6], [40, -20, 5], [20, -20, 4], [60, -20, 4]], "bekleme": [25, 60]},
     "kahvehane": {"alanlar": [[-30, -15, 3], [-36, -28, 2.5]], "bekleme": [20, 50], "oturan": 0.4},
     "dengbej": {"alanlar": [[-45.2, 8.5, 1.8]], "bekleme": [25, 60], "oturan": 0.7},

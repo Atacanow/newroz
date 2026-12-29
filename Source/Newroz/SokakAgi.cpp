@@ -7,12 +7,13 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "EsekliSatici.h"
+#include "EtkilesimliNesneler.h"
 #include "GameFramework/Pawn.h"
 #include "HAL/PlatformTime.h"
 
 bool FSokakAgi::Gecici(const AActor* Sey)
 {
-	return Sey && (Sey->IsA<APawn>() || Sey->IsA<AEsekliSatici>());
+	return Sey && (Sey->IsA<APawn>() || Sey->IsA<AEsekliSatici>() || Sey->IsA<AHanKapisi>());
 }
 
 bool FSokakAgi::ZeminBul(const UWorld& Dunya, FVector& Yer)
@@ -76,7 +77,7 @@ bool FSokakAgi::Durulur(FVector& Yer)
 	return !Carpiyor(*D, Yer);
 }
 
-bool FSokakAgi::EnYakin(FVector& Yer, double EnUzak)
+bool FSokakAgi::EnYakin(FVector& Yer, double EnUzak, int32 EnAzAlan)
 {
 	for (double R = 0; R <= EnUzak; R += Kare)
 	{
@@ -85,11 +86,32 @@ bool FSokakAgi::EnYakin(FVector& Yer, double EnUzak)
 		{
 			const double Aci = 2 * UE_DOUBLE_PI * i / Yon;
 			FVector Aday = Yer + FVector(FMath::Cos(Aci), FMath::Sin(Aci), 0) * R;
-			if (Durulur(Aday))
+			if (Durulur(Aday) && (EnAzAlan <= 0 || AcikAlan(Aday, EnAzAlan)))
 			{
 				Yer = Aday;
 				return true;
 			}
+		}
+	}
+	return false;
+}
+
+bool FSokakAgi::AcikAlan(const FVector& Yer, int32 EnAz)
+{
+	const FNokta Ilk{ FMath::FloorToInt32(Yer.X / Kare), FMath::FloorToInt32(Yer.Y / Kare), KatNo(Yer.Z) };
+	TSet<FNokta> Gorulen = { Ilk };
+	TArray<TPair<FNokta, float>> Sira = { { Ilk, static_cast<float>(Yer.Z) } };
+	for (int32 k = 0; k < Sira.Num(); ++k)
+	{
+		if (Sira.Num() >= EnAz) return true;
+		const TPair<FNokta, float> S = Sira[k];
+		for (int32 i = 0; i < 4; ++i)
+		{
+			FNokta N;
+			float Z;
+			if (!Adim(S.Key.X + (i == 0) - (i == 1), S.Key.Y + (i == 2) - (i == 3), S.Value, N, Z) || Gorulen.Contains(N)) continue;
+			Gorulen.Add(N);
+			Sira.Add({ N, Z });
 		}
 	}
 	return false;

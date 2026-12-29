@@ -31,8 +31,9 @@ public:
 	/** Zemin noktasında bir insan ayakta durabilir mi; durabilirse zeminin tam yüksekliği Yer'e yazılır. */
 	bool Durulur(FVector& Yer);
 
-	/** Verilen noktaya en yakın durulabilir kare (en çok Yaricap uzakta). */
-	bool EnYakin(FVector& Yer, double Yaricap);
+	/** Verilen noktaya en yakın durulabilir kare (en çok EnUzak uzakta). EnAzAlan verilirse oradan en az bu kadar kareye
+	 * yürünebilmeli: eşyaların arasında kalmış bir aralık seçilmesin. */
+	bool EnYakin(FVector& Yer, double EnUzak, int32 EnAzAlan = 0);
 
 	int32 Bekleyen() const { return Aramalar.Num(); }
 	int32 YoklananKare() const { return Kareler.Num(); }
@@ -42,7 +43,7 @@ public:
 	static constexpr float Boy = 180.f;
 	static constexpr float Basamak = 38.f;
 
-	/** Yayalara yol veren, yerinde durmayan şeyler: insanlar, hayvanlar, yük eşeği. */
+	/** Yayalara yol veren, yerinde durmayan şeyler: insanlar, hayvanlar, yük eşeği, açılan han kapısı. */
 	static bool Gecici(const AActor* Sey);
 
 	/** Karedeki gövde duvara ya da eşyaya değiyor mu (yalnız kalıcı engeller). */
@@ -92,6 +93,7 @@ private:
 	TMap<FNokta, FKare> Kareler;
 	TArray<TSharedPtr<FArama>> Aramalar;
 
+	bool AcikAlan(const FVector& Yer, int32 EnAz);
 	static int32 KatNo(double Z) { return FMath::FloorToInt32((Z + 100.0) / 300.0); }
 	static FVector Orta(const FNokta& N, double Z) { return FVector((N.X + 0.5) * Kare, (N.Y + 0.5) * Kare, Z); }
 

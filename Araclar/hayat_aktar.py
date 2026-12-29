@@ -175,6 +175,10 @@ def esyalar():
         if not isinstance(s, unreal.StaticMesh):
             continue
         ad = s.get_name()
+        # Nanite açık gelirse küçük eşyanın yedek ağı kabalaşıyor, fincanlar köşeli görünüyor
+        nanite = s.get_editor_property("nanite_settings")
+        nanite.enabled = False
+        s.set_editor_property("nanite_settings", nanite)
         for i, slot in enumerate(s.static_materials):
             isim = str(slot.material_slot_name)
             if isim not in mal:

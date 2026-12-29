@@ -129,7 +129,15 @@ void AKitKarakter::Boya(const FLinearColor& Kiyafet, const FLinearColor& Sac)
 			const FString Ad = M ? M->GetName() : FString();
 			const bool bSac = Ad.Contains(TEXT("Hair"));
 			if (!bSac && !Ad.Contains(TEXT("Peasant")) && !Ad.Contains(TEXT("Ranger"))) continue;
-			if (UMaterialInstanceDynamic* D = G->CreateDynamicMaterialInstance(i)) D->SetVectorParameterValue(TEXT("BaseColorFactor"), bSac ? Sac : Kiyafet);
+			UMaterialInstanceDynamic* D = G->CreateDynamicMaterialInstance(i);
+			if (!D) continue;
+			D->SetVectorParameterValue(TEXT("BaseColorFactor"), bSac ? Sac : Kiyafet);
+			if (bSac)
+			{
+				// Kitin saçı metal sayılıyor: gökyüzünü yansıtıp ağarmış görünüyordu
+				D->SetScalarParameterValue(TEXT("MetallicFactor"), 0.f);
+				D->SetScalarParameterValue(TEXT("RoughnessFactor"), 0.7f);
+			}
 		}
 	}
 }

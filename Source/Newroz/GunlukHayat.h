@@ -8,6 +8,7 @@
 #include "GunlukHayat.generated.h"
 
 class AHalkKarakteri;
+class AHanKapisi;
 class UGunDongusu;
 class UPointLightComponent;
 class USceneComponent;
@@ -93,6 +94,8 @@ private:
 		TWeakObjectPtr<AHalkKarakteri> Sahip;
 		/** Eşyaların içindeki yere girilen, yürünerek varılan nokta. */
 		FVector Yaklasma = FVector::ZeroVector;
+		/** Yaklasma'dan buraya basamak basamak çıkan yol (dama çıkan dik merdiven); boşsa düz gidilir. */
+		TArray<FVector> Merdiven;
 		struct FZamanli { TWeakObjectPtr<UStaticMeshComponent> Parca; FAnlar Anlar; };
 		TArray<FZamanli> Zamanli;
 	};
@@ -134,6 +137,8 @@ private:
 		int32 YolSira = 0;
 		/** İşinden kalkmış, eşyaların arasından çıkıyor; varınca nereye gideceğine yeniden bakar. */
 		bool bCikis = false;
+		/** Merdivende: yolun üstünden ayrılmaz. */
+		bool bMerdiven = false;
 		int32 Istek = 0;
 		int32 Basarisiz = 0;
 		FTransform Son;
@@ -170,6 +175,9 @@ private:
 	TArray<FVector> Evler;
 	TArray<FKisi> Kisiler;
 	TArray<FIsik> Isiklar;
+	TArray<TWeakObjectPtr<AHanKapisi>> Kapilar;
+	/** Halktan biri kapalı bir han kapısına gelince açar. */
+	void KapilariAc();
 	bool bKuruldu = false;
 	float Gecen = 0.f;
 	bool bIzle = false;

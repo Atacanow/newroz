@@ -230,6 +230,8 @@ protected:
 private:
 	UPROPERTY(Transient) TObjectPtr<USoundBase> Cinlama;
 	TWeakObjectPtr<ACekic> Cekic;
+	/** Çekici tutan elin kemikleri: el, işaret ve serçe parmağın kökü ile ucu. */
+	TArray<FName> ElKemikleri;
 	TWeakObjectPtr<ADehak> Dehak;
 	TWeakObjectPtr<ASozArkadasi> Esir;
 	TWeakObjectPtr<AActor> Isaret;

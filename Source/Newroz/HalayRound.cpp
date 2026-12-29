@@ -199,7 +199,7 @@ void UHalayRound::SetPace()
 	{
 		// The same ground the fire itself gathers from: its radius, and its own level
 		const FVector Away = It->GetActorLocation() - Middle;
-		if ((It->Musait() && Away.Size2D() < Fire->CagirmaYaricapi && FMath::Abs(Away.Z) < Govend::SameLevel) || Called.Contains(*It))
+		if ((Away.Size2D() < Fire->CagirmaYaricapi && FMath::Abs(Away.Z) < Govend::SameLevel) || Called.Contains(*It))
 		{
 			Ring.Add(*It);
 		}
@@ -228,7 +228,7 @@ void UHalayRound::CallMore()
 	{
 		const FVector Away = It->GetActorLocation() - Middle;
 		// One of a pair in talk stays: sent home afterwards it would take up its talk again here, alone
-		if (!It->Musait() || It->bSohbetci || Called.Contains(*It) || Away.Size2D() <= Fire->CagirmaYaricapi || Away.Size2D() > Reach || FMath::Abs(Away.Z) >= Govend::SameLevel)
+		if (It->bSohbetci || Called.Contains(*It) || Away.Size2D() <= Fire->CagirmaYaricapi || Away.Size2D() > Reach || FMath::Abs(Away.Z) >= Govend::SameLevel)
 		{
 			continue;
 		}

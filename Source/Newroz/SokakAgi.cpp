@@ -3,6 +3,7 @@
 #include "Algo/Reverse.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
+#include "Components/PrimitiveComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
@@ -35,13 +36,15 @@ bool FSokakAgi::ZeminBul(const UWorld& Dunya, FVector& Yer)
 	return false;
 }
 
-bool FSokakAgi::Carpiyor(const UWorld& Dunya, const FVector& Zemin, float YariCap)
+bool FSokakAgi::Carpiyor(const UWorld& Dunya, const FVector& Zemin, float YariCap, FString* Neye)
 {
 	const float Yari = (Boy - Basamak) / 2.f;
 	TArray<FOverlapResult> Degen;
 	const FCollisionQueryParams Ayar(SCENE_QUERY_STAT(SokakAgi), false);
 	Dunya.OverlapMultiByChannel(Degen, Zemin + FVector(0, 0, Basamak + Yari), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(YariCap, Yari), Ayar);
-	return Degen.ContainsByPredicate([](const FOverlapResult& D) { return D.bBlockingHit && !Gecici(D.GetActor()); });
+	const FOverlapResult* Engel = Degen.FindByPredicate([](const FOverlapResult& D) { return D.bBlockingHit && !Gecici(D.GetActor()); });
+	if (Engel && Neye) *Neye = FString::Printf(TEXT("%s/%s"), *GetNameSafe(Engel->GetActor()), *GetNameSafe(Engel->GetComponent()));
+	return Engel != nullptr;
 }
 
 bool FSokakAgi::Adim(int32 X, int32 Y, double GeldigiZ, FNokta& N, float& Z)

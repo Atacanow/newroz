@@ -47,7 +47,7 @@ public:
 	static bool Gecici(const AActor* Sey);
 
 	/** Karedeki gövde duvara ya da eşyaya değiyor mu (yalnız kalıcı engeller). */
-	static bool Carpiyor(const UWorld& Dunya, const FVector& Zemin, float YariCap = Yaricap);
+	static bool Carpiyor(const UWorld& Dunya, const FVector& Zemin, float YariCap = Yaricap, FString* Neye = nullptr);
 
 	/** Zemin var mı, yüksekliği ne; Yer'in 1,2 m üstünden 1,2 m altına bakar. */
 	static bool ZeminBul(const UWorld& Dunya, FVector& Yer);

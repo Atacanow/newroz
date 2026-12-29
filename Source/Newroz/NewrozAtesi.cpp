@@ -9,7 +9,6 @@
 #include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
 #include "Firewood.h"
-#include "GunlukHayat.h"
 #include "HalkKarakteri.h"
 #include "KawaCharacter.h"
 #include "Kismet/GameplayStatics.h"
@@ -23,8 +22,6 @@ namespace
 	constexpr int32 TasSayisi = 10;
 	constexpr int32 KivilcimSayisi = 40;
 	constexpr int32 DumanSayisi = 10;
-	/** Büyük ateşin çevresinde en az bu kadar kişi olsun. */
-	constexpr int32 EnAzHalk = 14;
 	/** Bundan uzakta duman ve kıvılcım hesaplanmaz (cm). */
 	constexpr float AyrintiUzakligi = 12000.f;
 }
@@ -282,12 +279,7 @@ void ANewrozAtesi::HalkiTopla()
 	{
 		const FVector Fark = It->GetActorLocation() - Taban;
 		// Burcun tepesindeki ateşe aşağıdaki halk çağrılmasın
-		if (It->Musait() && Fark.Size2D() < CagirmaYaricapi && FMath::Abs(Fark.Z) < 400.f) Gelenler.Add(*It);
-	}
-	// Yakında az kişi varsa (gece herkes evinde) gerisi evlerinden çıkıp dış halkaya gelir
-	if (UGunlukHayat* Hayat = GetWorld()->GetSubsystem<UGunlukHayat>(); Hayat && CagirmaYaricapi > 0.f)
-	{
-		Hayat->AteseCagir(*this, EnAzHalk - Gelenler.Num(), 260.f * Boyut + 150.f, CagirmaYaricapi);
+		if (Fark.Size2D() < CagirmaYaricapi && FMath::Abs(Fark.Z) < 400.f) Gelenler.Add(*It);
 	}
 	if (Gelenler.IsEmpty()) return;
 

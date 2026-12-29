@@ -65,9 +65,6 @@ namespace HayatAyari
 	/** Karakter modelinin ve eşyaların önü +Y, duruşun önü +X. */
 	const FTransform ModelDonusu(FRotator(0, -90, 0));
 
-	/** Ateşe çağrılanın hedefi; hayat.json'da böyle bir mekân yok. */
-	const FName AtesHedefi(TEXT("ates"));
-
 	const FLinearColor Kiyafetler[] = { FLinearColor(1.f, 1.f, 1.f), FLinearColor(0.62f, 0.50f, 0.42f), FLinearColor(0.55f, 0.66f, 0.72f), FLinearColor(0.78f, 0.60f, 0.38f), FLinearColor(0.58f, 0.62f, 0.45f), FLinearColor(0.72f, 0.42f, 0.36f) };
 	const FLinearColor Saclar[] = { FLinearColor(0.012f, 0.009f, 0.008f), FLinearColor(0.020f, 0.012f, 0.008f), FLinearColor(0.045f, 0.024f, 0.013f), FLinearColor(0.09f, 0.05f, 0.028f), FLinearColor(0.30f, 0.29f, 0.28f) };
 
@@ -445,7 +442,6 @@ float UGunlukHayat::Saat() const
 
 FName UGunlukHayat::ProgramdaNe(const FKisi& K, float S) const
 {
-	if (K.Ates.IsValid()) return HayatAyari::AtesHedefi;
 	if (K.Program.IsEmpty()) return FName(TEXT("ev"));
 	S = FMath::Fmod(S + K.Kayma + 24.f, 24.f);
 	// Günün ilk satırından önce hâlâ dünün son satırı geçerli
@@ -489,17 +485,21 @@ float UGunlukHayat::HareketSuresi(const FKisi& K, const FString& Klip) const
 	return A ? A->GetPlayLength() : 0.f;
 }
 
+bool UGunlukHayat::Yakininda(const FKisi& K, const FVector& Yer, double Uzak)
+{
+	const AHalkKarakteri* H = K.Halk.Get();
+	if (!H || H->Evde()) return false;
+	// Yoldaki, bulunduğu yeri değil gideceği yeri tutar
+	const bool bYolda = K.Faz == EFaz::Yuru || K.Faz == EFaz::YolBekle;
+	return FVector::Dist2D(bYolda ? K.Nereye : H->GetActorLocation(), Yer) < Uzak;
+}
+
 bool UGunlukHayat::HedefNoktasi(FKisi& K, FName Hedef, FVector& Yer, bool bSohbetAra)
 {
 	if (const int32 D = DurakBul(Hedef); D != INDEX_NONE)
 	{
 		Yer = Duraklar[D].Yaklasma;
 		return true;
-	}
-	if (Hedef == HayatAyari::AtesHedefi)
-	{
-		Yer = K.AtesYeri;
-		return Ag->EnYakin(Yer, 300.0);
 	}
 	const FMekan* M = Mekanlar.Find(Hedef);
 	if (!M)
@@ -514,6 +514,9 @@ bool UGunlukHayat::HedefNoktasi(FKisi& K, FName Hedef, FVector& Yer, bool bSohbe
 		{
 			AHalkKarakteri* H = O.Halk.Get();
 			if (&O == &K || !H || O.Faz != EFaz::Bekle || O.Es.IsValid() || !O.Klip.IsEmpty() || O.Hedef != Hedef || !H->Tarz.IsEmpty()) continue;
+			// Aynı kişinin başına üç beş kişi birden toplanmasın
+			const FVector Onun = H->GetActorLocation();
+			if (Kisiler.ContainsByPredicate([&](const FKisi& B) { return &B != &K && &B != &O && Yakininda(B, Onun, 200.0); })) continue;
 			FVector Aday = H->GetActorLocation() - FVector(0, 0, YariBoy(*H)) + FRotator(0, FMath::FRandRange(0.f, 360.f), 0).Vector() * 115.0;
 			if (Ag->Durulur(Aday))
 			{
@@ -531,31 +534,11 @@ bool UGunlukHayat::HedefNoktasi(FKisi& K, FName Hedef, FVector& Yer, bool bSohbe
 		// Çalışanın dibine, önüne dikilmesin
 		if (Duraklar.ContainsByPredicate([&Aday](const FDurak& D) { return FVector::Dist2D(D.Yer.GetLocation(), Aday) < 260.0; })) continue;
 		// Kimsenin üstüne gidilmesin
-		if (Kisiler.ContainsByPredicate([&](const FKisi& O) { return &O != &K && O.Halk.IsValid() && !O.Halk->Evde() && FVector::Dist2D(O.Halk->GetActorLocation(), Aday) < 90.0; })) continue;
+		if (Kisiler.ContainsByPredicate([&](const FKisi& O) { return &O != &K && Yakininda(O, Aday, 130.0); })) continue;
 		Yer = Aday;
 		return true;
 	}
 	return false;
-}
-
-void UGunlukHayat::AteseCagir(AActor& Ates, int32 Sayi, double Yaricap, double YakindakilerDisi)
-{
-	const FVector Taban = Ates.GetActorLocation();
-	TArray<FKisi*> Adaylar;
-	for (FKisi& K : Kisiler)
-	{
-		const AHalkKarakteri* H = K.Halk.Get();
-		if (H && H->Musait() && FVector::Dist2D(H->GetActorLocation(), Taban) < YakindakilerDisi) continue;
-		// İşinin başındaki işinde kalır; çocuk gece ateşe tek başına gelmez
-		if (H && H->RutinSurer() && !H->bYerlesik && H->Tarz.IsEmpty() && !K.Ates.IsValid() && DurakBul(K.Hedef) == INDEX_NONE && FMath::Abs(K.Ev.Z - Taban.Z) < 400.0) Adaylar.Add(&K);
-	}
-	Adaylar.Sort([&Taban](const FKisi& A, const FKisi& B) { return FVector::DistSquared2D(A.Halk->GetActorLocation(), Taban) < FVector::DistSquared2D(B.Halk->GetActorLocation(), Taban); });
-	Adaylar.SetNum(FMath::Min(Adaylar.Num(), FMath::Max(Sayi, 0)));
-	for (int32 i = 0; i < Adaylar.Num(); ++i)
-	{
-		Adaylar[i]->Ates = &Ates;
-		Adaylar[i]->AtesYeri = Taban + FRotator(0.0, 360.0 * i / Adaylar.Num(), 0.0).Vector() * Yaricap;
-	}
 }
 
 void UGunlukHayat::YereKoy(FKisi& K, const FTransform& Yer)
@@ -612,6 +595,7 @@ void UGunlukHayat::YolIste(FKisi& K, const FVector& Nereye)
 {
 	AHalkKarakteri* H = K.Halk.Get();
 	K.Faz = EFaz::YolBekle;
+	K.Nereye = Nereye;
 	K.Yol.Reset();
 	const int32 Istek = ++K.Istek;
 	const TWeakObjectPtr<AHalkKarakteri> Kim = H;
@@ -761,14 +745,6 @@ void UGunlukHayat::Varildi(FKisi& K)
 	UCharacterMovementComponent* C = H->GetCharacterMovement();
 	C->StopMovementImmediately();
 	K.Yol.Reset();
-	if (AActor* Ates = K.Ates.Get())
-	{
-		K.Ates.Reset();
-		K.Faz = EFaz::Karar;
-		K.Sure = 0.f;
-		H->AteseGel(Ates, K.AtesYeri);
-		return;
-	}
 	if (K.Durak != INDEX_NONE && !K.bMerdiven && !Duraklar[K.Durak].Merdiven.IsEmpty())
 	{
 		K.Yol = { H->GetActorLocation() - FVector(0, 0, YariBoy(*H)) };
@@ -941,6 +917,13 @@ void UGunlukHayat::Yurut(FKisi& K, float Dt, const FVector& Kamera, const FVecto
 		if (K.Faz == EFaz::Yuru || K.Faz == EFaz::YolBekle) { K.Faz = EFaz::Karar; K.Sure = 0.f; }
 	}
 
+	// Eve girip çıkan, ancak kapının önü gerçekten görünüyorsa bekler
+	const auto KapiGorunur = [&]
+	{
+		FCollisionQueryParams Ayar(SCENE_QUERY_STAT(HayatKapi), false, H);
+		return bGorulur && !GetWorld()->LineTraceTestByChannel(Kamera, K.Ev + FVector(0, 0, 150.0), ECC_Visibility, Ayar);
+	};
+
 	// Uzaktakiler her karede değil, ara ara
 	K.Birikmis += Dt;
 	if (Uzaklik > YayanUzaklik * 1.15 && K.Birikmis < (H->WasRecentlyRendered(0.3f) && Uzaklik < YayanUzaklik * 2.5 ? 0.f : SeyrekAralik)) return;
@@ -1065,6 +1048,7 @@ void UGunlukHayat::Yurut(FKisi& K, float Dt, const FVector& Kamera, const FVecto
 				K.Zorla = K.bMerdiven ? 0.f : FVector::Dist2D(Ayak, Cikis[0]) / 100.f;
 				K.Yol = { Ayak };
 				K.Yol.Append(Cikis);
+				K.Nereye = K.Yol.Last();
 				K.YolSira = 1;
 				K.Hedef = Ne;
 				K.bCikis = true;
@@ -1091,14 +1075,14 @@ void UGunlukHayat::Yurut(FKisi& K, float Dt, const FVector& Kamera, const FVecto
 		// Avlusunda; kimse bakmazken içeri girmiş olur
 		K.Sure += Dt;
 		if (bDegisti) { K.Faz = EFaz::Karar; K.Sure = 0.f; }
-		else if (!bGorulur || K.Sure > 30.f)
+		else if (K.Sure > 30.f || !KapiGorunur())
 		{
 			H->EveGir(true);
 			K.Faz = EFaz::Evde;
 		}
 		break;
 	case EFaz::Evde:
-		if (bDegisti && !bGorulur)
+		if (bDegisti && !KapiGorunur())
 		{
 			YereKoy(K, FTransform(FRotator(0, FMath::FRandRange(0.f, 360.f), 0), K.Ev));
 			H->EveGir(false);
@@ -1143,7 +1127,8 @@ void UGunlukHayat::Tick(float DeltaTime)
 	{
 		// Haritadaki halk ve öteki sistemlerin eşyaları yerine konsun
 		Gecen += DeltaTime;
-		if (Gecen < 0.3f) return;
+		// Açılışta tek kare yarım saniyeyi bulabiliyor: surların çarpışması oturmadan bakılırsa duvarın içi boş sanılıyor
+		if (Gecen < 0.5f || ++BeklenenKare < 12) return;
 		bKuruldu = true;
 		Kur(*Dunya);
 		return;
@@ -1178,7 +1163,8 @@ void UGunlukHayat::Tick(float DeltaTime)
 		for (const FKisi& K : Kisiler)
 		{
 			const AHalkKarakteri* H = K.Halk.Get();
-			if (!H || H->Evde() || K.Faz != EFaz::Yuru || K.Zorla > 0.f) continue;
+			// Merdivene tırmanan duvara yaslanır, o sayılmaz
+			if (!H || H->Evde() || K.Faz != EFaz::Yuru || K.Zorla > 0.f || K.bMerdiven) continue;
 			++IzlenenAdim;
 			const FVector Ayak = H->GetActorLocation() - FVector(0, 0, YariBoy(*H));
 			if (FSokakAgi::Carpiyor(*Dunya, Ayak, 24.f))
@@ -1203,7 +1189,7 @@ void UGunlukHayat::RotalariDenetle()
 {
 	if (!Ag) return;
 	const UWorld& Dunya = *GetWorld();
-	int32 Rota = 0, Yolsuz = 0, Ornek = 0, Carpma = 0, Basamak = 0;
+	int32 Rota = 0, Yolsuz = 0, Ornek = 0, Dar = 0, Carpma = 0, Basamak = 0;
 	double Metre = 0.0;
 	for (FKisi& K : Kisiler)
 	{
@@ -1248,15 +1234,19 @@ void UGunlukHayat::RotalariDenetle()
 					Z = P.Z;
 					if (FSokakAgi::Carpiyor(Dunya, P, 30.f))
 					{
+						// Kapsül kapı pervazına sürtebilir; görünen gövde (25 cm) duvara girmemeli
+						++Dar;
+						FString Neye;
+						if (!FSokakAgi::Carpiyor(Dunya, P, 25.f, &Neye)) continue;
 						++Carpma;
-						UE_LOG(LogHayat, Display, TEXT("Rota çakışması (%.2f, %.2f, %.2f)"), P.X / 100, P.Y / 100, P.Z / 100);
+						UE_LOG(LogHayat, Warning, TEXT("Rota çakışması (%.2f, %.2f, %.2f) %s"), P.X / 100, P.Y / 100, P.Z / 100, *Neye);
 					}
 				}
 			}
 			Neredeyim = Nereye;
 		}
 	}
-	UE_LOG(LogHayat, Display, TEXT("Rota denetimi: %d rota, %.0f m, %d örnek, %d çakışma, %d aşılamayan basamak, %d yolsuz; ağda %d kare"), Rota, Metre, Ornek, Carpma, Basamak, Yolsuz, Ag->YoklananKare());
+	UE_LOG(LogHayat, Display, TEXT("Rota denetimi: %d rota, %.0f m, %d örnek, %d çakışma, %d sıkışık geçiş, %d aşılamayan basamak, %d yolsuz; ağda %d kare"), Rota, Metre, Ornek, Carpma, Dar, Basamak, Yolsuz, Ag->YoklananKare());
 }
 
 #if !UE_BUILD_SHIPPING

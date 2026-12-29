@@ -53,10 +53,6 @@ public:
 	/** O an yürüyenlerin bedeninin duvara değip değmediğini sayar; saat hızlandırılarak bütün gün izlenebilir. */
 	void IzlemeyiAc(bool bAc);
 
-	/** Ateş yanınca evdekiler de gelir: en yakındaki bu kadar kişi sokaklardan ateşe yürür,
-	 * çevresinde Yaricap'taki yerini alıp halaya katılır. YakindakilerDisi içindekileri ateşin kendisi toplar. */
-	void AteseCagir(AActor& Ates, int32 Sayi, double Yaricap, double YakindakilerDisi);
-
 	/** Sahnenin (ör. "bakirci") yeri ve yönü. */
 	bool SahneYeri(FName Ad, FTransform& Yer) const;
 
@@ -125,15 +121,13 @@ private:
 		/** Herkes aynı dakikada yola çıkmasın (saat). */
 		float Kayma = 0.f;
 		FVector Ev = FVector::ZeroVector;
-		/** Yanan ateşe çağrıldıysa varana dek programının yerine bu geçer. */
-		TWeakObjectPtr<AActor> Ates;
-		FVector AtesYeri = FVector::ZeroVector;
 		FName Hedef;
 		int32 Durak = INDEX_NONE;
 		EFaz Faz = EFaz::Karar;
 		float Sure = 0.f;
 		FString Klip;
 		TArray<FVector> Yol;
+		FVector Nereye = FVector::ZeroVector;
 		int32 YolSira = 0;
 		/** İşinden kalkmış, eşyaların arasından çıkıyor; varınca nereye gideceğine yeniden bakar. */
 		bool bCikis = false;
@@ -180,6 +174,7 @@ private:
 	void KapilariAc();
 	bool bKuruldu = false;
 	float Gecen = 0.f;
+	int32 BeklenenKare = 0;
 	bool bIzle = false;
 	float IzlemeSayaci = 0.f;
 	int32 IzlenenAdim = 0;
@@ -207,6 +202,8 @@ private:
 	void AletleriBirak(FKisi& K);
 	void Sohbet(FKisi& K, float Dt);
 	void Ayrilis(FKisi& K);
+	/** Kişi o noktada duruyor ya da oraya yürüyor mu */
+	static bool Yakininda(const FKisi& K, const FVector& Yer, double Uzak);
 	bool HedefNoktasi(FKisi& K, FName Hedef, FVector& Yer, bool bSohbetAra);
 	float HareketSuresi(const FKisi& K, const FString& Klip) const;
 	static float YariBoy(const AHalkKarakteri& H);

@@ -9,7 +9,7 @@ Bu klasördeki dosyalar Three.js web sürümünün (`web-son-surum` etiketi) kod
 | `senlik.json` | Newroz şenliğindeki yemek tezgâhları |
 | `sonSavas.json` | Altı arkadaşın sözleri, tapınak ve son savaşın yazıları (#167) |
 | `dicleKiyisi.json` | Dicle kıyısı: Fiskaya, değirmen, iskele, pınar modellerinin yeri; dönen çark, basamakların üstündeki görünmez rampa, yüzen sandal ve kelekler, patika ve dere yolları, sesler, ot bitmeyen alanlar. `y` yoksa parça zemine oturur; `yon` ve `yatis` derece |
-| `sinema.json` | Açılış uçuşunun ve jeneriğin kamera yolu ile yazıları |
+| `sinema.json` | Açılış uçuşunun ve jeneriğin kamera yolu ile yazıları; Sîmir'in uçuş rotası ve çekimleri (#16) |
 | `katkida_bulunanlar.json` | Jenerikteki isimler; derlerken `Araclar/katkida_bulunanlar.py` git geçmişinden günceller |
 | `ceviriler.json` | Koddaki metinlerin (`NSLOCTEXT`) Kurmancî ve İngilizce karşılıkları; boş satır oyunda Türkçe görünür. `Araclar/check_translations.py --write` koddan günceller |
 | `arazi_1009.r16` | Arazi yükseklik haritası (16 bit RAW, 1009×1009, 2 m aralık, merkez 0,0) |

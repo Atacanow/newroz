@@ -61,6 +61,15 @@ blender -b --factory-startup -P Araclar/dicle_modelleri.py            # hepsi; s
 UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script=Araclar/dicle_kiyisi_kur.py -AllowCommandletRendering
 ```
 
+## Yöresel kıyafetler
+
+`kiyafet_erkek.glb`, `kiyafet_kadin.glb` ve `kiyafet/` altındaki desen ile kumaş dokuları bu proje için `Araclar/kiyafet_parcalari.py` ile üretiliyor, projenin lisansıyla dağıtılıyor. Parçaların iskeleti, kadının elleri ve kıyafetin üstünde durduğu beden yukarıdaki halk modellerinden (Quaternius, CC0) geliyor. Neyin neye dayandığı: [docs/KIYAFETLER.md](../../docs/KIYAFETLER.md).
+
+```bash
+python Araclar/kiyafet_parcalari.py
+UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/kiyafet_aktar.py" -unattended -nosplash -AllowCommandletRendering
+```
+
 ## Çarşı hayvanları
 
 | Dosya | Kaynak | Lisans |

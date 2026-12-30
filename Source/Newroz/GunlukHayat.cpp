@@ -632,6 +632,8 @@ void UGunlukHayat::KararVer(FKisi& K)
 	K.Klip.Reset();
 	K.bCikis = K.bMerdiven = false;
 	const FName Ne = ProgramdaNe(K, Saat());
+	// Yolu kesilip programı değişen, varamadığı durağı tutmasın
+	if (K.Durak != INDEX_NONE && Duraklar[K.Durak].Sahip == H) Duraklar[K.Durak].Sahip.Reset();
 	K.Hedef = Ne;
 	K.Durak = DurakBul(Ne);
 	if (K.Durak != INDEX_NONE && Duraklar[K.Durak].Sahip.IsValid() && Duraklar[K.Durak].Sahip != H) K.Durak = INDEX_NONE;

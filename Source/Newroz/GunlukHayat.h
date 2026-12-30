@@ -139,6 +139,8 @@ private:
 		FTransform Bas;
 		bool bYayan = true;
 		bool bKesildi = false;
+		/** Rutini kesildiğinde durduğu yer. */
+		FVector KesikYer = FVector::ZeroVector;
 		float Birikmis = 0.f;
 		float Takilma = 0.f;
 		float Sapma = 0.f;

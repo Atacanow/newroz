@@ -651,6 +651,7 @@ void UGunlukHayat::KararVer(FKisi& K)
 		K.Sure = 3.f;
 		return;
 	}
+	if (K.Durak != INDEX_NONE) Duraklar[K.Durak].Sahip = H;
 	if (K.Basarisiz >= 4)
 	{
 		// Bulunduğu yerden yol çıkmıyor (kapalı bir avluya denk gelmiş): kimse bakmazken yerine geçer
@@ -661,7 +662,6 @@ void UGunlukHayat::KararVer(FKisi& K)
 		Varildi(K);
 		return;
 	}
-	if (K.Durak != INDEX_NONE) Duraklar[K.Durak].Sahip = H;
 	YolIste(K, Yer);
 }
 
@@ -906,8 +906,10 @@ void UGunlukHayat::Yurut(FKisi& K, float Dt, const FVector& Kamera, const FVecto
 	using namespace HayatAyari;
 	AHalkKarakteri* H = K.Halk.Get();
 	if (!H) return;
-	if (!H->RutinSurer())
+	// Bir şey sorulunca oturmayı ya da kalkmayı yarıda bırakmaz: önce hareketini bitirir
+	if (!H->RutinSurer() && K.Faz != EFaz::Gir && K.Faz != EFaz::Kalk)
 	{
+		if (!K.bKesildi) K.KesikYer = H->GetActorLocation();
 		K.bKesildi = true;
 		return;
 	}
@@ -915,6 +917,7 @@ void UGunlukHayat::Yurut(FKisi& K, float Dt, const FVector& Kamera, const FVecto
 	if (Isler && Isler->Giver() == H && (K.Faz == EFaz::Bekle || K.Faz == EFaz::Karar || K.Faz == EFaz::YolBekle || K.Faz == EFaz::Yuru))
 	{
 		// Kawa'ya iş veren, dönene dek yerinde bekler
+		if (!K.bKesildi) K.KesikYer = H->GetActorLocation();
 		K.bKesildi = true;
 		return;
 	}
@@ -923,8 +926,14 @@ void UGunlukHayat::Yurut(FKisi& K, float Dt, const FVector& Kamera, const FVecto
 	if (K.bKesildi)
 	{
 		K.bKesildi = false;
-		// Konuşma ya da halay onu yerinden oynatmış olabilir: yolunu baştan sorar
-		if (K.Faz == EFaz::Yuru || K.Faz == EFaz::YolBekle) { K.Faz = EFaz::Karar; K.Sure = 0.f; }
+		// Halay ya da ateş onu yerinden oynattıysa yolunu baştan sorar; oynatmadıysa kaldığı yerden sürdürür
+		const bool bYolda = K.Faz == EFaz::Yuru || K.Faz == EFaz::YolBekle || K.Faz == EFaz::Yanas || K.Faz == EFaz::SiraBekle || K.Faz == EFaz::EvOnu;
+		if (bYolda && FVector::Dist2D(K.KesikYer, H->GetActorLocation()) > 60.0)
+		{
+			K.bCikis = K.bMerdiven = false;
+			K.Faz = EFaz::Karar;
+			K.Sure = 0.f;
+		}
 	}
 
 	// Eve girip çıkan, ancak kapının önü gerçekten görünüyorsa bekler

@@ -179,9 +179,12 @@ private:
 	float IzlemeSayaci = 0.f;
 	int32 IzlenenAdim = 0;
 	int32 IzlenenCarpma = 0;
+	int32 IzlenenKare = 0;
+	double IzlenenSure = 0.0;
 
 	void Kur(UWorld& Dunya);
 	void SahneleriKur(UWorld& Dunya, const FJsonObject& Veri);
+	void EviSec(FKisi& K);
 	void KisileriKur(UWorld& Dunya, const FJsonObject& Veri);
 	void HalkiAl(UWorld& Dunya, const FJsonObject& Veri);
 	static FProgram ProgramOku(const TArray<TSharedPtr<FJsonValue>>& Satirlar);

@@ -4,6 +4,7 @@
 #include "Algo/Reverse.h"
 #include "Animation/AnimSequence.h"
 #include "Camera/PlayerCameraManager.h"
+#include "CollisionQueryParams.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -17,6 +18,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GunDongusu.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
 #include "HalkKarakteri.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "PlanData.h"
@@ -351,6 +353,12 @@ void UGunlukHayat::SahneleriKur(UWorld& Dunya, const FJsonObject& Veri)
 	}
 }
 
+void UGunlukHayat::EviSec(FKisi& K)
+{
+	// Eşiğin ya da sekinin ardında kalan daracık yer seçilmesin, oradan sokağa yol çıkmıyor
+	if (!Ag->EnYakin(K.Ev, 400.0, 400)) UE_LOG(LogHayat, Warning, TEXT("(%.1f, %.1f): evin önünde durulacak yer yok"), K.Ev.X / 100, K.Ev.Y / 100);
+}
+
 void UGunlukHayat::KisileriKur(UWorld& Dunya, const FJsonObject& Veri)
 {
 	using namespace HayatAyari;
@@ -362,7 +370,7 @@ void UGunlukHayat::KisileriKur(UWorld& Dunya, const FJsonObject& Veri)
 		const FString Kit = O.GetStringField(TEXT("kit"));
 		const TArray<TSharedPtr<FJsonValue>>& Ev = O.GetArrayField(TEXT("ev"));
 		K.Ev = FVector(Ev[0]->AsNumber() * 100.0, Ev[1]->AsNumber() * 100.0, 0.0);
-		Ag->EnYakin(K.Ev, 300.0);
+		EviSec(K);
 		const double Boy = Sayi(O, TEXT("boy"), 1.0);
 		const FTransform Yer(FRotator(0, FMath::FRandRange(0.f, 360.f), 0), K.Ev + FVector(0, 0, 92.0 * Boy), FVector(Boy));
 		AHalkKarakteri* H = Dunya.SpawnActorDeferred<AHalkKarakteri>(AHalkKarakteri::StaticClass(), Yer, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
@@ -408,7 +416,7 @@ void UGunlukHayat::HalkiAl(UWorld& Dunya, const FJsonObject& Veri)
 		}
 		++EvdeKac[EnIyi];
 		K.Ev = Evler[EnIyi] + FRotator(0, EvdeKac[EnIyi] * 137, 0).Vector() * 60.0;
-		Ag->EnYakin(K.Ev, 200.0);
+		EviSec(K);
 		K.Kayma = FMath::FRandRange(-0.45f, 0.45f);
 		H->YurumeHizi = FMath::FRandRange(122.f, 152.f);
 		H->GetCharacterMovement()->MaxWalkSpeed = H->YurumeHizi;
@@ -1134,6 +1142,7 @@ void UGunlukHayat::Tick(float DeltaTime)
 		return;
 	}
 	if (!Ag || DeltaTime <= 0.f) return;
+	const double Baslangic = FPlatformTime::Seconds();
 	Ag->Ilerlet(HayatAyari::YolButcesi);
 
 	const APlayerController* Oyuncu = Dunya->GetFirstPlayerController();
@@ -1157,6 +1166,11 @@ void UGunlukHayat::Tick(float DeltaTime)
 		L->SetVisibility(Guc > 0.01f);
 	}
 
+	if (bIzle)
+	{
+		IzlenenSure += FPlatformTime::Seconds() - Baslangic;
+		++IzlenenKare;
+	}
 	if (bIzle && (IzlemeSayaci += DeltaTime) > 0.25f)
 	{
 		IzlemeSayaci = 0.f;
@@ -1180,9 +1194,13 @@ void UGunlukHayat::Tick(float DeltaTime)
 
 void UGunlukHayat::IzlemeyiAc(bool bAc)
 {
-	if (bIzle && !bAc) UE_LOG(LogHayat, Display, TEXT("İzleme: %d yürüyüş örneği, %d çakışma, dışarıda %d kişi"), IzlenenAdim, IzlenenCarpma, DisardaKac());
+	if (bIzle && !bAc) UE_LOG(LogHayat, Display, TEXT("İzleme: %d yürüyüş örneği, %d çakışma, dışarıda %d kişi, karede ortalama %.3f ms"), IzlenenAdim, IzlenenCarpma, DisardaKac(), IzlenenSure * 1000.0 / FMath::Max(1, IzlenenKare));
 	bIzle = bAc;
-	if (bAc) IzlenenAdim = IzlenenCarpma = 0;
+	if (bAc)
+	{
+		IzlenenAdim = IzlenenCarpma = IzlenenKare = 0;
+		IzlenenSure = 0.0;
+	}
 }
 
 void UGunlukHayat::RotalariDenetle()

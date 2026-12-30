@@ -67,7 +67,7 @@ bool FSokakAgi::Adim(int32 X, int32 Y, double GeldigiZ, FNokta& N, float& Z)
 		}
 	}
 	Z = Var->Z;
-	return Var->bAcik && FMath::Abs(Z - GeldigiZ) <= Basamak + 4.f;
+	return Var->bAcik && FMath::Abs(Z - GeldigiZ) < Basamak - 1.f;
 }
 
 bool FSokakAgi::Durulur(FVector& Yer)

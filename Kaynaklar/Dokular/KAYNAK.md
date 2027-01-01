@@ -39,3 +39,5 @@ Fabric, ablak stone, wood, kilim and the other textures are generated in code.
 | `T_hessian_230_*` | [hessian_230](https://polyhaven.com/a/hessian_230) | colormass, Rico Cilliers | Sacks and rope |
 
 `T_TerrainMask` is drawn by the script from `Veri/harita.json`: red inside the walls and brighter on the avenues, green in the citadel, blue for the Hevsel gardens.
+
+`T_Ufuk` is drawn by `Araclar/ufuk_verisi.py` from real elevation data: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS, which here is [SRTM](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm-1), courtesy of the U.S. Geological Survey. It holds the slope, the true height and the valleys of the land within 95 km of Diyarbakır.

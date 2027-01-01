@@ -105,7 +105,8 @@ UStaticMesh* FSurKit::Mesh(FName Part) const
 	{
 		return *Found;
 	}
-	return Meshes.Add(Part, LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Modeller/Yapi/SM_%s.SM_%s"), *Part.ToString(), *Part.ToString())));
+	const TCHAR* Folder = Part == SurPart::GrassTuft ? TEXT("Doga") : TEXT("Yapi");
+	return Meshes.Add(Part, LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Modeller/%s/SM_%s.SM_%s"), Folder, *Part.ToString(), *Part.ToString())));
 }
 
 UMaterialInterface* FSurKit::Surface(FName Material) const

@@ -124,7 +124,7 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 
 | Öğe | Durum | Kaynak / not |
 | --- | --- | --- |
-| Bazalt surlar, burçlar, kapılar | ✅ | UNESCO [1] |
+| Bazalt surlar, burçlar, kapılar | ✅ 🎭 | UNESCO [1], KÜRE [7]; oyun için tasarlanan kısımlar: [Surlar, burçlar ve kapılar](#surlar-burçlar-ve-kapılar) |
 | İçkale (Amida Höyük) | ✅ | UNESCO [1] |
 | Hevsel Bahçeleri | ✅ | UNESCO [1] |
 | Şehir ölçeği ve yapıların konumları | 🎭 | Gerçek surlar ~5,5 km, oyunda ~1,2 km; konumlar yaklaşık |
@@ -251,6 +251,14 @@ Gerçekten ayrıldığımız yerler: minarelerin camiye göre yeri şehir planı
 30. Wikipedia, "St. Giragos Armenian Church", https://en.wikipedia.org/wiki/St._Giragos_Armenian_Church
 31. İ. Yıldız, "Diyarbakır Zinciriye Medresesi Üzerine Bazı Düşünceler", *XIX. Uluslararası Ortaçağ ve Türk Dönemi Kazıları ve Sanat Tarihi Araştırmaları Sempozyumu* II, TTK, Ankara 2019, s. 531 vd., https://isamveri.org/pdfdrg/D277725/2019/2019_YILDIZI.pdf
 32. Wikipedia, "Cahit Sıtkı Tarancı Museum", https://en.wikipedia.org/wiki/Cahit_S%C4%B1tk%C4%B1_Taranc%C4%B1_Museum
+
+### Surlar, burçlar ve kapılar
+
+- **Taş.** Dış yüz düzgün sıralı kesme bazalttır; kuşaklar, kabartmalar ve silmeler Ergani'den gelen beyaz ve sarı kireçtaşıdır (7). Duvarlar 8-12 m yüksek, 3-5 m kalındır (7); oyunda 12 m ve 3,2 m.
+- **Burçlar.** İki ile dört katlıdır, zemin katları penceresiz ve karanlıktır, üst katlarda ışık delikleri, tepede mazgallar vardır (7). Oyunda delikler bu yüzden yukarıda, iki sıra hâlindedir.
+- **Kitabe kuşakları.** Gerçek burçların gövdesini yatay kuşaklar sarar, toplam 63 kitabe vardır (7). Oyunda kuşaklar ve kapı üstündeki levhalar **boştur**: uydurma yazı koymadık.
+
+Gerçek burçların bir bölümü dörtgen ya da çokgendir (7), oyunda hepsi yuvarlaktır. Duvar ve burç dibindeki eğimli etek, deliklerin sayısı ve biçimi, mazgal dişlerinin kapağı ve kırıkları, taşlardaki ot, liken ve yağmur izleri, kapı kemerlerinin iki renkli taşları **oyun için tasarlandı**, kaynağı yok.
 
 ### Dicle kıyısı
 

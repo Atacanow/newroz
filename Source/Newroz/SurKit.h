@@ -87,6 +87,12 @@ namespace SurPart
 	inline const FName Merlon("Merlon");               // a metre each way
 	inline const FName Bell("Bell");                   // a metre tall, hanging from its top
 
+	/** Pieces of the city walls (Araclar/yapi_anitlar.py). */
+	inline const FName Batter("Batter");               // the sloping stones over their foot, a metre each way, the wall at its back
+	inline const FName ArrowSlit("ArrowSlit");         // 0.2 by 1.5
+	/** The meadow's tuft of grass, from Content/Modeller/Doga: it grows out of old walls as well. */
+	inline const FName GrassTuft("GrassTuft");
+
 	/** Height of one Quoin piece (m): eight courses of the cut basalt. */
 	constexpr double QuoinHeight = 2.055;
 

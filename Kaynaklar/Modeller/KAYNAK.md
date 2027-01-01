@@ -73,7 +73,7 @@ UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/kuslar/a
 
 ## Hevsel'in ağaçları, sebzeleri ve kayaları
 
-`/Game/Modeller/Doga/Bahce` altındaki kavak, söğüt, meyve ağacı, dut, meşe, alıç, çalı, geven, kamış, ot, marul, soğan, yeşillik ve kaya modelleri ile yaprak dokusu bu oyun için `Araclar/bahce_modelleri.py` ile üretildi; dışarıdan model alınmadı. Kabuk, toprak ve taş dokuları için: `Kaynaklar/Dokular/KAYNAK.md`.
+`/Game/Modeller/Doga/Bahce` altındaki kavak, söğüt, meyve ağacı, dut, meşe, alıç, çalı, geven, kamış, ot, marul, soğan, yeşillik ve kaya modelleri ile yaprak dokusu bu oyun için `Araclar/bahce_modelleri.py` ile üretildi; dışarıdan model alınmadı. Ağaç ve çalıların yaprakları Poly Haven'ın taranmış yapraklarından kesildi. Kabuk, toprak ve taş dokuları için: `Kaynaklar/Dokular/KAYNAK.md`.
 
 Hangi türün neden orada olduğu:
 

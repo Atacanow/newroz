@@ -48,4 +48,4 @@ Fabric, ablak stone, wood, kilim and the other textures are generated in code.
 | `T_bark_willow_*` | [bark_willow](https://polyhaven.com/a/bark_willow) | Dario Barresi, Dimitrios Savva | Bütün ağaçların kabuğu |
 | `T_rock_surface_*` | [rock_surface](https://polyhaven.com/a/rock_surface) | Amal Kumar | Kırdaki bazalt taşları |
 
-`T_BahceYaprak` dışarıdan alınmadı: yaprak, çiçek ve otlar `Araclar/bahce_modelleri.py` içinde modellenip çizildi.
+`T_BahceYaprak` içindeki ağaç ve çalı yaprakları [Shrub 02](https://polyhaven.com/a/shrub_02), [Shrub 03](https://polyhaven.com/a/shrub_03) ve [Shrub 04](https://polyhaven.com/a/shrub_04) taramalarından ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)) kesilip türün rengine çekildi. Çiçekler, sebzeler ve otlar `Araclar/bahce_modelleri.py` içinde modellenip çizildi.

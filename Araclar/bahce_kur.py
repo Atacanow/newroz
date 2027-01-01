@@ -390,6 +390,10 @@ def model(ad, malzemeler, yaricap):
 
 
 def main():
+    if os.environ.get("BAHCE_PARCA") == "doku":  # yalnız yaprak dokusu yenilenir
+        yaprak_dokusu()
+        unreal.log("Hevsel: hazir")
+        return
     ana_yaprak, ana_kabuk, kaya = yaprak_malzemesi(yaprak_dokusu()), kabuk_malzemesi(), kaya_malzemesi()
     yapraklar = {ad: ornek_malzeme(f"MI_Yaprak{ad}", ana_yaprak, {"TonA": a, "TonB": b}, {"Salinim": s}) for ad, (a, b, s) in YAPRAKLAR.items()}
     kabuklar = {ad: ornek_malzeme(f"MI_Kabuk{ad}", ana_kabuk, {"Boya": b}, {"Salinim": s}, {"Renk": doku(t, "diff"), "Normal": doku(t, "nor")})

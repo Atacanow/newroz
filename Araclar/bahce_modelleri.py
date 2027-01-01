@@ -9,9 +9,11 @@ Mevsim Newroz, yani mart sonu: badem, erik ve kayısı yapraktan önce çiçekte
 dut ve meşe daha tomurcukta, alıç yapraklı. Türlerin kaynağı Kaynaklar/Modeller/KAYNAK.md'de.
 """
 import math
+import json
 import os
 import random
 import sys
+import urllib.request
 
 import bpy
 import numpy as np
@@ -24,15 +26,97 @@ KARELER = ["kavak1", "kavak2", "sogut1", "sogut2", "cicek1", "cicek2", "cicek3",
 
 
 # --- Yaprak dokusu -------------------------------------------------------------
+# Taranmış gerçek yapraklar (Poly Haven, CC0). Üç resim yan yana durur, dördüncü sütun beyazdır: fotoğrafı olmayan her şey oradan okur.
+FOTOLAR = ("shrub_02", "shrub_03", "shrub_04")
+FOTO = 1024
+BEYAZ = (3.5 / 4, 0.5)
+# Tür: resim numarası, yaprağın resimdeki kutusu (x, y, en, boy); sap altta, uç üstte
+TARANMIS = {
+    "kavak": [(1, 326, 125, 195, 231), (1, 33, 320, 284, 343), (1, 474, 391, 129, 199), (1, 490, 620, 276, 334)],
+    "korpe": [(1, 55, 44, 215, 258), (1, 307, 644, 103, 138), (1, 52, 692, 196, 230)],
+    "sogut": [(0, 852, 415, 112, 421), (0, 700, 421, 112, 419)],
+    "mese": [(2, 543, 82, 82, 290), (2, 135, 104, 94, 223), (2, 242, 658, 93, 279), (2, 385, 718, 105, 230)],
+    "kuru": [(2, 443, 413, 104, 229), (2, 55, 741, 94, 222)],
+    "alic": [(2, 565, 702, 86, 198), (2, 623, 397, 86, 198), (2, 385, 718, 105, 230)],
+}
+TARANMIS["dut"] = TARANMIS["kavak"]
+SERIT = {}  # kutu -> (sol, sağ, ortalama renk)
+
+
+def fotolari_ac():
+    """Taranmış yaprakları indirip tek resimde toplar, her birinin kenarını satır satır bulur."""
+    hepsi = np.ones((FOTO, FOTO * 4, 4), np.float32)
+    alfa = []
+    for no, ad in enumerate(FOTOLAR):
+        with urllib.request.urlopen(urllib.request.Request(f"https://api.polyhaven.com/files/{ad}", headers={"User-Agent": "newroz-kit"}), timeout=120) as y:
+            liste = json.load(y)
+        for harita in ("Diffuse", "Alpha"):
+            yol = os.path.join(CIKTI, f"{ad}_{harita}.png")
+            if not os.path.exists(yol):
+                with urllib.request.urlopen(urllib.request.Request(liste[harita]["1k"]["png"]["url"], headers={"User-Agent": "newroz-kit"}), timeout=120) as y, open(yol, "wb") as f:
+                    f.write(y.read())
+            resim = bpy.data.images.load(yol)
+            px = np.empty(len(resim.pixels), np.float32)
+            resim.pixels.foreach_get(px)
+            px = px.reshape(FOTO, FOTO, -1)[::-1]  # Blender alttan başlar
+            if harita == "Diffuse":
+                renkli = px[..., :3]
+                hepsi[:, no * FOTO:(no + 1) * FOTO, :3] = np.where(renkli <= 0.04045, renkli / 12.92, ((renkli + 0.055) / 1.055) ** 2.4)
+            else:
+                alfa.append(px[..., 0] > 0.4)
+            bpy.data.images.remove(resim)
+    for kutu in {k for liste in TARANMIS.values() for k in liste}:
+        no, x, y, en, boy = kutu
+        sol, sag = [], []
+        for satir in alfa[no][y:y + boy, x:x + en]:
+            # Satırdaki en uzun dolu parça: yanından geçen ince saplar yaprak sayılmaz
+            kenar = np.flatnonzero(np.diff(np.concatenate([[0], satir.astype(np.int8), [0]])))
+            bas, son = kenar[::2], kenar[1::2]
+            k = int(np.argmax(son - bas)) if len(bas) else -1
+            sol.append(bas[k] if len(bas) else (sol[-1] if sol else en // 2))
+            sag.append(son[k] if len(bas) else (sag[-1] if sag else en // 2))
+        parca = hepsi[y:y + boy, no * FOTO + x:no * FOTO + x + en, :3][alfa[no][y:y + boy, x:x + en]]
+        SERIT[kutu] = (np.array(sol[::-1]), np.array(sag[::-1]), parca.mean(0))
+    resim = bpy.data.images.new("Fotolar", FOTO * 4, FOTO, alpha=False, float_buffer=True)
+    resim.colorspace_settings.name = "Non-Color"  # zaten doğrusal
+    resim.pixels.foreach_set(hepsi[::-1].ravel())
+    return resim
+
+
+def taranmis_yaprak(c, yer, aci, boy, tur, renk, z, sans, kivrim):
+    """Taranmış bir yaprağı kendi kenarından kesip dala takar."""
+    kutu = sans.choice(TARANMIS[tur])
+    no, x0, y0, _en, uzun = kutu
+    sol, sag, ortalama = SERIT[kutu]
+    n, yan, egri, ters = 18, sans.uniform(0.6, 1.0), sans.uniform(-kivrim, kivrim), sans.choice((-1, 1))
+    # Tarama türün rengine çekilir ama damarı, lekesi ve kenarı kendi kalır
+    ton = (np.array(renk) / ortalama) ** 0.65 * sans.uniform(0.56, 0.95)
+    dip, uc = (sol[1] + sag[1]) / 2, (sol[-2] + sag[-2]) / 2
+    koseler, uvler = [], []
+    for i in range(n + 1):
+        t = i / n
+        satir = min(uzun - 1, int(t * (uzun - 1)))
+        orta = dip + (uc - dip) * t
+        for kenar in (sol[satir] + 0.5, (sol[satir] + sag[satir]) / 2, sag[satir] - 0.5):
+            p = np.array([(kenar - orta) / uzun * yan * ters + egri * t * t, t]) * boy
+            q = don(p, aci) + yer
+            koseler.append((q[0], q[1], z + 0.03 * abs(kenar - orta) / uzun * boy))
+            uvler.append(((no * FOTO + x0 + kenar) / (FOTO * 4), 1 - (y0 + uzun - 1 - satir + 0.5) / FOTO))
+    # İki yarı ışığı ayrı alır
+    for k, isik in ((0, 1.1), (1, 0.84)):
+        c.ekle(koseler, [(3 * i + k, 3 * i + k + 1, 3 * i + k + 4, 3 * i + k + 3) for i in range(n)], tuple(ton * isik), uvler)
+
+
 class Cizim:
     """Renkli üçgenler toplayan basit bir ağ."""
 
     def __init__(self):
-        self.kose, self.yuz, self.renk = [], [], []
+        self.kose, self.yuz, self.renk, self.uv = [], [], [], []
 
-    def ekle(self, koseler, yuzler, renk):
+    def ekle(self, koseler, yuzler, renk, uvler=None):
         n = len(self.kose)
         self.kose += [tuple(k) for k in koseler]
+        self.uv += uvler or [BEYAZ] * len(koseler)
         for y in yuzler:
             self.yuz.append(tuple(i + n for i in y))
             self.renk.append(renk if not callable(renk) else renk(y))
@@ -45,18 +129,15 @@ def don(v, aci):
 
 # Yaprağın boyunca (0-1) yarı genişliği
 BICIM = {
-    "kavak": lambda t: 0.50 * min(1, t / 0.24) ** 0.7 * (1 - max(0, (t - 0.24) / 0.76)) ** 0.85,
-    "sogut": lambda t: 0.085 * math.sin(math.pi * min(1, t ** 0.8)) ** 0.8,
-    "dut": lambda t: 0.42 * math.sin(math.pi * t ** 0.62) ** 0.75 * (1 + 0.05 * math.sin(t * 60)),
-    "mese": lambda t: 0.25 * math.sin(math.pi * t ** 1.15) ** 0.7 * (1 + 0.24 * math.sin(t * 38)),
-    "alic": lambda t: 0.40 * math.sin(math.pi * t ** 1.3) ** 0.8 * (1 + 0.45 * math.sin(t * 19 + 1)),
     "genis": lambda t: 0.33 * math.sin(math.pi * min(1, t ** 1.35)) ** 0.65 * (1 + 0.07 * math.sin(t * 45)),
 }
 
 
 def yaprak(c, yer, aci, boy, bicim, renk, z, sans, kivrim=0.25):
     """Orta damarından hafif katlanmış bir yaprak; iki yarısı ayrı ışık alır."""
-    n = 30 if bicim == "genis" else 14 if bicim in ("mese", "alic", "dut") else 10
+    if bicim in TARANMIS:
+        return taranmis_yaprak(c, yer, aci, boy, bicim, renk, z, sans, kivrim)
+    n = 30
     yan = sans.uniform(0.55, 1.0)  # yandan görünen yaprak dar durur
     egri = sans.uniform(-kivrim, kivrim)
     orta, sol, sag, ic1, ic2 = [], [], [], [], []
@@ -73,12 +154,11 @@ def yaprak(c, yer, aci, boy, bicim, renk, z, sans, kivrim=0.25):
     for kenar, isik in ((sol, 1.10), (sag, 0.86)):
         c.ekle(orta + kenar, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)],
                lambda y, b=isik, N=n: tuple(taban * b * (0.90 + 0.16 * min(y) / N)))
-    if bicim == "genis":  # yan damarlar
-        for i in range(4, n - 2, 3):
-            for kenar in (sol, sag):
-                a, b = np.array(orta[i]), np.array(kenar[min(i + 5, n - 1)])
-                u = np.array([0, 0.006 * boy, 0.0])
-                c.ekle([tuple(a + (0, 0, 0.02)), tuple(a + u + (0, 0, 0.02)), tuple(b * 0.96 + a * 0.04 + (0, 0, 0.02))], [(0, 1, 2)], tuple(taban * 1.3 + 0.01))
+    for i in range(4, n - 2, 3):  # yan damarlar
+        for kenar in (sol, sag):
+            a, b = np.array(orta[i]), np.array(kenar[min(i + 5, n - 1)])
+            u = np.array([0, 0.006 * boy, 0.0])
+            c.ekle([tuple(a + (0, 0, 0.02)), tuple(a + u + (0, 0, 0.02)), tuple(b * 0.96 + a * 0.04 + (0, 0, 0.02))], [(0, 1, 2)], tuple(taban * 1.3 + 0.01))
     c.ekle(ic1 + ic2, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], tuple(np.minimum(taban * 1.35 + 0.015, 1)))
 
 
@@ -162,7 +242,7 @@ def kare(ad):
             cubuk(c, d, 0.013 if j == 0 else 0.008, 0.003, (0.16, 0.13, 0.08), 0.1)
             for p, a, t in boyunca(d, 16 if j == 0 else 11, sans):
                 renk = (0.20, 0.27, 0.05) if t < 0.75 else (0.30, 0.29, 0.07)  # uçtaki körpe yaprak bakıra çalar
-                yaprak(c, p, a + sans.choice((-1, 1)) * sans.uniform(0.5, 1.7), sans.uniform(0.055, 0.095) * (1.1 - 0.35 * t), "kavak", renk, derin(), sans)
+                yaprak(c, p, a + sans.choice((-1, 1)) * sans.uniform(0.5, 1.7), sans.uniform(0.055, 0.095) * (1.1 - 0.35 * t), "kavak" if t < 0.75 else "korpe", renk, derin(), sans)
     elif ad.startswith("sogut"):
         for j, d in enumerate(dallar(sans, 15, 0.52)):
             cubuk(c, d, 0.010 if j == 0 else 0.006, 0.002, (0.33, 0.27, 0.07), 0.1)
@@ -192,8 +272,9 @@ def kare(ad):
             cubuk(c, d, 0.018 if j == 0 else 0.011, 0.004, (0.15, 0.12, 0.09), 0.1)
             kuru = ad == "mese2"
             for p, a, t in boyunca(d, 9 if kuru else 13, sans, 0.25):
-                renk = (0.23, 0.15, 0.07) if kuru or sans.random() < 0.18 else (0.20, 0.23, 0.07)
-                yaprak(c, p, a + sans.choice((-1, 1)) * sans.uniform(0.3, 1.4), sans.uniform(0.06, 0.11), "mese", renk, derin(), sans)
+                solgun = kuru or sans.random() < 0.18
+                renk = (0.23, 0.15, 0.07) if solgun else (0.20, 0.23, 0.07)
+                yaprak(c, p, a + sans.choice((-1, 1)) * sans.uniform(0.3, 1.4), sans.uniform(0.06, 0.11), "kuru" if solgun else "mese", renk, derin(), sans)
     elif ad.startswith("alic"):
         for j, d in enumerate(dallar(sans, 13, 0.85)):
             cubuk(c, d, 0.015 if j == 0 else 0.009, 0.003, (0.17, 0.14, 0.11), 0.1)
@@ -250,7 +331,13 @@ def doku_ciz():
     b.new(golge.outputs["AO"], aralik.inputs["Value"])
     carp = d.new("ShaderNodeVectorMath")
     carp.operation = "SCALE"
-    b.new(nitelik.outputs["Color"], carp.inputs[0])
+    foto, boya = d.new("ShaderNodeTexImage"), d.new("ShaderNodeVectorMath")
+    foto.image = fotolari_ac()
+    foto.interpolation = "Cubic"
+    boya.operation = "MULTIPLY"
+    b.new(nitelik.outputs["Color"], boya.inputs[0])
+    b.new(foto.outputs["Color"], boya.inputs[1])
+    b.new(boya.outputs["Vector"], carp.inputs[0])
     b.new(aralik.outputs["Result"], carp.inputs["Scale"])
     isik, son = d.new("ShaderNodeEmission"), d.new("ShaderNodeOutputMaterial")
     b.new(carp.outputs["Vector"], isik.inputs["Color"])
@@ -271,6 +358,9 @@ def doku_ciz():
         ag.materials.append(mal)
         renk = ag.attributes.new("Renk", "FLOAT_COLOR", "FACE")
         renk.data.foreach_set("color", np.array([[*r, 1.0] for r in c.renk], np.float32).ravel())
+        sira = np.empty(len(ag.loops), np.int32)
+        ag.loops.foreach_get("vertex_index", sira)
+        ag.uv_layers.new(name="UV").data.foreach_set("uv", np.array(c.uv, np.float32)[sira].ravel())
         n = bpy.data.objects.new(ad, ag)
         sahne.collection.objects.link(n)
         sahne.render.filepath = gecici

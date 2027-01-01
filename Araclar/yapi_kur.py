@@ -117,17 +117,17 @@ ESKIME = {"CutBasalt": (0.6, 0.6, 0.7), "CutLimestone": (0.9, 0.25, 0.7), "CutAb
 # Burç gövdesi: doku silindirin çevresine Adet kez sarılır, taş sıraları dünyanın yüksekliğinde kalır; üstü düzdür
 SARGI = """
 float3 p = WP / (Metre * 100); float3 px = ddx(p), py = ddy(p);
-bool ust = abs(N.z) > 0.7; float tur = Adet / 6.2831853; float r2 = max(dot(N.xy, N.xy), 1e-4);
-float3 nx = ddx(N), ny = ddy(N);
-float2 uv = ust ? p.xy : float2(atan2(N.y, N.x) * tur, p.z);
-float2 gx = ust ? px.xy : float2((N.x * nx.y - N.y * nx.x) / r2 * tur, px.z);
-float2 gy = ust ? py.xy : float2((N.x * ny.y - N.y * ny.x) / r2 * tur, py.z);
+bool ust = abs(N.z) > 0.7; float tur = Adet / 6.2831853; float r2 = max(dot(Yer.xy, Yer.xy), 1e-4);
+float3 nx = ddx(Yer), ny = ddy(Yer);
+float2 uv = ust ? p.xy : float2(atan2(Yer.y, Yer.x) * tur, p.z);
+float2 gx = ust ? px.xy : float2((Yer.x * nx.y - Yer.y * nx.x) / r2 * tur, px.z);
+float2 gy = ust ? py.xy : float2((Yer.x * ny.y - Yer.y * ny.x) / r2 * tur, py.z);
 """
 SARGI_NORMAL = SARGI + """
 float3 t = Tex.SampleGrad(TexSampler, uv, gx, gy).xyz * 2 - 1;
 t.xy *= Guc;
 if (ust) return normalize(float3(t.xy + N.xy, abs(t.z) * N.z));
-return normalize(float3(-N.y, N.x, 0) * t.x + float3(0, 0, t.y) + N * abs(t.z));
+return normalize(float3(-Yer.y, Yer.x, 0) / sqrt(r2) * t.x + float3(0, 0, t.y) + N * abs(t.z));
 """
 # Dokunun bir burcu kaç kez sardığı; SurWalls yarıçapa en yakınını seçer
 SARGILAR = 13, 18, 24, 32
@@ -256,13 +256,17 @@ def ana_malzeme(ad, dunya, varsayilan, sargi=False):
         n = dugum(m, unreal.MaterialExpressionVertexNormalWS, -1300, 120)
         metre = sayi(m, "Metre", 1.6, 240)
         adet = sayi(m, "Adet", 13.0, 320) if sargi else None
+        # Çevredeki yer yüzeyin yönünden değil konumundan okunur: silindirin kenarında yön dönüyor, taş sırası eğri akıyordu
+        if sargi:
+            yer = dugum(m, unreal.MaterialExpressionVertexInterpolator, -1150, 400)
+            mel.connect_material_expressions(dugum(m, unreal.MaterialExpressionPreSkinnedPosition, -1300, 400), "", yer, "")
         ornekle, egim = (SARGI + "return Tex.SampleGrad(TexSampler, uv, gx, gy);", SARGI_NORMAL) if sargi else (ORNEK, NORMAL)
         for ad2, kisa, y in (("Renk", "diff", 0), ("ARM", "arm", 300), ("Normal", "nor", 600)):
             t = dugum(m, unreal.MaterialExpressionTextureObjectParameter, -1100, y, parameter_name=ad2, texture=doku(varsayilan, kisa),
                       sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_COLOR if kisa == "diff" else unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
             girdi = {"Tex": t, "WP": wp, "N": n, "Metre": metre}
             if sargi:
-                girdi["Adet"] = adet
+                girdi["Adet"], girdi["Yer"] = adet, yer
             if ad2 == "Normal":
                 girdi["Guc"] = guc
             okunan[ad2] = ozel(m, egim if ad2 == "Normal" else ornekle, -800, y, TUR.CMOT_FLOAT3 if ad2 == "Normal" else TUR.CMOT_FLOAT4, girdi)

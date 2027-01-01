@@ -83,3 +83,13 @@ python Araclar/kuslar/doku.py Kaynaklar/Modeller/kuslar
 blender -b --factory-startup -P Araclar/kuslar/model.py -- Kaynaklar/Modeller/kuslar Kaynaklar/Modeller/kuslar
 UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/kuslar/aktar.py" -unattended -nosplash -AllowCommandletRendering
 ```
+
+## Yapı parçaları
+
+`yapi/` klasöründeki pencere, kapı, köşe taşı, kemer, silme, cumba, çeşme, tezgâh ve öteki parçalar bu proje için `Araclar/yapi_parcalari.py` ile üretildi; dışarıdan model kullanılmadı. Dokularının künyesi [Dokular/KAYNAK.md](../Dokular/KAYNAK.md)'de. Yeniden üretmek için:
+
+```bash
+pip install numpy
+python Araclar/yapi_parcalari.py
+UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/yapi_kur.py" -unattended
+```

@@ -82,6 +82,11 @@ namespace SurPart
 	inline const FName Ablution("Ablution");           // eight-sided trough with taps, 0.42 tall
 	inline const FName AblutionRoof("AblutionRoof");   // eight-sided, 0.75 tall
 
+	/** Pieces shared by the other monuments (Araclar/yapi_anitlar.py). */
+	inline const FName StoneRing("StoneRing");         // rim of a basin or a well, radius one, a metre tall, hollow
+	inline const FName Merlon("Merlon");               // a metre each way
+	inline const FName Bell("Bell");                   // a metre tall, hanging from its top
+
 	/** Height of one Quoin piece (m): eight courses of the cut basalt. */
 	constexpr double QuoinHeight = 2.055;
 

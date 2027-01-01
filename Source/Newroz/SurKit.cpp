@@ -33,7 +33,7 @@ namespace
 	bool StandsOut(FName Part)
 	{
 		static const TSet<FName> Pieces = {SurPart::Eave, SurPart::BayWindow, SurPart::Awning, SurPart::Counter, SurPart::Chimney,
-			SurPart::RoofBed, SurPart::LampPost, SurPart::Fountain, SurPart::CourtWell, SurPart::Tandir, SurPart::Sack};
+			SurPart::RoofBed, SurPart::LampPost, SurPart::Fountain, SurPart::CourtWell, SurPart::Tandir, SurPart::Sack, SurPart::StoneRing};
 		return Pieces.Contains(Part);
 	}
 
@@ -41,7 +41,7 @@ namespace
 	bool IsOutline(FName Part)
 	{
 		static const TSet<FName> Pieces = {SurPart::DomeShell, SurPart::DomeDrum, SurPart::MinaretFoot, SurPart::MinaretShaft,
-			SurPart::MinaretBalcony, SurPart::MinaretCap, SurPart::Portal, SurPart::AblutionRoof};
+			SurPart::MinaretBalcony, SurPart::MinaretCap, SurPart::Portal, SurPart::AblutionRoof, SurPart::Merlon};
 		return Pieces.Contains(Part);
 	}
 }

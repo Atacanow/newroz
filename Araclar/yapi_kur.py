@@ -34,6 +34,8 @@ DUVARLAR = {
     "CutLimestone": ("sandstone_blocks_08", (1.5, 1.52, 1.62), 0.6, 3.0, 0.9, 0.5, 2.5),
     "Render": ("clay_plaster", (3.1, 3.5, 4.2), 0.45, 2.0, 0.8, 0.5, 0.0),
     "Earth": ("brown_mud_dry", (1.35, 1.5, 1.9), 0.75, 2.6, 1.0, 0.6, 0.0),
+    # Alaturka kiremit; dokuda dünyanın Y'si boyunca akar
+    "RoofTile": ("clay_roof_tiles_02", (0.62, 0.66, 0.7), 0.75, 2.5, 1.0, 0.6, 0.0),
 }
 # Ablak: kesme taşın bir sırası siyah, bir sırası beyaz (ak sıranın boyası, bir sıranın metresi)
 SERITLER = {"CutAblak": ("stone_wall_05", (1.25, 1.24, 1.24), 0.35, 2.055, 0.85, 0.6, 2.5, (6.2, 5.9, 5.3), 2.055 / 8)}

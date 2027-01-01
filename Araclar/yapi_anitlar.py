@@ -1,5 +1,6 @@
 """
-Camilerin yapı parçalarını kurar (#301): kubbe, kasnak, minare, şerefe, sütun, taç kapı, mihrap, minber, şadırvan.
+Anıtların yapı parçalarını kurar (#301): kubbe, kasnak, minare, şerefe, sütun, taç kapı, mihrap, minber, şadırvan;
+havuz bileziği, mazgal dişi ve çan.
 Çıktı Kaynaklar/Modeller/yapi/*.glb; ölçü ve eksen kuralları Araclar/yapi_parcalari.py'deki gibidir.
 
   pip install numpy
@@ -602,8 +603,66 @@ def sadirvan_cati():
     return m
 
 
+# ---------------------------------------------------------------- havuz, mazgal, çan
+def tas_bilezik():
+    """Havuzun, kuyunun taş bileziği: dış yarıçap 1, 1 m; üç sıra taş ve taşkın kapak. İçi boştur."""
+    m = Parca("StoneRing", 161)
+    tas, ic, kat = 14, 0.78, 3
+    nokta = lambda a, r, y: (r * math.sin(a), y, r * math.cos(a))
+    for s in range(kat + 1):
+        kapak = s == kat
+        y0, y1 = (0.84, 1.0) if kapak else (s * 0.28, (s + 1) * 0.28)
+        R, d = (1.0, 0.014) if kapak else (0.94, 0.012)
+        for i in range(tas):
+            a0, a1 = ((i + k + 0.5 * (s % 2)) * TAM / tas for k in (0, 1))
+            kay, mal = m.r.random(2), "Tas" if kapak else "Bazalt"
+            ga = d / R
+            a = [a0, a0 + ga, (a0 + a1) / 2, a1 - ga, a1]
+            r = [R - d, R, R, R, R - d]
+            for j in range(4):
+                o = (a[j] + a[j + 1]) / 2
+                yon = (math.sin(o), 0, math.cos(o))
+                g = (.45, 1) if j == 0 else (1, .45) if j == 3 else (1, 1)
+                m.yuz(mal, [nokta(a[j], r[j], y0 + d), nokta(a[j + 1], r[j + 1], y0 + d), nokta(a[j + 1], r[j + 1], y1 - d), nokta(a[j], r[j], y1 - d)], yon, (*g, *g[::-1]), None, kay)
+                for ya, yb, yy in ((y0 + d, y0, -1), (y1 - d, y1, 1)):
+                    m.yuz(mal, [nokta(a[j], r[j], ya), nokta(a[j + 1], r[j + 1], ya), nokta(a[j + 1], R - d, yb), nokta(a[j], R - d, yb)], (yon[0], yy, yon[2]), (.9, .9, .5, .5), None, kay)
+            for b0, b1 in ((a0, (a0 + a1) / 2), ((a0 + a1) / 2, a1)):
+                o = (b0 + b1) / 2
+                m.yuz(mal, [nokta(b0, ic, y0), nokta(b1, ic, y0), nokta(b1, ic, y1), nokta(b0, ic, y1)], (-math.sin(o), 0, -math.cos(o)), .7, None, kay)
+                if kapak:
+                    m.yuz(mal, [nokta(b0, ic, 1), nokta(b1, ic, 1), nokta(b1, R - d, 1), nokta(b0, R - d, 1)], (0, 1, 0), 1, None, kay)
+                    m.yuz(mal, [nokta(b0, .9, y0), nokta(b1, .9, y0), nokta(b1, R - d, y0), nokta(b0, R - d, y0)], (0, -1, 0), .5, None, kay)
+    return m
+
+
+def mazgal_disi():
+    """Mazgal dişi, 1 x 1 x 1 m: iki sıra taş, üstünde dört yana eğimli kapak."""
+    m = Parca("Merlon", 163)
+    for y0, y1, bol in ((0, .4, (-.5, .08, .5)), (.4, .78, (-.5, -.12, .5))):
+        for a, b in zip(bol, bol[1:]):
+            m.blok("Bazalt", (a + .004, y0 + .004, -.5), (b - .004, y1 - .004, .5), .022, alt=False)
+    k = [np.array(q) for q in ((-.54, -.54), (.54, -.54), (.54, .54), (-.54, .54))]
+    kay = m.r.random(2)
+    for p, q in zip(k, k[1:] + k[:1]):
+        o = (p + q) / 2
+        m.yuz("Bazalt", [(p[0], .78, p[1]), (q[0], .78, q[1]), (q[0], .86, q[1]), (p[0], .86, p[1])], (o[0], 0, o[1]), (.6, .6, 1, 1), None, kay)
+        m.yuz("Bazalt", [(p[0], .86, p[1]), (q[0], .86, q[1]), (q[0] * .3, 1, q[1] * .3), (p[0] * .3, 1, p[1] * .3)], (o[0], 1, o[1]), 1, None, kay)
+    m.yuz("Bazalt", [(x * .3, 1, z * .3) for x, z in k], (0, 1, 0), 1, None, kay)
+    return m
+
+
+def can():
+    """Tunç çan, 1 m: ağzı aşağıda, askı demiri tepede."""
+    m = Parca("Bell", 165)
+    m.torna("Bakir", [(.46, 0), (.47, .04), (.43, .10), (.36, .22), (.30, .40), (.27, .58), (.25, .68), (.19, .76), (.08, .80), (0, .81)], n=16, golge=[.8, 1, .9, 1, 1, 1, 1, .9, .8, .8])
+    m.torna("Bakir", [(.27, .56), (.20, .5), (.24, .38), (.38, .08), (.46, 0)], n=16, golge=[.3, .3, .35, .5, .8])
+    m.torna("Demir", [(0, -.06), (.06, -.03), (.07, .03), (.03, .09), (.015, .5)], n=8)
+    m.blok("Demir", (-.05, .78, -.04), (.05, 1, .04), .01)
+    return m
+
+
 PARCALAR = (kubbe, kasnak, alem, minare_pabucu, minare_govdesi, serefe, kulah, sutun_kaidesi, mukarnas_baslik, yaprakli_baslik, cami_penceresi, tepe_penceresi, mazgal_pencere,
-            tas_korkuluk, tac_kapi, mihrap, minber, sadirvan, sadirvan_cati)
+            tas_korkuluk, tac_kapi, mihrap, minber, sadirvan, sadirvan_cati, tas_bilezik, mazgal_disi, can)
 
 
 if __name__ == "__main__":

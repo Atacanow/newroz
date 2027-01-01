@@ -9,13 +9,10 @@ namespace
 		const FName Gold("Gold"), Copper("Copper"), Iron("Iron"), Lead("Lead"), Tile("Tile");
 		const FName Ember("Ember"), Kilim("Kilim"), Lamp("Lamp"), Window("Window");
 		const FName Water("Water"), Street("Street"), Leaf("Leaf");
-		const FName CutBasalt("CutBasalt"), CutLimestone("CutLimestone"), CutAblak("CutAblak"), Render("Render"), Earth("Earth");
+		const FName CutBasalt("CutBasalt"), CutLimestone("CutLimestone"), CutAblak("CutAblak"), RoofTile("RoofTile"), Render("Render"), Earth("Earth");
 		const FName Carved("YapiSutun"), LeadSheet("YapiKursun");
 		const FName Awnings[] = {"Awning0", "Awning1", "Awning2", "Awning3"};
 	}
-
-	/** A pyramid's side for the corner radius the web version gives its four-sided cones. */
-	constexpr double Diagonal = UE_SQRT_2;
 
 	// Value noise, fbm and the seeded generator repeat the web version's, so the generated
 	// houses land where they stood there.
@@ -261,6 +258,74 @@ namespace
 		{
 			const double Edge = I == 0 ? 1.3 * R : I == Count ? -1.3 * R : 0;
 			Column(P, R, ColumnH, LX + I * Bay - Width / 2 + Edge, 0, LZ, Capital);
+		}
+	}
+
+	/** Eight columns on a circle of radius R around LX/LZ, joined by lintels on top: what the roof of a court's fountain stands on. */
+	void EightColumns(const FSurPlace& P, double R, double Shaft, double H, double LX, double LZ)
+	{
+		const double Side = R * FMath::Cos(UE_PI / 8), Width = 2 * R * FMath::Sin(UE_PI / 8) + 0.1;
+		for (int32 I = 0; I < 8; ++I)
+		{
+			const double A = (I + 0.5) * UE_TWO_PI / 8, B = I * UE_TWO_PI / 8;
+			Column(P, Shaft, H, LX + FMath::Cos(A) * R, 0, LZ + FMath::Sin(A) * R);
+			P.Box(Width, 0.35, 0.34, Mat::CutLimestone, LX + FMath::Sin(B) * Side, H, LZ + FMath::Cos(B) * Side, B);
+		}
+	}
+
+	/**
+	 * Count of one piece at even steps along a wall Width wide, their feet at LY. Axis is the wall's distance from LX/LZ,
+	 * negative for a wall that faces the centre across a court. Skip leaves out those nearer than that to the middle.
+	 */
+	void Line(const FSurPlace& P, FName Name, int32 Count, double Width, double Axis, double LX, double LY, double LZ, double Ry, double Skip = 0)
+	{
+		const double C = FMath::Cos(Ry), S = FMath::Sin(Ry);
+		for (int32 I = 0; I < Count; ++I)
+		{
+			const double At = (I + 0.5) * Width / Count - Width / 2;
+			if (FMath::Abs(At) >= Skip)
+			{
+				P.Piece(Name, LX + At * C + Axis * S, LY, LZ - At * S + Axis * C, Ry);
+			}
+		}
+	}
+
+	/** Merlons along the edges of a flat roof W by D whose top is at LY. */
+	void Battlement(const FSurPlace& P, double W, double D, double LX, double LY, double LZ)
+	{
+		constexpr double Wide = 0.8, Thick = 0.5, Step = 1.5;
+		const auto Edge = [&](double Length, double Axis, double Ry)
+		{
+			const int32 Count = FMath::Max(2, FMath::RoundToInt32(Length / Step));
+			for (int32 I = 0; I < Count; ++I)
+			{
+				const double At = (Length - Wide) * (I / double(Count - 1) - 0.5);
+				P.Piece(SurPart::Merlon, LX + At * FMath::Cos(Ry) + Axis * FMath::Sin(Ry), LY, LZ - At * FMath::Sin(Ry) + Axis * FMath::Cos(Ry), Ry, FVector(Wide, Thick, 0.95));
+			}
+		};
+		for (const int32 S : {-1, 1})
+		{
+			Edge(W, S * (D / 2 - Thick / 2), 0);
+			Edge(D - 2 * Step, S * (W / 2 - Thick / 2), UE_HALF_PI);
+		}
+	}
+
+	/** Flat earth roof in four strips over wings Deep deep around a court, walls W by D outside that end at LY. */
+	void CourtRoof(const FSurPlace& P, double W, double D, double Deep, double LY)
+	{
+		for (const int32 S : {-1, 1})
+		{
+			EarthRoof(P, W, Deep, 0, LY, S * (D / 2 - Deep / 2), false);
+			EarthRoof(P, Deep, D - 2 * Deep - 0.2, S * (W / 2 - Deep / 2), LY, 0, false);
+		}
+	}
+
+	/** Quoins on the four corners of a box W by D. */
+	void AllQuoins(const FSurPlace& P, double W, double D, double LX, double LZ, double H, double Base = 0)
+	{
+		for (const FVector2D S : {FVector2D(1, 1), FVector2D(-1, 1), FVector2D(1, -1), FVector2D(-1, -1)})
+		{
+			Quoins(P, LX + S.X * W / 2, LZ + S.Y * D / 2, int32(S.X), int32(S.Y), H, Base);
 		}
 	}
 
@@ -608,12 +673,7 @@ namespace
 			P.Cyl(2.1, 0.9, Mat::CutLimestone, X, 0, -6);
 			P.Piece(SurPart::Ablution, X, 0, -6, 0, FVector(2.35));
 			P.Blocker(4.2, 0.95, 4.2, X, 0, -6);
-			for (int32 I = 0; I < 8; ++I)
-			{
-				const double A = (I + 0.5) * UE_TWO_PI / 8;
-				Column(P, 0.17, 3.7, X + FMath::Cos(A) * 3.2, 0, -6 + FMath::Sin(A) * 3.2);
-				P.Box(2.55, 0.35, 0.34, Mat::CutLimestone, X + FMath::Sin(I * UE_TWO_PI / 8) * 2.96, 3.7, -6 + FMath::Cos(I * UE_TWO_PI / 8) * 2.96, I * UE_TWO_PI / 8);
-			}
+			EightColumns(P, 3.2, 0.17, 3.7, X, -6);
 			P.Piece(SurPart::AblutionRoof, X, 4.05, -6, UE_PI / 8, FVector(4.3, 4.3, 3.6));
 			P.Piece(SurPart::Finial, X, 4.05 + 3.6 * 0.74, -6, 0, FVector(0.9));
 		}
@@ -621,84 +681,198 @@ namespace
 	}
 
 	/**
-	 * A round stone basin with water in it. The rim is a ring of blocks: the kit's cylinder is capped,
-	 * so water set inside one would be shut in under its lid.
+	 * A round stone basin with water in it. What stops the player is a ring of blocks inside the stone one: the kit's
+	 * cylinder is capped, so water set inside one would be shut in under its lid.
 	 */
 	void Basin(const FSurPlace& P, double R, double RimH, double WaterY, double LX, double LZ)
 	{
 		constexpr int32 Blocks = 12;
-		constexpr double Thick = 0.4;
-		const double Mid = R - Thick / 2;
+		const double Mid = R * 0.845;
 		for (int32 I = 0; I < Blocks; ++I)
 		{
 			const double Angle = I * UE_TWO_PI / Blocks;
-			P.Box(2 * Mid * FMath::Tan(UE_PI / Blocks) + 0.12, RimH, Thick, Mat::Basalt, LX + FMath::Sin(Angle) * Mid, 0, LZ + FMath::Cos(Angle) * Mid, Angle);
+			P.Box(2 * Mid * FMath::Tan(UE_PI / Blocks) + 0.05, RimH * 0.97, R * 0.11, Mat::CutBasalt, LX + FMath::Sin(Angle) * Mid, 0, LZ + FMath::Cos(Angle) * Mid, Angle);
 		}
-		P.Cyl(R - Thick + 0.1, 0.05, Mat::Water, LX, WaterY, LZ);
+		P.Piece(SurPart::StoneRing, LX, 0, LZ, 0, FVector(R, R, RimH));
+		P.Cyl(R * 0.8, 0.05, Mat::Water, LX, WaterY, LZ);
 	}
 
-	/** Two-storey caravanserai with an arcaded court you can walk into (Hasan Pasa, Deliller). */
+	/**
+	 * Two-storey caravanserai (Hasan Pasa, Deliller): rooms behind a gallery on all four sides of a court you can
+	 * walk into, striped walls, a domed fountain in the middle.
+	 */
 	void Han(const FSurPlace& P, double W, double D)
 	{
-		constexpr double T = 3, H = 11;
-		P.Box(W, H, T, Mat::Ablak, 0, 0, -D / 2 + T / 2);
+		constexpr double T = 3, H = 11, Floor = 5.2, Gallery = 3, Arcades = 0.9, Gate = 4.4;
+		P.Box(W, H, T, Mat::CutAblak, 0, 0, -D / 2 + T / 2);
 		for (const int32 S : {-1, 1})
 		{
-			P.Box(T, H, D, Mat::Ablak, S * (W / 2 - T / 2), 0, 0);
+			P.Box(T, H, D - 2 * T, Mat::CutAblak, S * (W / 2 - T / 2), 0, 0);
 		}
-		P.Arches(W, H, T, 4.4, 6.5, 1, Mat::Ablak, 0, 0, D / 2 - T / 2);
-		P.Box(W + 0.4, 0.6, T + 0.4, Mat::Limestone, 0, H, -D / 2 + T / 2);
-		P.Box(W + 0.4, 0.6, T + 0.4, Mat::Limestone, 0, H, D / 2 - T / 2);
-		P.Box(T + 0.4, 0.6, D, Mat::Limestone, -W / 2 + T / 2, H, 0);
-		P.Box(T + 0.4, 0.6, D, Mat::Limestone, W / 2 - T / 2, H, 0);
-		const double IW = W - 2 * T - 6, ID = D - 2 * T - 6;
-		const struct { double X, Z, Ry, Length; } Sides[] = {{0, -ID / 2, 0, IW}, {0, ID / 2, 0, IW}, {-IW / 2, 0, UE_HALF_PI, ID}, {IW / 2, 0, UE_HALF_PI, ID}};
+		Arcade(P, W, H, T, Gate, 6.5, 1, Mat::CutAblak, 0, 0, D / 2 - T / 2);
+		Plinth(P, W, D, 0, 0, ESide::Rear | ESide::Left | ESide::Right);
+		Cornice(P, W, D, 0, H, 0);
+		// The street front: a tall window row, barred shop windows, columns beside the gate
+		Line(P, SurPart::WindowTall, 2 * FMath::FloorToInt32(W / 6) + 1, W * 0.94, D / 2, 0, 7.1, 0, 0, 1);
+		Line(P, SurPart::MosqueWindowHigh, 1, 1, D / 2, 0, 7.5, 0, 0);
+		for (const double Ry : {ToRight, Back, -ToRight})
+		{
+			const bool bSide = Ry != Back;
+			Line(P, SurPart::WindowTall, FMath::RoundToInt32((bSide ? D : W) / 5), (bSide ? D : W) * 0.94, (bSide ? W : D) / 2, 0, 7.1, 0, Ry);
+		}
+		for (const int32 S : {-1, 1})
+		{
+			Column(P, 0.27, 4.0, S * (Gate / 2 + 0.95), 0, D / 2 + 0.42);
+			P.Box(0.9, 0.3, 0.9, Mat::CutLimestone, S * (Gate / 2 + 0.95), 4.0, D / 2 + 0.3);
+			for (const double X : {0.3, 0.42})
+			{
+				BarredWindow(P, S * X * W, 1.4, D / 2, 0);
+			}
+		}
+		const double IW = W - 2 * (T + Gallery), ID = D - 2 * (T + Gallery);
+		const struct { double Length, Axis, RoomAxis, Ry; } Sides[] = {
+			{IW, ID / 2, D / 2 - T, 0}, {ID, IW / 2, W / 2 - T, ToRight}, {IW, ID / 2, D / 2 - T, Back}, {ID, IW / 2, W / 2 - T, -ToRight}};
 		for (const auto& S : Sides)
 		{
-			const int32 Bays = FMath::Max(3, FMath::RoundToInt32(S.Length / 4));
-			P.Arches(S.Length + 0.8, 5.2, 0.9, S.Length / Bays * 0.62, 4.2, Bays, Mat::Ablak, S.X, 0, S.Z, S.Ry);
-			P.Arches(S.Length + 0.8, 4.6, 0.9, S.Length / Bays * 0.55, 3.6, Bays, Mat::Ablak, S.X, 5.2, S.Z, S.Ry);
+			// An odd count, so that the gate looks into an arch and not at a pier
+			const int32 Bays = FMath::Max(3, 2 * FMath::FloorToInt32(S.Length / 8) + 1);
+			const double X = -S.Axis * FMath::Sin(S.Ry), Z = -S.Axis * FMath::Cos(S.Ry), Bay = S.Length / Bays;
+			const bool bGate = S.Ry == Back;
+			Arcade(P, S.Length + Arcades, Floor, Arcades, Bay * 0.66, 4.4, Bays, Mat::CutAblak, X, 0, Z, S.Ry, false);
+			Arcade(P, S.Length + Arcades, H - Floor, Arcades, Bay * 0.6, 4.1, Bays, Mat::CutAblak, X, Floor, Z, S.Ry, false);
+			P.Row(SurPart::StoneRail, S.Length - 0.6, X, Floor, Z, S.Ry);
+			P.Piece(SurPart::Cornice, X + Arcades / 2 * FMath::Sin(S.Ry), Floor - 0.26, Z + Arcades / 2 * FMath::Cos(S.Ry), S.Ry, FVector(S.Length - Arcades, 1, 1));
+			P.Piece(SurPart::Cornice, X + Arcades / 2 * FMath::Sin(S.Ry), H - 0.26, Z + Arcades / 2 * FMath::Cos(S.Ry), S.Ry, FVector(S.Length - Arcades, 1, 1));
+			// The rooms' doors under and on the gallery
+			Line(P, SurPart::DoorSmall, Bays, S.Length, -S.RoomAxis, 0, 0, 0, S.Ry, bGate ? 1 : 0);
+			Line(P, SurPart::DoorSmall, Bays, S.Length, -S.RoomAxis, 0, Floor + 0.05, 0, S.Ry, bGate ? 1 : 0);
 		}
-		P.Box(IW - 1, 0.08, ID - 1, Mat::Limestone, 0, 0.06, 0);
-		Basin(P, 2.6, 0.7, 0.5, 0, 0);
+		// The gallery's floor; over the gate's passage it stays open
+		const double Deep = Gallery - Arcades / 2, Across = D / 2 - T - Deep / 2, Side = W / 2 - T - Deep / 2;
+		P.Box(W - 2 * T, 0.28, Deep, Mat::CutLimestone, 0, Floor - 0.24, -Across);
+		for (const int32 S : {-1, 1})
+		{
+			P.Box((W - 2 * T - Gate - 0.4) / 2, 0.28, Deep, Mat::CutLimestone, S * (W / 2 - T + Gate / 2 + 0.2) / 2, Floor - 0.24, Across);
+			P.Box(Deep, 0.28, ID + Arcades, Mat::CutLimestone, S * Side, Floor - 0.24, 0);
+		}
+		CourtRoof(P, W, D, T + Gallery + Arcades / 2, H);
+		P.Box(IW - 1, 0.08, ID - 1, Mat::CutLimestone, 0, 0.06, 0);
+		Basin(P, 2.3, 0.7, 0.5, 0, 0);
+		EightColumns(P, 3.1, 0.18, 3.5, 0, 0);
+		Dome(P, 0, 3.85, 0, 3.2, 0.4, false);
 	}
 
-	/** Domed medrese with a great iwan (Mesudiye, Zinciriye). */
+	/** Single-storey medrese around a court with arcades, a great iwan across from the gate and a domed room beside it (Mesudiye, Zinciriye). */
 	void Medrese(const FSurPlace& P, double W, double D)
 	{
-		constexpr double H = 8;
-		P.Box(W, H, 3, Mat::Basalt, 0, 0, -D / 2 + 1.5);
+		constexpr double H = 8, T = 3, Room = 7;
+		const double IwanW = W * 0.28, IwanBlock = W * 0.45, Rest = (W - IwanBlock) / 2;
 		for (const int32 S : {-1, 1})
 		{
+			P.Box(Rest, H, T, Mat::CutBasalt, S * (W / 2 - Rest / 2), 0, -D / 2 + T / 2);
+			P.Piece(SurPart::WindowTall, S * (W / 2 - Rest / 2), 3.6, -D / 2, Back);
 			// Up to the striped front wall, not through it: two stones in one place flicker
-			P.Box(3, H, D - 3, Mat::Basalt, S * (W / 2 - 1.5), 0, -1.5);
+			P.Box(T, H, D - 2 * T, Mat::CutBasalt, S * (W / 2 - T / 2), 0, 0);
+			Line(P, SurPart::WindowTall, 3, D * 0.8, W / 2, 0, 3.6, 0, S * ToRight);
 		}
-		P.Arches(W, H, 3, 3.6, 5.6, 1, Mat::Ablak, 0, 0, D / 2 - 1.5);
-		P.Arches(W * 0.45, H + 3, 1.2, W * 0.28, H + 0.5, 1, Mat::Ablak, 0, 0, -D / 2 + 3.6);
-		Dome(P, W * 0.32, H, -D / 2 + 6, 3.4, 1.2);
+		Arcade(P, W, H, T, 3.6, 5.6, 1, Mat::CutAblak, 0, 0, D / 2 - T / 2);
+		Plinth(P, W, D, 0, 0, ESide::Rear | ESide::Left | ESide::Right);
+		Cornice(P, W, D, 0, H, 0);
 		for (const int32 S : {-1, 1})
 		{
-			P.Arches(D - 8, 5, 0.8, 2.4, 3.8, FMath::RoundToInt32((D - 8) / 3.4), Mat::Ablak, S * (W / 2 - 4.2), 0, 0, UE_HALF_PI);
+			P.Piece(SurPart::MosqueWindow, S * W * 0.33, 1.3, D / 2);
+			Column(P, 0.25, 3.5, S * 2.7, 0, D / 2 + 0.4);
+			P.Box(0.85, 0.28, 0.85, Mat::CutLimestone, S * 2.7, 3.5, D / 2 + 0.28);
 		}
-		P.Box(W - 7, 0.08, D - 7, Mat::Limestone, 0, 0.06, 0);
+		// The iwan: a room open to the court under one tall arch, its own roof above the others
+		const double IwanZ = -D / 2 + 2.4;
+		P.Box(IwanBlock, H + 3, 0.9, Mat::CutBasalt, 0, 0, -D / 2 + 0.45);
+		Arcade(P, IwanBlock, H + 3, 3, IwanW, H + 0.5, 1, Mat::CutAblak, 0, 0, IwanZ, 0, false);
+		Cornice(P, IwanBlock, 3.9, 0, H + 3, -D / 2 + 1.95);
+		EarthRoof(P, IwanBlock, 3.9, 0, H + 3, -D / 2 + 1.95, false);
+		P.Piece(SurPart::MosqueWindowHigh, 0, 3.4, -D / 2 + 0.9);
+		P.Piece(SurPart::Bench, 0, 0, -D / 2 + 1.5);
+		// The domed room in the corner next to it
+		const double RoomX = W / 2 - Room / 2, RoomZ = -D / 2 + Room / 2;
+		P.Box(Room, H, Room, Mat::CutBasalt, RoomX, 0, RoomZ);
+		Dome(P, RoomX, H + 0.3, RoomZ, 3.1, 1.9);
+		P.Piece(SurPart::DoorSmall, RoomX, 0, RoomZ + Room / 2);
+		// The side arcades; the right one starts at the domed room
+		for (const int32 S : {-1, 1})
+		{
+			const double From = S > 0 ? -D / 2 + Room : -D / 2 + T, To = D / 2 - T, Length = To - From, Mid = (From + To) / 2;
+			const int32 Bays = FMath::RoundToInt32(Length / 3.4);
+			const double X = S * (W / 2 - 4.9);
+			Arcade(P, Length, 5.4, 0.8, 2.4, 4.1, Bays, Mat::CutAblak, X, 0, Mid, -S * ToRight, false);
+			P.Piece(SurPart::Cornice, X - S * 0.4, 5.14, Mid, -S * ToRight, FVector(Length, 1, 1));
+			EarthRoof(P, 2.3, Length, S * (W / 2 - T - 1.15), 5.4, Mid, false);
+			// The students' cells behind them
+			Line(P, SurPart::DoorSmall, Bays, Length, -(W / 2 - T), 0, 0, Mid, -S * ToRight);
+		}
+		for (const int32 S : {-1, 1})
+		{
+			EarthRoof(P, T, D - 2 * T - 0.2, S * (W / 2 - T / 2), H, 0, false);
+		}
+		EarthRoof(P, W, T, 0, H, D / 2 - T / 2, false);
+		EarthRoof(P, Rest, T, -(W / 2 - Rest / 2), H, -D / 2 + T / 2, false);
+		EarthRoof(P, Room, Room, RoomX, H, RoomZ, false);
+		P.Box(W - 7, 0.08, D - 7, Mat::CutLimestone, 0, 0.06, 0);
 	}
 
-	/** Basalt basilica: pitched roof, apses to the east, bell tower. */
-	void Church(const FSurPlace& P, double W, double D, double H, double Tower, int32 Apses, bool bCourt = true)
+	/** A cross of wrought iron, 1.6 m, standing at LY. */
+	void Cross(const FSurPlace& P, double LX, double LY, double LZ)
 	{
-		P.Box(W, H, D, Mat::Basalt, 0, 0, 0);
-		P.Gable(W + 1, W * 0.32, D + 0.8, Mat::DarkBasalt, 0, H, 0);
+		P.Box(0.18, 1.6, 0.18, Mat::Iron, LX, LY, LZ);
+		P.Box(0.9, 0.16, 0.18, Mat::Iron, LX, LY + 1.02, LZ);
+	}
+
+	/** What covers a church's nave. */
+	enum class EChurchRoof : uint8 { Pitched, Flat };
+
+	/** Basalt basilica, apses to the east, with a bell tower and a walled court. A flat-roofed one has an arched porch before its door. */
+	void Church(const FSurPlace& P, double W, double D, double H, double Tower, int32 Apses, bool bCourt = true, EChurchRoof Roof = EChurchRoof::Pitched)
+	{
+		P.Box(W, H, D, Mat::CutBasalt, 0, 0, 0);
+		Plinth(P, W, D, 0, 0, ESide::Left | ESide::Right | ESide::Front);
+		Cornice(P, W, D, 0, H, 0);
+		AllQuoins(P, W, D, 0, 0, H - 0.26);
+		if (Roof == EChurchRoof::Flat)
+		{
+			EarthRoof(P, W, D, 0, H, 0, false);
+		}
+		else
+		{
+			// The stone gable shows a hand's breadth outside the lead
+			P.Gable(W + 1, W * 0.32, D + 0.8, Mat::LeadSheet, 0, H, 0);
+			P.Gable(W - 0.5, W * 0.32 - 0.35, D + 0.9, Mat::CutBasalt, 0, H, 0);
+			P.Piece(SurPart::WindowTall, 0, H + 0.6, D / 2 + 0.45, 0, FVector(0.8, 1, 0.8));
+		}
 		for (int32 I = 0; I < Apses; ++I)
 		{
 			const double X = Apses == 1 ? 0 : -W / 2 + W / Apses * (I + 0.5);
 			const double R = Apses == 1 ? W * 0.3 : W / Apses * 0.42;
-			P.Cyl(R, H * 0.8, Mat::Basalt, X, 0, -D / 2);
-			P.Dome(R, Mat::DarkBasalt, X, H * 0.8, -D / 2);
+			P.Cyl(R, H * 0.8, Mat::CutBasalt, X, 0, -D / 2);
+			P.Cyl(R + 0.14, 0.24, Mat::CutLimestone, X, H * 0.8 - 0.24, -D / 2);
+			P.Piece(SurPart::DomeShell, X, H * 0.8, -D / 2, 0, FVector(R));
+			P.Piece(SurPart::WindowSlit, X, H * 0.35, -D / 2 - R, Back, FVector(1.6, 1, 1.6));
 		}
-		P.Arches(5, 6.4, 0.5, 2.6, 5, 1, Mat::Limestone, 0, 0, D / 2 + 0.2);
+		// The door under its arch, a window on each side
+		constexpr double DoorScale = 1.45;
+		P.Box(3.7, 4.7, 0.16, Mat::CutAblak, 0, 0, D / 2);
+		P.Piece(SurPart::Door, 0, 0, D / 2 + 0.08, 0, FVector(DoorScale, 1, DoorScale));
 		for (const int32 Side : {-1, 1})
 		{
-			P.Arches(D * 0.8, 3.2, 0.2, 1, 2.6, FMath::RoundToInt32(D / 5), Mat::Limestone, Side * (W / 2 + 0.05), H * 0.45, 0, UE_HALF_PI);
+			P.Piece(SurPart::WindowTall, Side * W * 0.3, 1.5, D / 2);
+			P.Piece(SurPart::WindowTall, Side * W * 0.3, H * 0.62, D / 2);
+			Line(P, SurPart::WindowTall, FMath::RoundToInt32(D / 5), D * 0.9, W / 2, 0, H * 0.45, 0, Side * ToRight);
+		}
+		P.Piece(SurPart::WindowTall, 0, H * 0.62, D / 2);
+		if (Roof == EChurchRoof::Flat)
+		{
+			constexpr double Porch = 4.2, PorchH = 6.0;
+			Colonnade(P, W * 0.8, PorchH, 0.6, 5, 3.3, 0.26, Mat::CutAblak, 0, D / 2 + Porch);
+			P.Box(W * 0.8 + 0.3, 0.3, Porch + 0.5, Mat::CutBasalt, 0, PorchH, D / 2 + Porch / 2 + 0.1);
+			P.Row(SurPart::Eave, W * 0.8, 0, PorchH + 0.05, D / 2 + Porch + 0.35);
 		}
 		for (const int32 Side : {-1, 1})
 		{
@@ -707,22 +881,39 @@ namespace
 				break;
 			}
 			// Courtyard wall: a 10 m gap in front of the door, closed at the corners
-			P.Box(W / 2 + 2.5, 3, 1, Mat::Basalt, Side * (W / 4 + 6.25), 0, D / 2 + 9);
-			P.Box(1, 3, 14, Mat::Basalt, Side * (W / 2 + 7), 0, D / 2 + 2);
+			const double Long = W / 2 + 2.5, X = Side * (W / 4 + 6.25), WallX = Side * (W / 2 + 7);
+			P.Box(Long, 3, 1, Mat::CutBasalt, X, 0, D / 2 + 9);
+			P.Row(SurPart::Coping, Long + 0.1, X, 3, D / 2 + 9, 0, 1.25);
+			P.Box(1, 3, 14, Mat::CutBasalt, WallX, 0, D / 2 + 2);
+			P.Row(SurPart::Coping, 13, WallX, 3, D / 2 + 2, UE_HALF_PI, 1.25);
+			Quoins(P, Side * 5, D / 2 + 9.5, -Side, 1, 3);
 		}
 		if (Tower <= 0)
 		{
 			return;
 		}
-		const double TX = W / 2 + 2.6, TZ = D / 2 - 2.6;
-		P.Box(4.6, Tower, 4.6, Mat::Basalt, TX, 0, TZ);
-		for (const FVector2D S : {FVector2D(1, 0), FVector2D(-1, 0), FVector2D(0, 1), FVector2D(0, -1)})
+		// The belfry stands open on all four sides, its bell on a beam
+		constexpr double TW = 4.6, Belfry = 3.8, Pier = 0.8;
+		const double TX = W / 2 + 2.6, TZ = D / 2 - 2.6, Body = Tower - Belfry;
+		P.Box(TW, Body, TW, Mat::CutBasalt, TX, 0, TZ);
+		Plinth(P, TW, TW, TX, TZ);
+		AllQuoins(P, TW, TW, TX, TZ, Body - 0.3);
+		for (const double F : {0.36, 0.68, 1.0})
 		{
-			P.Arches(4.62, 3.4, 0.4, 1.8, 2.8, 1, Mat::Limestone, TX + S.X * 2.3, Tower - 3.6, TZ + S.Y * 2.3, S.X != 0 ? UE_HALF_PI : 0);
+			Around(P, SurPart::Cornice, 0.165, TW, TW, TX, Body * F - 0.26, TZ, ESide::All);
 		}
-		P.Pyramid(3.4 * Diagonal, 3.2, Mat::DarkBasalt, TX, Tower, TZ);
-		P.Box(0.18, 1.6, 0.18, Mat::Iron, TX, Tower + 3.2, TZ);
-		P.Box(0.9, 0.16, 0.18, Mat::Iron, TX, Tower + 4.22, TZ);
+		for (const double Ry : {0.0, ToRight, Back, -ToRight})
+		{
+			P.Piece(SurPart::WindowSlit, TX + FMath::Sin(Ry) * TW / 2, Body * 0.47, TZ + FMath::Cos(Ry) * TW / 2, Ry);
+			P.Piece(SurPart::WindowSlit, TX + FMath::Sin(Ry) * TW / 2, Body * 0.8, TZ + FMath::Cos(Ry) * TW / 2, Ry);
+			const double Out = (TW - Pier) / 2;
+			Arcade(P, TW, Belfry, Pier, 2.0, 3.0, 1, Mat::CutLimestone, TX + FMath::Sin(Ry) * Out, Body, TZ + FMath::Cos(Ry) * Out, Ry, false);
+		}
+		P.Box(TW - Pier, 0.2, 0.2, Mat::Wood, TX, Tower - 0.75, TZ);
+		P.Piece(SurPart::Bell, TX, Tower - 1.75, TZ, 0, FVector(1.1));
+		Cornice(P, TW, TW, TX, Tower, TZ);
+		P.Pyramid(TW + 0.3, 3.2, Mat::LeadSheet, TX, Tower, TZ);
+		Cross(P, TX, Tower + 3.1, TZ);
 	}
 
 	/** Small mosque under a single dome with a front of four arches: walls 14 by 12 around LX, its front towards local +Z. */
@@ -826,25 +1017,176 @@ namespace
 		P.Box(30, 0.08, 18, Mat::CutLimestone, 0, 0.06, -2);
 	}
 
-	/** Traditional house you can visit (the museum houses). */
+	/** The Artuqid palace: a hall on a terrace with a great arch before it, a square tower beside it. Base is the height of the mound under them. */
+	void ArtuqidPalace(const FSurPlace& P, double Base)
+	{
+		constexpr double Terrace = 1.2, HallW = 22, HallH = 10, HallD = 11, HallZ = -1, TowerX = 14.5, TowerZ = -2, TowerW = 5, TowerH = 22;
+		// The mound falls away under the terrace's corners and the tower, so both stand on masonry that goes down to the ground
+		P.Box(26, Terrace + Base, 17, Mat::CutBasalt, 0, -Base, 0);
+		Cornice(P, 26, 17, 0, Terrace, 0);
+		P.Box(25.8, 0.06, 16.8, Mat::CutLimestone, 0, Terrace, 0);
+		P.Box(TowerW, TowerH + Base, TowerW, Mat::CutAblak, TowerX, -Base, TowerZ);
+
+		P.Box(HallW, HallH, HallD, Mat::CutAblak, 0, Terrace, HallZ);
+		const double Top = Terrace + HallH, Front = HallZ + HallD / 2;
+		Cornice(P, HallW, HallD, 0, Top, HallZ);
+		P.Box(HallW, 0.2, HallD, Mat::CutLimestone, 0, Top, HallZ);
+		Battlement(P, HallW, HallD, 0, Top + 0.2, HallZ);
+		for (const double Ry : {ToRight, Back, -ToRight})
+		{
+			const bool bSide = Ry != Back;
+			Line(P, SurPart::WindowTall, bSide ? 3 : 6, (bSide ? HallD : HallW) * 0.92, (bSide ? HallW : HallD) / 2, 0, Terrace + 5.6, HallZ, Ry);
+		}
+		// The front wall with its great arch, a door and two rows of windows behind it
+		constexpr double FrontH = 12, ArchW = 6.5, ArchH = 9.5, FrontZ = 5.2, FrontD = 1.4;
+		Arcade(P, HallW, FrontH, FrontD, ArchW, ArchH, 1, Mat::CutLimestone, 0, Terrace, FrontZ, 0, false);
+		Cornice(P, HallW, FrontD, 0, Terrace + FrontH, FrontZ);
+		for (int32 I = 0; I < 14; ++I)
+		{
+			P.Piece(SurPart::Merlon, (I / 13.0 - 0.5) * (HallW - 0.9), Terrace + FrontH, FrontZ, 0, FVector(0.85, 0.6, 1.0));
+		}
+		P.Piece(SurPart::Door, 0, Terrace, Front, 0, FVector(1.6, 1, 1.6));
+		P.Piece(SurPart::MosqueWindowHigh, 0, Terrace + 6.2, Front);
+		for (const int32 S : {-1, 1})
+		{
+			for (const double X : {5.2, 9.2})
+			{
+				P.Piece(SurPart::MosqueWindow, S * X, Terrace + 1.2, FrontZ + FrontD / 2);
+				P.Piece(SurPart::WindowTall, S * X, Terrace + 6.6, FrontZ + FrontD / 2);
+			}
+			// A thread of gold under the cornice is all the splendour the king shows outside
+			P.Box((HallW - ArchW) / 2 - 1.4, 0.14, 0.08, Mat::Gold, S * (HallW + ArchW + 2.8) / 4, Terrace + FrontH - 0.75, FrontZ + FrontD / 2 + 0.02);
+		}
+		for (const double X : {-8.0, -4.8, 4.8, 8.0})
+		{
+			Column(P, 0.42, 9.6, X, Terrace, 7.2);
+		}
+		P.Box(3.9, 0.45, 1.5, Mat::CutLimestone, -6.4, Terrace + 9.6, 6.95);
+		P.Box(3.9, 0.45, 1.5, Mat::CutLimestone, 6.4, Terrace + 9.6, 6.95);
+		// The upper hall
+		P.Box(15, 4.5, 8, Mat::CutBasalt, 0, Top, -2);
+		AllQuoins(P, 15, 8, 0, -2, 4.24, Top);
+		Cornice(P, 15, 8, 0, Top + 4.5, -2);
+		Battlement(P, 15, 8, 0, Top + 4.5, -2);
+		for (const double Ry : {0.0, ToRight, Back, -ToRight})
+		{
+			const bool bSide = Ry != 0 && Ry != Back;
+			Line(P, SurPart::WindowTall, bSide ? 2 : 4, (bSide ? 8 : 15) * 0.9, (bSide ? 15 : 8) / 2.0, 0, Top + 1.0, -2, Ry);
+		}
+		// The tower
+		for (const double F : {0.3, 0.55, 0.8, 1.0})
+		{
+			Around(P, SurPart::Cornice, 0.165, TowerW, TowerW, TowerX, TowerH * F - 0.26, TowerZ, ESide::All);
+		}
+		for (const double Ry : {0.0, ToRight, Back, -ToRight})
+		{
+			const double X = TowerX + FMath::Sin(Ry) * TowerW / 2, Z = TowerZ + FMath::Cos(Ry) * TowerW / 2;
+			P.Piece(SurPart::WindowSlit, X, TowerH * 0.4, Z, Ry);
+			P.Piece(SurPart::WindowSlit, X, TowerH * 0.65, Z, Ry);
+			P.Piece(SurPart::WindowTall, X, TowerH * 0.83, Z, Ry, FVector(1, 1, 0.9));
+		}
+		Battlement(P, TowerW, TowerW, TowerX, TowerH, TowerZ);
+		P.Pyramid(TowerW - 1.1, 4.5, Mat::LeadSheet, TowerX, TowerH, TowerZ);
+		// The king's braziers
+		for (const double X : {-6.0, 6.0})
+		{
+			Column(P, 0.3, 1.5, X, 0, 11);
+			P.Cyl(0.6, 0.3, Mat::Gold, X, 1.5, 11);
+		}
+	}
+
+	/** Traditional two-storey house around a court, which you can visit (the museum houses). */
 	void Konak(const FSurPlace& P, double W, double D, double H)
 	{
-		P.Box(W, H, 5, Mat::Basalt, 0, 0, -D / 2 + 2.5);
-		P.Box(4.5, H * 0.8, D - 5, Mat::Basalt, -W / 2 + 2.25, 0, 2.5);
-		P.Box(W, 3.6, 0.8, Mat::Basalt, 0, 0, D / 2 - 0.4);
-		P.Arches(W * 0.45, H - 0.5, 0.6, W * 0.26, H - 2.2, 1, Mat::Ablak, W * 0.05, 0, -D / 2 + 5.3);
-		P.Box(W * 0.5, 2.2, 1.4, Mat::LightWood, W * 0.2, H * 0.55, -D / 2 + 5.6);
-		P.Box(W - 6, 0.08, D - 7, Mat::Limestone, 1.5, 0.06, 2);
+		// The rear wing: an iwan open to the court, a room over it, rooms on both sides
+		constexpr double Wing = 5, IwanW = 4.4, IwanH = 5.6, Left = 4.5;
+		const double Court = -D / 2 + Wing, IwanX = W * 0.05, LeftW = W / 2 + IwanX - IwanW / 2, RightW = W - LeftW - IwanW;
+		const double LeftX = -W / 2 + LeftW / 2, RightX = W / 2 - RightW / 2, LeftH = H * 0.8;
+		P.Box(LeftW, H, Wing, Mat::CutBasalt, LeftX, 0, Court - Wing / 2);
+		P.Box(RightW, H, Wing, Mat::CutBasalt, RightX, 0, Court - Wing / 2);
+		P.Box(IwanW, H, 1.2, Mat::CutBasalt, IwanX, 0, -D / 2 + 0.6);
+		P.Box(IwanW, H - IwanH, Wing - 1.8, Mat::CutBasalt, IwanX, IwanH, -D / 2 + 1.2 + (Wing - 1.8) / 2);
+		Arcade(P, IwanW, H, 0.6, IwanW - 0.8, IwanH - 0.4, 1, Mat::CutAblak, IwanX, 0, Court - 0.3, 0, false);
+		P.Piece(SurPart::Bench, IwanX, 0, -D / 2 + 1.75);
+		P.Piece(SurPart::Window, IwanX, 2.3, -D / 2 + 1.2);
+		Plinth(P, W, Wing, 0, Court - Wing / 2, ESide::Rear | ESide::Left | ESide::Right);
+		Cornice(P, W, Wing, 0, H, Court - Wing / 2);
+		AllQuoins(P, W, Wing, 0, Court - Wing / 2, H - 0.26);
+		EarthRoof(P, W, Wing, 0, H, Court - Wing / 2, false);
+		P.Piece(SurPart::BayWindow, RightX, H * 0.52, Court);
+		P.Piece(SurPart::DoorSmall, RightX - 1.1, 0, Court);
+		BarredWindow(P, RightX + 1.1, 0.95, Court, 0);
+		const double Seen = (-W / 2 + Left + IwanX - IwanW / 2) / 2;
+		P.Piece(SurPart::DoorSmall, Seen, 0, Court);
+		P.Piece(SurPart::WindowTall, Seen, H * 0.55, Court);
+		Line(P, SurPart::WindowTall, 4, W * 0.9, D / 2, 0, H * 0.55, 0, Back);
+		P.Piece(SurPart::Chimney, W * 0.36, H + 0.2, -D / 2 + 1.1);
+		P.Piece(SurPart::RoofRoller, -W * 0.2, H + 0.3, Court - Wing / 2);
+
+		// The left wing, lower
+		const double Long = D - Wing, LeftZ = Court + Long / 2;
+		P.Box(Left, LeftH, Long, Mat::CutBasalt, -W / 2 + Left / 2, 0, LeftZ);
+		Cornice(P, Left, Long, -W / 2 + Left / 2, LeftH, LeftZ, ESide::Front | ESide::Left | ESide::Right);
+		Plinth(P, Left, Long, -W / 2 + Left / 2, LeftZ, ESide::Front | ESide::Left);
+		EarthRoof(P, Left, Long - 0.2, -W / 2 + Left / 2, LeftH, LeftZ + 0.1, false);
+		Quoins(P, -W / 2, D / 2, -1, 1, LeftH - 0.26);
+		for (const double Side : {ToRight, -ToRight})
+		{
+			Line(P, SurPart::WindowTall, 3, Long * 0.9, Left / 2, -W / 2 + Left / 2, H * 0.43, LeftZ, Side);
+			Line(P, SurPart::WindowSmall, 3, Long * 0.9, Left / 2, -W / 2 + Left / 2, 1.3, LeftZ, Side);
+		}
+		P.Piece(SurPart::WindowTall, -W / 2 + Left / 2, H * 0.43, D / 2);
+
+		// The court wall; you come in through the gate on the right
+		constexpr double WallH = 3.6, Thick = 0.8;
+		const double FrontX = Left / 2, FrontW = W - Left;
+		P.Box(FrontW, WallH, Thick, Mat::CutBasalt, FrontX, 0, D / 2 - Thick / 2);
+		P.Row(SurPart::Coping, FrontW, FrontX, WallH, D / 2 - Thick / 2, 0, 1.0);
+		P.Piece(SurPart::Door, FrontX, 0, D / 2);
+		Arcade(P, Long - Thick, WallH, Thick, 2.4, 3.0, 1, Mat::CutBasalt, W / 2 - Thick / 2, 0, LeftZ - Thick / 2, UE_HALF_PI);
+		P.Row(SurPart::Coping, Long - Thick - 0.1, W / 2 - Thick / 2, WallH, LeftZ - Thick / 2, UE_HALF_PI, 1.0);
+		Quoins(P, W / 2, D / 2, 1, 1, WallH);
+		P.Box(W - Left - Thick, 0.08, Long - Thick, Mat::CutLimestone, (Left - Thick) / 2, 0.06, LeftZ - Thick / 2);
 		Basin(P, 1.3, 0.6, 0.4, 2, 3);
 	}
 
-	/** Two-storey arcaded Ottoman courthouse. */
+	/** Two-storey arcaded Ottoman courthouse under a tiled roof. */
 	void Adliye(const FSurPlace& P, double W, double D)
 	{
-		P.Box(W, 11, D, Mat::Basalt, 0, 0, 0);
-		P.Arches(W, 5.5, 1, 2.6, 4.4, FMath::RoundToInt32(W / 3.6), Mat::Ablak, 0, 0, D / 2 + 0.45);
-		P.Arches(W, 5.5, 1, 2.2, 3.8, FMath::RoundToInt32(W / 3.6), Mat::Ablak, 0, 5.5, D / 2 + 0.45);
-		P.Gable(D + 2.4, 4, W + 1.2, Mat::Tile, 0, 11, 0, UE_HALF_PI);
+		constexpr double H = 11, Floor = 5.5, Deep = 1.0;
+		const int32 Bays = FMath::RoundToInt32(W / 3.6);
+		const double Front = D / 2 + 0.45;
+		P.Box(W, H, D, Mat::CutBasalt, 0, 0, 0);
+		Arcade(P, W, Floor, Deep, 2.6, 4.4, Bays, Mat::CutAblak, 0, 0, Front, 0, false);
+		Arcade(P, W, H - Floor, Deep, 2.2, 4.2, Bays, Mat::CutAblak, 0, Floor, Front, 0, false);
+		for (int32 I = 0; I < Bays; ++I)
+		{
+			const double X = (I + 0.5) * W / Bays - W / 2;
+			P.Piece(FMath::Abs(X) < W / Bays ? SurPart::Door : SurPart::WindowTall, X, FMath::Abs(X) < W / Bays ? 0 : 1.0, D / 2);
+			P.Piece(SurPart::WindowTall, X, Floor + 1.0, D / 2);
+		}
+		P.Row(SurPart::StoneRail, W - 0.4, 0, Floor + 0.02, Front + 0.2);
+		P.Piece(SurPart::Cornice, 0, Floor - 0.26, Front + Deep / 2, 0, FVector(W, 1, 1));
+		Cornice(P, W, D + Deep, 0, H, Deep / 2 - 0.05);
+		Plinth(P, W, D, 0, 0, ESide::Rear | ESide::Left | ESide::Right);
+		for (const double Ry : {ToRight, Back, -ToRight})
+		{
+			const bool bSide = Ry != Back;
+			for (const double Y : {1.3, Floor + 1.2})
+			{
+				Line(P, SurPart::WindowTall, bSide ? 4 : 8, (bSide ? D : W) * 0.94, (bSide ? W : D) / 2, 0, Y, 0, Ry);
+			}
+		}
+		for (const int32 S : {-1, 1})
+		{
+			Quoins(P, S * W / 2, -D / 2, S, -1, H - 0.26);
+		}
+		P.Gable(D + 2.6, 3.6, W + 1.2, Mat::RoofTile, 0, H, 0.3, UE_HALF_PI);
+		P.Gable(D + 1.6, 3.3, W + 1.3, Mat::CutBasalt, 0, H, 0.3, UE_HALF_PI);
+		for (const int32 S : {-1, 1})
+		{
+			P.Piece(SurPart::Chimney, S * W * 0.3, H + 2.0, -D * 0.2, 0, FVector(1.2, 1.2, 1.3));
+		}
 	}
 }
 
@@ -900,25 +1242,7 @@ void ASurCity::Rebuild()
 	// The Artuqid palace, Dehak's palace, on top of the mound
 	{
 		const FSurPlace S = Place(Spot(TEXT("saray")), 0, Plan.MoundHeight);
-		S.Box(26, 1.2, 17, Mat::DarkBasalt, 0, 0, 0);
-		// The mound falls away under the platform's corners and the tower, so both stand on masonry that goes down to the ground
-		S.Box(26, Plan.MoundHeight, 17, Mat::DarkBasalt, 0, -Plan.MoundHeight, 0);
-		S.Box(5, Plan.MoundHeight, 5, Mat::Ablak, 14.5, -Plan.MoundHeight, -2);
-		S.Box(22, 10, 11, Mat::Ablak, 0, 1.2, -1);
-		S.Arches(22, 12, 1.4, 6.5, 9.5, 1, Mat::Limestone, 0, 1.2, 5.2);
-		S.Box(15, 4.5, 8, Mat::Basalt, 0, 11.2, -2);
-		S.Box(22.6, 0.5, 11.6, Mat::Gold, 0, 11.2, -1);
-		for (const double X : {-8.0, -4.8, 4.8, 8.0})
-		{
-			S.Cyl(0.5, 9, Mat::Limestone, X, 1.2, 7.2);
-			S.Box(1.4, 0.6, 1.4, Mat::Limestone, X, 10.2, 7.2);
-		}
-		S.Box(5, 22, 5, Mat::Ablak, 14.5, 0, -2);
-		S.Pyramid(3.8 * Diagonal, 4.5, Mat::DarkBasalt, 14.5, 22, -2);
-		for (const double X : {-6.0, 6.0})
-		{
-			S.Cyl(0.5, 1.8, Mat::Gold, X, 0, 11);
-		}
+		ArtuqidPalace(S, Plan.MoundHeight);
 	}
 
 	// Hz. Suleyman Mosque: long prayer hall, court, tall square minaret, tomb
@@ -952,7 +1276,7 @@ void ASurCity::Rebuild()
 	Reserve(Spot(TEXT("dortAyakli")) + FVector2D(-4, 0), 16);
 
 	// Churches, apses to the east
-	Church(Place(Spot(TEXT("surpGiragos")), -UE_HALF_PI), 24, 38, 13, 22, 5);
+	Church(Place(Spot(TEXT("surpGiragos")), -UE_HALF_PI), 24, 38, 13, 22, 5, true, EChurchRoof::Flat);
 	Reserve(Spot(TEXT("surpGiragos")), 30);
 	Church(Place(Spot(TEXT("meryemAna")), -UE_HALF_PI), 15, 24, 10, 16, 3);
 	Reserve(Spot(TEXT("meryemAna")), 22);
@@ -1037,9 +1361,9 @@ void ASurCity::Rebuild()
 		};
 		ShopWalls(D, 5.5);
 		// Forge, glowing coals and chimney
-		D.Box(2.4, 1.6, 1.8, Mat::DarkBasalt, -2.4, 0, -2.4);
+		D.Box(2.4, 1.6, 1.8, Mat::CutBasalt, -2.4, 0, -2.4);
 		D.Box(1.6, 0.25, 1.2, Mat::Ember, -2.4, 1.4, -2.3);
-		D.Box(1.1, 6, 1.1, Mat::DarkBasalt, -2.4, 1.6, -2.9);
+		D.Box(1.1, 6, 1.1, Mat::CutBasalt, -2.4, 1.6, -2.9);
 		// Kawa's anvil on its stump
 		const FVector2D Anvil = Spot(TEXT("ors"));
 		Ground.Cyl(0.45, 0.6, Mat::Wood, Anvil.X, 0, Anvil.Y);

@@ -61,6 +61,27 @@ namespace SurPart
 	inline const FName LampPost("LampPost");
 	inline const FName CopperShelf("CopperShelf"); // 3.2 wide, for a shop's back wall
 
+	/** Pieces of the mosques (Araclar/yapi_anitlar.py). The round ones have a radius of one. */
+	inline const FName DomeShell("DomeShell");         // stands on its origin
+	inline const FName DomeDrum("DomeDrum");           // a metre tall, a window in each of its sixteen sides
+	inline const FName Finial("Finial");               // a metre tall
+	inline const FName MinaretFoot("MinaretFoot");     // from a square 2.6 wide to the round shaft in 1.3 m
+	inline const FName MinaretShaft("MinaretShaft");   // eight courses, QuoinHeight tall
+	inline const FName MinaretBalcony("MinaretBalcony"); // its floor one radius up
+	inline const FName MinaretCap("MinaretCap");       // 4.15 tall
+	inline const FName ColumnBase("ColumnBase");       // 1.05 tall
+	inline const FName ColumnCapital("ColumnCapital"); // muqarnas, 1.5 tall
+	inline const FName ColumnLeafCapital("ColumnLeafCapital"); // two rows of leaves, 2.15 tall
+	inline const FName MosqueWindow("MosqueWindow");   // 1.2 by 2.0, barred, 3.3 to the top of its relieving arch
+	inline const FName MosqueWindowHigh("MosqueWindowHigh"); // 1.1 by 2.0, pointed, a pierced stone screen
+	inline const FName WindowSlit("WindowSlit");       // 0.22 by 0.9
+	inline const FName StoneRail("StoneRail");         // a metre along X, 0.95 tall; laid in rows
+	inline const FName Portal("Portal");               // 4.4 by 6.0, standing 0.7 out of the wall, its niche 2.7 wide
+	inline const FName Mihrab("Mihrab");               // 3.7 by 5.5, standing 0.7 out
+	inline const FName Minbar("Minbar");               // 1.2 wide, its foot 4.75 from the wall, standing floor at 2.8
+	inline const FName Ablution("Ablution");           // eight-sided trough with taps, 0.42 tall
+	inline const FName AblutionRoof("AblutionRoof");   // eight-sided, 0.75 tall
+
 	/** Height of one Quoin piece (m): eight courses of the cut basalt. */
 	constexpr double QuoinHeight = 2.055;
 

@@ -131,11 +131,13 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Dağ Kapı, Urfa Kapı, Mardin Kapı, Yeni Kapı | ❓ | Kapıların varlığı UNESCO kaydında geçiyor [1]; adlar ve yönler için kaynak bekleniyor |
 | Artuklu Kemeri, Artuklu Sarayı | ❓ | |
 | Dehak'ın sarayının Artuklu Sarayı'nın yerinde olması | 🎭 | Oyun uyarlaması |
-| Hz. Süleyman (Nasuhiye) Camii, Aziz Giorgis Kilisesi, eski Adliye | ❓ | |
+| Hz. Süleyman (Nasuhiye) Camii | ✅ 🎭 | Kare minare, bazalt duvar, uzun harim [27]; pencere, revak ve türbe ayrıntıları oyun için, bkz. [Camiler](#camiler) |
+| Aziz Giorgis Kilisesi, eski Adliye | ❓ | |
 | Gazi Caddesi, Melik Ahmet / Yenikapı Caddesi, İnönü Caddesi, Dört Yol | ❓ | Sokak planı için OpenStreetMap kullanılacak (#100) |
 | Ulu Cami, Mesudiye ve Zinciriye medreseleri | ❓ | |
 | Hasan Paşa Hanı, Deliller Hanı, Bakırcılar Çarşısı | ❓ | |
-| Dört Ayaklı Minare ve diğer camiler | ❓ | |
+| Behram Paşa Camii | ✅ 🎭 | Tek kubbe, on altı kenarlı kasnak, beş kubbeli son cemaat yeri, siyah beyaz taş [28]; bkz. [Camiler](#camiler) |
+| Dört Ayaklı Minare ve diğer camiler | ❓ | Biçimleri için kaynak bekleniyor |
 | Surp Giragos, Meryem Ana kiliseleri | ❓ | |
 | Dengbêj Evi, Cahit Sıtkı Tarancı Evi, Ziya Gökalp Evi | ❓ | |
 | Keçi Burcu, Evli Beden, Yedi Kardeş | ❓ | |
@@ -217,10 +219,20 @@ The relief panels are blank slabs: no animal is modelled yet. The door leaves ar
 
 ### Ulu Cami
 
-What the game builds and what it rests on: the prayer hall on the south side of the court, much wider than it is deep, with a raised central hall; columns with Corinthian capitals on the east and west court fronts; the square minaret against the hall's south wall; dated inscription bands on the fronts; a fountain in the court (8, 9). The capitals are plain blocks and the inscriptions plain bands: nothing is carved. The hall can be entered: three aisles on stone piers in each wing, the raised central hall with its timber beams (8), and the mihrab and minbar on the qibla wall, whose forms are ours.
+What the game builds and what it rests on: the prayer hall on the south side of the court, much wider than it is deep, with a raised central hall; columns with Corinthian capitals on the east and west court fronts; the square minaret against the hall's south wall; dated inscription bands on the fronts; a fountain in the court (8, 9). The capitals carry two rows of leaves; their exact carving is ours. The inscriptions are plain bands: no writing is invented. The hall can be entered: three aisles on stone piers in each wing, the raised central hall with its timber beams (8), and the mihrab and minbar on the qibla wall, whose forms are ours.
 
 8. Wikipedia, "Great Mosque of Diyarbakır", https://en.wikipedia.org/wiki/Great_Mosque_of_Diyarbak%C4%B1r
 9. Archnet, "Diyarbakır Ulu Camii", https://archnet.org/sites/1927
+
+### Camiler
+
+- **Hz. Süleyman (Nasuhiye) Camii.** Minaredeki kitabelere göre 1155-1160'ta yapıldı. Yapı bazalttır, planı uzun dikdörtgendir; kare minarenin gövdesini silmeler beş bölüme ayırır, silmelerde kitabeler vardır (27). Oyunda da minare karedir ve dört silmeyle beş bölüme ayrılır. Kitabe kuşaklarını **boş bıraktık**, uydurma yazı koymadık.
+- **Behram Paşa Camii.** 1564/65'te başlanıp 1572/73'te bitti. Kare harimi tek kubbe örter; kubbe, her kenarında bir pencere olan on altı kenarlı kasnağa oturur. Ön yüzünde bir sıra siyah bir sıra beyaz taş vardır, son cemaat yeri beş kubbelidir (28). Oyunda bunlar aynen var. Gerçekte son cemaat yeri iki sıralıdır ve ortadaki iki sütun örgülüdür (28); oyunda tek sıradır ve sütunlar düzdür.
+
+Gerçekten ayrıldığımız yerler: minarelerin camiye göre yeri şehir planından gelir, gerçektekiyle aynı değildir. Hz. Süleyman'ın revakı, pencereleri, türbenin kurşun çatısı ve demir parmaklıkları, minarelerin şerefesi ve köşkü, şadırvanların biçimi, taç kapılar ve ahşap minber **oyun için tasarlandı**. Fatih Paşa, Melek Ahmet Paşa, İskender Paşa ve Nebi camileri ile Şeyh Mutahhar Camii'nin ayrıntıları için kaynak bulamadık; aynı parçalarla, genel biçimleriyle yapıldılar.
+
+27. M. T. Özbey, "Hz. Süleyman Camii", KÜRE Ansiklopedi, https://kureansiklopedi.com/tr/detay/hz-suleyman-camii-6f9b8
+28. Wikipedia, "Behram Pasha Mosque", https://en.wikipedia.org/wiki/Behram_Pasha_Mosque
 
 ### Dicle kıyısı
 

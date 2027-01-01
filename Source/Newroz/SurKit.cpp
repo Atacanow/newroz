@@ -36,6 +36,14 @@ namespace
 			SurPart::RoofBed, SurPart::LampPost, SurPart::Fountain, SurPart::CourtWell, SurPart::Tandir, SurPart::Sack};
 		return Pieces.Contains(Part);
 	}
+
+	/** Pieces that make a building's outline: drawn at any distance and always casting a shadow. */
+	bool IsOutline(FName Part)
+	{
+		static const TSet<FName> Pieces = {SurPart::DomeShell, SurPart::DomeDrum, SurPart::MinaretFoot, SurPart::MinaretShaft,
+			SurPart::MinaretBalcony, SurPart::MinaretCap, SurPart::Portal, SurPart::AblutionRoof};
+		return Pieces.Contains(Part);
+	}
 }
 
 FSurKit::FSurKit(AActor* InOwner, const FSurKitSettings& InSettings)
@@ -68,7 +76,7 @@ void FSurKit::Add(FName Part, FName Material, const FTransform& Transform, bool 
 	const FIntPoint Cell(FMath::FloorToInt32(Location.X / Cells), FMath::FloorToInt32(Location.Y / Cells));
 	// Thin in two directions: the middle one of the three sizes decides
 	const bool bFine = bShape ? Size.X + Size.Y + Size.Z - Size.GetMax() - Size.GetMin() <= SurPart::FineBelow : Part == SurPart::WindowBars;
-	const ETier Tier = bFine ? ETier::Fine : !bShape ? (Size.GetMax() > 3.0 ? ETier::Body : ETier::Piece) : Size.GetMax() <= 1.0 ? ETier::Detail : ETier::Body;
+	const ETier Tier = bFine ? ETier::Fine : !bShape ? (Size.GetMax() > 3.0 || IsOutline(Part) ? ETier::Body : ETier::Piece) : Size.GetMax() <= 1.0 ? ETier::Detail : ETier::Body;
 	FInstances& Pool = Pools.FindOrAdd(FPool(Part, Material, Cell, Tier));
 	Pool.All.Add(Transform);
 	if (bSolid && !bFine)
@@ -191,7 +199,7 @@ void FSurKit::Finish()
 			Drawn->SetCullDistances(0, FMath::RoundToInt32(Tier == ETier::Fine ? Settings.FineCullDistance : Settings.DetailCullDistance));
 		}
 		// On a phone every caster is drawn again for each shadow cascade
-		if (bPhone && !IsShape(Part) && !StandsOut(Part))
+		if (bPhone && !IsShape(Part) && !StandsOut(Part) && !IsOutline(Part))
 		{
 			Drawn->SetCastShadow(false);
 		}

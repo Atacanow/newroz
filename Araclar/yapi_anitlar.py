@@ -377,6 +377,17 @@ def tepe_penceresi():
     return m
 
 
+def kafes_pencere():
+    """Duvarı delen pencerenin dış yüzü: alçı petek iki yandan görünür, camı yoktur. Açıklık 1,1 x 2,0; duvar -z yanında."""
+    m = Parca("WindowScreen", 129)
+    en, duz = 1.1, 1.3
+    petek(m, "Tas", en, duz, .115, .032, -.10, -.03, arka=True)
+    sove(m, en / 2, 0, duz, .17, .11, 5, ("Tas", "Bazalt"))
+    kemer_taslari(m, kemer_egrisi(14, en) + (0, duz), .22, 0, .115, ("Bazalt", "Tas"), 11, kilit=True)
+    m.blok("Tas", (-en / 2 - .26, -.13, 0), (en / 2 + .26, 0, .16), .016)
+    return m
+
+
 def mazgal_pencere():
     """Minare gövdesindeki dar ışık deliği: 0,22 x 0,9, kemerli söve."""
     m = Parca("WindowSlit", 125)
@@ -692,7 +703,95 @@ def can():
     return m
 
 
-PARCALAR = (kubbe, kasnak, alem, minare_pabucu, minare_govdesi, serefe, kulah, sutun_kaidesi, mukarnas_baslik, yaprakli_baslik, cami_penceresi, tepe_penceresi, mazgal_pencere,
+def _sisme(m, mal, orta, en, boy, kal, egik=0.0, n=10):
+    """Dolgun yastık: x en, y boy, z kalınlık; kenarı dikişte incelir. egik: üstü duvara yatar."""
+    u, v = np.meshgrid(np.linspace(-1, 1, n + 1), np.linspace(-1, 1, n + 1))
+    for s in (-1, 1):
+        # Köşeler içeri çekilir, yüz ortada kabarır
+        x = u * en / 2 * (1 - .05 * v ** 2)
+        y = v * boy / 2 * (1 - .07 * u ** 2)
+        z = s * kal / 2 * np.sqrt(np.clip((1 - np.abs(u) ** 3) * (1 - np.abs(v) ** 3), 0, 1)) + .006 * np.sin(u * 5 + 1) * np.cos(v * 4) * s
+        P = np.stack([x + orta[0], y + orta[1], z + orta[2] - egik * (y / boy + .5)], -1)
+        N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))
+        N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
+        if N[n // 2, n // 2, 2] * s < 0:
+            N = -N
+        F = []
+        for j in range(n):
+            for i in range(n):
+                a = j * (n + 1) + i
+                F += [(a, a + 1, a + n + 2), (a, a + n + 2, a + n + 1)]
+        if s < 0:
+            F = [(a, c, b) for a, b, c in F]
+        golge = .6 + .4 * np.sqrt(np.clip((1 - u ** 4) * (1 - v ** 4), 0, 1))
+        m.ekle(mal, P.reshape(-1, 3), N.reshape(-1, 3), np.stack([(u + 1) / 2, (1 - v) / 2], -1).reshape(-1, 2), golge.ravel(), F)
+
+
+def divan_yastigi():
+    """Sedirin duvara dayanan yastığı: 0,82 x 0,40; arkası z = 0."""
+    m = Parca("Cushion", 130)
+    _sisme(m, "Kilim", (0, .2, .15), .82, .40, .22, .07)
+    return m
+
+
+def divan():
+    """Duvar boyunca uzanan sedirin bir metresi; yan yana dizilir. Derinlik 0,8, arkası z = 0, minderin üstü 0,42."""
+    m = Parca("DivanSeat", 131)
+    m.blok("Ahsap", (-.5, 0, .03), (.5, .05, .74), .008, damar=(1, 0, 0), alt=False)
+    m.blok("Ahsap", (-.5, .22, 0), (.5, .27, .78), .01, damar=(1, 0, 0))
+    for i in range(4):
+        m.blok("Ahsap", (-.5 + i * .25 + .004, .05, .68), (-.25 + i * .25 - .004, .22, .72), .008, damar=(0, 1, 0))
+    k = [(.02, .28), (.72, .28), (.765, .30), (.78, .34), (.765, .385), (.71, .412), (.4, .425), (.1, .418), (.02, .41)]
+    m.cekme("Kilim", k, -.495, .495, golge=[.5, .5, .75, .95, 1, 1, 1, .9, .7])
+    # Kilim minderi boydan boya örter: dokunun kenarı önden sarkar
+    a = m.agi["Kilim"]
+    a[2] = [np.stack([p[:, 0] + .5, (.80 - p[:, 2] + np.clip(.41 - p[:, 1], 0, 1)) / .92], 1) for p in a[0]]
+    return m
+
+
+def kahve_sinisi():
+    """Çatma ayak üstünde bakır sini, güğüm ve fincanlar. Çap 0,92, yükseklik 0,34."""
+    m = Parca("CoffeeTray", 132)
+    for i in range(6):
+        a = i * TAM / 6
+        b = a + TAM / 2 + .5
+        m.cubuk("Ahsap", (.34 * math.cos(a), 0, .34 * math.sin(a)), (.30 * math.cos(b), .325, .30 * math.sin(b)), .014, 6)
+    m.torna("Bakir", [(0, .322), (.38, .322), (.44, .345), (.46, .37), (.465, .372), (.462, .378), (.445, .36), (.40, .336), (.30, .333), (.29, .336), (.12, .334), (0, .334)], n=32,
+            golge=[.5, .5, .7, .9, 1, 1, .9, .8, 1, 1, 1, 1], yumusak=50)
+    o = (-.10, .334, .06)
+    m.torna("Bakir", [(0, 0), (.062, 0), (.078, .03), (.082, .07), (.066, .115), (.036, .15), (.030, .19), (.044, .215), (.040, .222), (.018, .24), (.008, .25), (.012, .262), (0, .27)], orta=o, n=18,
+            golge=[.5, .6, .9, 1, 1, .85, .8, 1, 1, 1, 1, 1, 1], yumusak=55)
+    yol = [(.07, .06), (.115, .085), (.135, .13), (.15, .175), (.175, .195)]
+    for (x0, y0), (x1, y1) in zip(yol, yol[1:]):
+        m.cubuk("Bakir", (o[0] + x0, o[1] + y0, o[2]), (o[0] + x1, o[1] + y1, o[2]), .011, 7)
+    kulp = [(-.034, .20), (-.085, .195), (-.11, .15), (-.10, .09), (-.07, .055)]
+    for (x0, y0), (x1, y1) in zip(kulp, kulp[1:]):
+        m.cubuk("Bakir", (o[0] + x0, o[1] + y0, o[2]), (o[0] + x1, o[1] + y1, o[2]), .007, 6)
+    for x, z in ((.2, .12), (.16, -.2), (-.22, -.17), (.02, -.06)):
+        m.torna("Comlek", [(0, 0), (.018, 0), (.02, .008), (.033, .03), (.036, .052), (.032, .052), (.026, .02), (0, .012)], orta=(x, .335, z), n=12, golge=[.6, .6, .8, 1, 1, .8, .5, .4], yumusak=55)
+    return m
+
+
+def ceyiz_sandigi():
+    """Demir kuşaklı ahşap sandık, kapağı hafif bombeli. 0,9 x 0,5, yükseklik 0,55; arkası z = 0."""
+    m = Parca("Chest", 133)
+    for x in (-.40, .40):
+        for z in (.05, .45):
+            m.blok("Ahsap", (x - .04, 0, z - .04), (x + .04, .06, z + .04), .008)
+    m.blok("Ahsap", (-.43, .05, .02), (.43, .40, .48), .008, damar=(1, 0, 0))
+    for i in range(3):
+        x = -.285 + i * .285
+        m.dik("Ahsap", x - .125, .10, x + .125, .36, .48, .495, pah=.01, damar=(0, 1, 0))
+    m.cekme("Ahsap", [(.0, .40), (.50, .40), (.505, .43), (.47, .475), (.38, .51), (.25, .525), (.12, .51), (.03, .475), (0, .43)], -.45, .45, golge=[.6, .6, .9, 1, 1, 1, 1, .9, .7])
+    for x in (-.33, .33):
+        m.blok("Demir", (x - .022, .05, .478), (x + .022, .40, .502), .003)
+        m.cekme("Demir", [(.0, .405), (.508, .405), (.512, .434), (.476, .482), (.384, .517), (.25, .532), (.116, .517), (.024, .482), (0, .43)], x - .022, x + .022)
+    m.blok("Demir", (-.05, .30, .493), (.05, .41, .512), .006)
+    m.torna("Demir", [(.022, -.006), (.03, 0), (.022, .006)], orta=(0, .29, .515), n=12)
+    return m
+
+
+PARCALAR = (kubbe, kasnak, alem, minare_pabucu, minare_govdesi, serefe, kulah, sutun_kaidesi, mukarnas_baslik, yaprakli_baslik, cami_penceresi, tepe_penceresi, kafes_pencere, divan_yastigi, divan, kahve_sinisi, ceyiz_sandigi, mazgal_pencere,
             tas_korkuluk, tac_kapi, mihrap, minber, sadirvan, sadirvan_cati, tas_bilezik, mazgal_disi, can, sur_etegi, ok_deligi)
 
 

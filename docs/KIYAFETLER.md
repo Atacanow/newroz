@@ -38,7 +38,29 @@ Diyarbakır ve çevresinden fotoğraf, müze kaydı ya da aile büyüğünün an
 | ![carik_erkek](gorseller/kiyafet/carik_erkek.webp) ![carik_kadin](gorseller/kiyafet/carik_kadin.webp) | **Çarık**<br>`carik_erkek`, `carik_kadin` | ✅ | Tek parça manda derisinden, sırımla bileğe bağlanan ayakkabı; altında desenli yün çorap. Kadın da erkek de giyer. | [1] | Çorabın deseni bizim 🎭 | 3 + 2 |
 | ![yemeni_erkek](gorseller/kiyafet/yemeni_erkek.webp) ![yemeni_kadin](gorseller/kiyafet/yemeni_kadin.webp) | **Yemeni**<br>`yemeni_erkek`, `yemeni_kadin` | ✅ | Üstü deri, tabanı kösele, topuksuz ayakkabı. [5] bu zanaatın yayıldığı yerler arasında Diyarbakır'ı da sayıyor. | [5] |  | 3 + 3 |
 
-Kurmancî adlar (şal û şapik, pûşî, kofî, fîstan) için: [SOZLUK.md](SOZLUK.md). Cemedanî, klaw ve laçik adları görevden alındı, sözlükte henüz yok ❓.
+## Takılar
+
+Takıların renk üçlüsü kumaştan farklı okunur: metalin rengi, kuytuda kararan yeri ve taşı. Küpe ile alın altını yalnız yazmayla takılır; kofînin kendi altınları vardır, laçik de kulağı örter.
+
+| Görsel | Parça | Durum | Ne olduğu | Kaynak | Not | Renk |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![gumus_kemer](gorseller/kiyafet/gumus_kemer.webp) | **Gümüş kemer**<br>`gumus_kemer` | ✅ | Kuşağın yerine takılan, önde göbekli tokası olan gümüş kemer. Kaynak, Bitlis'te şehir merkezinde daha yaygın olduğunu yazıyor. | [1] | Plakaların biçimi, telkâri deseni ve sallantılar bizim 🎭 | 3 |
+| ![gerdanlik](gorseller/kiyafet/gerdanlik.webp) | **Hamail (gümüş gerdanlık)**<br>`gerdanlik` | ✅ | Zincirde yatay duran silindir muska mahfazası, ortasından sarkan üçgen muska ve yaprak biçimli pullar. Silindirin ve üçgenin boyu Diyarbakır Arkeoloji Müzesi'ndeki 20. yüzyıl örneklerine yakındır. | [8] | Silindir ile üçgeni aynı takıda birleştirmek ve taşların yeri bizim 🎭 | 3 |
+| ![kupe](gorseller/kiyafet/kupe.webp) | **Küpe**<br>`kupe` | ❓ | Kabarası, hilali ve pulları olan gümüş küpe. [1] kulak hizasında sarkan gümüş "kulaklık"tan söz ediyor, biçimini göstermiyor. | [1] | Hilal biçimi bizim 🎭 | 3 |
+| ![alin_altini](gorseller/kiyafet/alin_altini.webp) | **Alın altını**<br>`alin_altini` | ✅ | Alna dizilen altınlar. | [1] | Ortadaki taşlı göbek bizim 🎭. Gümüş rengi için kaynağımız yok ❓ | 3 |
+| ![hasir_bilezik](gorseller/kiyafet/hasir_bilezik.webp) | **Diyarbakır hasır bileziği**<br>`hasir_bilezik` | ✅ | İnce altın telden sık örülen bant; üstünde gül biçimli "marka" parçası var. Coğrafi işareti 2023'te tescillendi. | [9] | Belgenin kendisini açamadık, tarifi haberden ve ansiklopediden ❓ | 2 |
+| ![burma_bilezik](gorseller/kiyafet/burma_bilezik.webp) | **Burma bilezik**<br>`burma_bilezik` | ❓ | Sağ bilekte üç ince burma bilezik. [1] nişanlı kızların bilezik taktığını yazıyor, biçimini söylemiyor. | [1] | Biçimi bizim 🎭 | 2 |
+
+## Taşınanlar
+
+| Görsel | Parça | Durum | Ne olduğu | Kaynak | Not | Renk |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![heybe](gorseller/kiyafet/heybe.webp) | **Heybe**<br>`heybe` | ❓ | Omza atılan iki gözlü kilim torba; bir gözü önde, öbürü arkada. Hakkâri'de dokunduğunu yazan bir arşiv kaydı bulduk ama kendisini açamadık. | [10] | Deseni bizim, belirli bir yörenin kilimi değil 🎭 | 4 |
+| ![baston](gorseller/kiyafet/baston.webp) | **Baston**<br>`baston` | ❓ | Kıvrık saplı ahşap baston. Yöreye özgü bir kaynak bulamadık. | — | Biçimi bizim 🎭 | 3 |
+| ![coban_degnegi](gorseller/kiyafet/coban_degnegi.webp) | **Çoban değneği**<br>`coban_degnegi` | ❓ | Başı topuz gibi kalın, tutulan yeri deri sarılı uzun değnek. Yöreye özgü bir kaynak bulamadık. | — | Biçimi bizim 🎭 | 2 |
+| ![tespih](gorseller/kiyafet/tespih.webp) | **Tespih**<br>`tespih` | ❓ | Otuz üç taneli, imameli ve püsküllü tespih. Yöreye özgü bir kaynak bulamadık. | — | Biçimi bizim 🎭 | 4 |
+
+Kurmancî adlar (şal û şapik, pûşî, kofî, fîstan) için: [SOZLUK.md](SOZLUK.md). Cemedanî, klaw ve laçik adları görevden alındı, sözlükte henüz yok ❓. Takıların ve taşınanların Kurmancî adlarını kaynaksız yazmadık.
 
 ## Kaynaklar
 
@@ -49,9 +71,13 @@ Kurmancî adlar (şal û şapik, pûşî, kofî, fîstan) için: [SOZLUK.md](SOZ
 5. Semra Kılıç Karatay, "Kilis İli Yemeni Sanatı", *Sanat Dergisi*, 35, 2020, s. 189-196, [DergiPark](https://dergipark.org.tr/tr/download/article-file/1021008).
 6. Şeyhmus Diken, "Neden gittiler ki", bianet, haber no 133566 (yazı).
 7. Rudaw, [3 Aralık 2023 tarihli haber](https://www.rudaw.net/turkish/culture/03122023) (haber; akademik kaynak değil).
+8. Sahure Yariş, "Diyarbakır Arkeoloji Müzesinde Bulunan Hamailler (Muskalar)", *Akademik İncelemeler Dergisi*, 20(1), 2025, s. 85-107, [DOI](https://doi.org/10.17550/akademikincelemeler.1588696).
+9. Türk Patent ve Marka Kurumu, "Diyarbakır Hasır Bileziği" coğrafi işareti, No 1386, 13.06.2023; [CNN Türk haberi](https://cnnturk.com/turkiye/diyarbakir-hasir-bilezigi-cografi-isaretle-tescillendi) ve [KÜRE Ansiklopedi](https://kureansiklopedi.com/tr/detay/diyarbakir-hasir-bilezigi-5a4f4).
+10. Süleyman Demirel Üniversitesi açık erişim arşivinde Hakkâri'de heybe dokumacılığını ("hurçik") anlatan kayıt, [SDÜ](https://acikerisim.sdu.edu.tr/handle/123456789/101281). Sayfası açılmadı, bilgi arama sonucundan ❓.
 
 ## Oyunda nasıl çalışıyor?
 
 - Her parça halkın iskeletini paylaşan ayrı bir modeldir. Hangi parçanın kime uyduğu, renkler ve ağırlıklar [`Veri/kiyafetler.json`](../Veri/kiyafetler.json)'da; yeni bir renk eklemek için yalnız o dosyaya bir üçlü yazmak yeter.
 - Seçen ve giydiren işlevler `Source/Newroz/Kiyafet.h`'de: `RastgeleTakim` halkın takımını seçer, `Giydir` verilen listeyi giydirir. Oyunda karakter oluşturucu ekranı henüz yok; yapılınca (#88) oyuncunun seçtiği listeyi `Giydir`'e verecek.
-- Modeller ve dokular `Araclar/kiyafet_parcalari.py` ile kurulur, `Araclar/kiyafet_aktar.py` ile Unreal'a aktarılır.
+- Modeller ve dokular `Araclar/kiyafet_parcalari.py` ile kurulur, `Araclar/kiyafet_aktar.py` ile Unreal'a aktarılır. Takılar ve taşınanlar için aynı işi `Araclar/aksesuar_parcalari.py` ve `Araclar/aksesuar_aktar.py` yapar.
+- Elde taşınanları `Source/Newroz/EldekiEsya.h` yönetir: el sapı kavrar, değneğin ucu adım boyunca yerde kalır, tespihin taneleri ipte sallanır. Halay gibi ellerin dolu olduğu hareketlerde eşya görünmez.

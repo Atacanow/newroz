@@ -134,12 +134,16 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Hz. Süleyman (Nasuhiye) Camii | ✅ 🎭 | Kare minare, bazalt duvar, uzun harim [27]; pencere, revak ve türbe ayrıntıları oyun için, bkz. [Camiler](#camiler) |
 | Aziz Giorgis Kilisesi, eski Adliye | ❓ | |
 | Gazi Caddesi, Melik Ahmet / Yenikapı Caddesi, İnönü Caddesi, Dört Yol | ❓ | Sokak planı için OpenStreetMap kullanılacak (#100) |
-| Ulu Cami, Mesudiye ve Zinciriye medreseleri | ❓ | |
-| Hasan Paşa Hanı, Deliller Hanı, Bakırcılar Çarşısı | ❓ | |
+| Ulu Cami, Mesudiye Medresesi | ❓ | |
+| Zinciriye Medresesi | ✅ 🎭 | Tek katlı, açık avlulu, iki eyvanlı, revaklı [31]; bkz. [Han, medrese, kilise ve konaklar](#han-medrese-kilise-ve-konaklar) |
+| Hasan Paşa Hanı | ✅ 🎭 | 1573-1575, iki katlı revaklı avlu, kubbeli şadırvan, siyah beyaz taş [29] |
+| Deliller Hanı, Bakırcılar Çarşısı | ❓ | |
 | Behram Paşa Camii | ✅ 🎭 | Tek kubbe, on altı kenarlı kasnak, beş kubbeli son cemaat yeri, siyah beyaz taş [28]; bkz. [Camiler](#camiler) |
 | Dört Ayaklı Minare ve diğer camiler | ❓ | Biçimleri için kaynak bekleniyor |
-| Surp Giragos, Meryem Ana kiliseleri | ❓ | |
-| Dengbêj Evi, Cahit Sıtkı Tarancı Evi, Ziya Gökalp Evi | ❓ | |
+| Surp Giragos Ermeni Kilisesi | ✅ 🎭 | Düz dam, kemerli revak ve çan kulesi [30]; kulenin biçimi oyun için |
+| Meryem Ana Kilisesi | ❓ | |
+| Cahit Sıtkı Tarancı Evi | ✅ 🎭 | 1733, iki katlı, kare avlulu bazalt ev [32]; oyunda avlunun iki yanında kanat var |
+| Dengbêj Evi, Ziya Gökalp Evi | ❓ | |
 | Keçi Burcu, Evli Beden, Yedi Kardeş | ❓ | |
 | Burçlardaki kartal ve aslan kabartmaları | ❓ 🎭 | Kabartmalar gerçek; oyundakiler stilize çizim |
 | Burçlardaki kitabe kuşakları | 🎭 | Kûfî tarzı süsleme; gerçek yazıtların metni değil |
@@ -233,6 +237,20 @@ Gerçekten ayrıldığımız yerler: minarelerin camiye göre yeri şehir planı
 
 27. M. T. Özbey, "Hz. Süleyman Camii", KÜRE Ansiklopedi, https://kureansiklopedi.com/tr/detay/hz-suleyman-camii-6f9b8
 28. Wikipedia, "Behram Pasha Mosque", https://en.wikipedia.org/wiki/Behram_Pasha_Mosque
+
+### Han, medrese, kilise ve konaklar
+
+- **Hasan Paşa Hanı.** 1573-1575'te yapıldı. Büyük bir avlunun çevresinde iki katlı galeri, arkasında odalar vardır; duvarlar bir sıra açık renkli kireçtaşı, bir sıra koyu bazalttır. Cadde cephesinde kapının iki yanında altışar pencere açılır, avludaki şadırvanın kubbesi sekiz sütuna oturur (29). Oyunda bunlar aynen var. Gerçekte odaların üstü kubbe ya da tonozdur (29), oyunda toprak damdır.
+- **Zinciriye Medresesi.** 1198-1236 arasına tarihlenir. Tek katlı, açık avlulu ve iki eyvanlıdır; avluyu dikdörtgen payelere oturan kemerli revaklar çevirir, ana eyvanın yanındaki oda kubbelidir (31). Oyunda revak avlunun yalnız iki yanındadır. Mesudiye Medresesi'nin planı için kaynak bulamadık, aynı tarifle yapıldı.
+- **Surp Giragos Ermeni Kilisesi.** 1515-1518'den beri bilinir, bugünkü yapı 1883'ten. Düz damını sıra sıra kemerler taşır, önünde kemerli bir revak ve çan kulesi vardır (30). Oyunda dam bu yüzden düzdür.
+- **Cahit Sıtkı Tarancı Evi.** 1733'te bazalttan yapılmış, kare bir avlunun dört yanına dizilen iki katlı bir evdir (32). Oyundaki üç müze evi aynı tariftedir ve avlunun yalnız iki yanında oda vardır.
+
+Çan kulelerinin biçimi, Artuklu Sarayı'nın terası, kulesi ve mazgalları, adliyenin kiremit çatısı, Meryem Ana ve Aziz Giorgis kiliselerinin ayrıntıları ve konakların cumbası **oyun için tasarlandı**, kaynağı yok. Kiliselerde hilalli alem, camilerde haç yoktur.
+
+29. Wikipedia, "Hasan Pasha Han, Diyarbakır", https://en.wikipedia.org/wiki/Hasan_Pasha_Han,_Diyarbak%C4%B1r
+30. Wikipedia, "St. Giragos Armenian Church", https://en.wikipedia.org/wiki/St._Giragos_Armenian_Church
+31. İ. Yıldız, "Diyarbakır Zinciriye Medresesi Üzerine Bazı Düşünceler", *XIX. Uluslararası Ortaçağ ve Türk Dönemi Kazıları ve Sanat Tarihi Araştırmaları Sempozyumu* II, TTK, Ankara 2019, s. 531 vd., https://isamveri.org/pdfdrg/D277725/2019/2019_YILDIZI.pdf
+32. Wikipedia, "Cahit Sıtkı Tarancı Museum", https://en.wikipedia.org/wiki/Cahit_S%C4%B1tk%C4%B1_Taranc%C4%B1_Museum
 
 ### Dicle kıyısı
 

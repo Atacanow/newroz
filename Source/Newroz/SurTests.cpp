@@ -405,7 +405,7 @@ bool FSurPiecesTest::RunTest(const FString&)
 		SurPart::DomeShell, SurPart::DomeDrum, SurPart::Finial, SurPart::MinaretFoot, SurPart::MinaretShaft, SurPart::MinaretBalcony,
 		SurPart::MinaretCap, SurPart::ColumnBase, SurPart::ColumnCapital, SurPart::ColumnLeafCapital, SurPart::MosqueWindow,
 		SurPart::MosqueWindowHigh, SurPart::WindowSlit, SurPart::StoneRail, SurPart::Portal, SurPart::Mihrab, SurPart::Minbar,
-		SurPart::Ablution, SurPart::AblutionRoof};
+		SurPart::Ablution, SurPart::AblutionRoof, SurPart::StoneRing, SurPart::Merlon, SurPart::Bell};
 	for (const FName Piece : Pieces)
 	{
 		const FString Name = Piece.ToString();
@@ -420,7 +420,7 @@ bool FSurPiecesTest::RunTest(const FString&)
 				Slot.MaterialInterface && Slot.MaterialInterface->GetPathName().StartsWith(TEXT("/Game/")));
 		}
 	}
-	for (const TCHAR* Name : {TEXT("CutBasalt"), TEXT("CutLimestone"), TEXT("CutAblak"), TEXT("Render"), TEXT("Earth"), TEXT("YapiSutun"), TEXT("YapiKursun")})
+	for (const TCHAR* Name : {TEXT("CutBasalt"), TEXT("CutLimestone"), TEXT("CutAblak"), TEXT("RoofTile"), TEXT("Render"), TEXT("Earth"), TEXT("YapiSutun"), TEXT("YapiKursun")})
 	{
 		TestNotNull(*FString::Printf(TEXT("the surface %s"), Name),
 			LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/Malzemeler/Yapi/MI_%s.MI_%s"), Name, Name)));

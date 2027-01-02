@@ -13,7 +13,7 @@
  *
  * Uses the surfaces Basalt, DarkBasalt, Limestone, Ablak, Plaster, Roof, Wood, LightWood, Gold,
  * Copper, Iron, Lead, Tile, Ember, Kilim, Lamp, Window, Water, Street and Awning0 to Awning3,
- * and CutBasalt, CutLimestone, CutAblak, Render, Earth, YapiSutun and YapiKursun from Content/Malzemeler/Yapi.
+ * and CutBasalt, CutLimestone, CutAblak, RoofTile, Render, Earth, YapiSutun and YapiKursun from Content/Malzemeler/Yapi.
  */
 UCLASS()
 class NEWROZ_API ASurCity : public AActor
@@ -38,7 +38,7 @@ public:
 
 private:
 	/** Raise this whenever Rebuild() lays anything out differently. */
-	static constexpr int32 Recipe = 2;
+	static constexpr int32 Recipe = 3;
 
 	/** The recipe the components in the map came from. */
 	UPROPERTY()

@@ -104,3 +104,14 @@ UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/kuslar/a
 blender -b --factory-startup --python Araclar/yer_ortusu.py   # Blender 4.5
 UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script=Araclar/yer_ortusu_aktar.py -AllowCommandletRendering
 ```
+
+## Yapı parçaları
+
+`yapi/` klasöründeki pencere, kapı, köşe taşı, kemer, silme, cumba, çeşme, tezgâh ve öteki parçalar bu proje için `Araclar/yapi_parcalari.py` ile, anıtların kubbe, kasnak, minare, sütun, taç kapı, mihrap, minber, şadırvan, havuz bileziği, mazgal dişi, çan, sur eteği ve ok deliği parçaları `Araclar/yapi_anitlar.py` ile üretildi; dışarıdan model kullanılmadı. Dokularının künyesi [Dokular/KAYNAK.md](../Dokular/KAYNAK.md)'de. Yeniden üretmek için:
+
+```bash
+pip install numpy
+python Araclar/yapi_parcalari.py
+python Araclar/yapi_anitlar.py
+UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/yapi_kur.py" -unattended
+```

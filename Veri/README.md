@@ -9,12 +9,14 @@ Bu klasördeki dosyalar Three.js web sürümünün (`web-son-surum` etiketi) kod
 | `senlik.json` | Newroz şenliğindeki yemek tezgâhları |
 | `sonSavas.json` | Altı arkadaşın sözleri, tapınak ve son savaşın yazıları (#167) |
 | `dicleKiyisi.json` | Dicle kıyısı: Fiskaya, değirmen, iskele, pınar modellerinin yeri; dönen çark, basamakların üstündeki görünmez rampa, yüzen sandal ve kelekler, patika ve dere yolları, sesler, ot bitmeyen alanlar. `y` yoksa parça zemine oturur; `yon` ve `yatis` derece |
-| `sinema.json` | Açılış uçuşunun ve jeneriğin kamera yolu ile yazıları |
+| `LISANSLAR.txt` | Oyunla dağıtılan lisanslar ve atıflar. Dışarıdan bir varlık eklenince buraya, jeneriğe (`sinema.json`) ve `Kaynaklar/` altındaki `KAYNAK.md`'ye yazılır |
+| `sinema.json` | Açılış uçuşunun ve jeneriğin kamera yolu ile yazıları; Sîmir'in uçuş rotası ve çekimleri (#16) |
 | `katkida_bulunanlar.json` | Jenerikteki isimler; derlerken `Araclar/katkida_bulunanlar.py` git geçmişinden günceller |
 | `ceviriler.json` | Koddaki metinlerin (`NSLOCTEXT`) Kurmancî ve İngilizce karşılıkları; boş satır oyunda Türkçe görünür. `Araclar/check_translations.py --write` koddan günceller |
 | `hevsel.json` | Hevsel bahçelerinin sınırları, sur dışındaki toprak yollar, ağaç dikilmeyen açıklıklar ve Sîmir'in alçaktan geçtiği hat (#287) |
 | `arazi_1009.r16` | Arazi yükseklik haritası (16 bit RAW, 1009×1009, 2 m aralık, merkez 0,0) |
 | `arazi.json` | Yükseklik haritasının ölçüleri ve Unreal'a aktarma değerleri |
+| `ufuk.r16` | Ufuktaki dağlar: Diyarbakır çevresindeki 95 km'nin gerçek yükseklikleri, 720 yön × 96 uzaklık, metre (16 bit, işaretli). `Araclar/ufuk_verisi.py` üretir. Veri: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (bu bölgede SRTM, ABD Jeoloji Araştırmaları Kurumu) |
 | `isimler.json` | 73 Kurmancî ad (37 kadın, 36 erkek) ve anlamları; karakter oluşturma ve ad önerici (#93) için. Listeyi Bawer hazırladı (#130). |
 | `esyalar.json` | Envanterdeki eşyalar: ad, açıklama, renk (#29) |
 | `yoldaslar.json` | Kawa'nın yanında yürüyen yoldaşlar: ad, kıyafet, işi ve söyledikleri (#168) |

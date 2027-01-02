@@ -226,6 +226,6 @@ Kurallar: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Lisans
 
-Kod: [MIT](LICENSE) © Happy Hacking Space. Dokuların kaynağı: [Kaynaklar/Dokular/KAYNAK.md](Kaynaklar/Dokular/KAYNAK.md)
+Kod: [MIT](LICENSE) © Happy Hacking Space. Dışarıdan alınan her varlığın lisansı ve atfı: [Veri/LISANSLAR.txt](Veri/LISANSLAR.txt); ayrıntılı kaynaklar `Kaynaklar/` altındaki `KAYNAK.md` dosyalarında.
 
 Unreal Engine, Epic Games'in [Unreal Engine EULA](https://www.unrealengine.com/eula)'sı ile kullanılır; motorun kendisi bu repoda yer almaz. Fab, Megascans ya da Marketplace'ten alınan varlıkların çoğu açık kaynak bir repoda yeniden dağıtılamaz: bir varlık eklemeden önce lisansının buna izin verdiğini kontrol et ve kaynağını PR'a yaz.

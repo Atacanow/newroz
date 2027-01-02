@@ -70,6 +70,15 @@ python Araclar/kiyafet_parcalari.py
 UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/kiyafet_aktar.py" -unattended -nosplash -AllowCommandletRendering
 ```
 
+## Halkın yüzleri
+
+`yuz_erkek.glb`, `yuz_kadin.glb` (yüzler ve sakallar) ve `yuz/` altındaki dokular `Araclar/yuz_parcalari.py` ile yukarıdaki halk modellerinin (Quaternius, CC0) başından türetiliyor: biçim, kırışıklık, ten, göz, kaş ve sakal bu proje için üretildi, projenin lisansıyla dağıtılıyor. Gerçek bir kişinin fotoğrafı ya da taraması kullanılmadı.
+
+```bash
+python Araclar/yuz_parcalari.py
+UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/yuz_aktar.py" -unattended -nosplash -AllowCommandletRendering
+```
+
 ## Çarşı hayvanları
 
 | Dosya | Kaynak | Lisans |

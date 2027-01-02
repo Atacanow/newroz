@@ -268,7 +268,7 @@ class Giysiler(Model):
                 sira = np.argsort(-w, 1, kind="stable")[:, :4]
                 guc = np.take_along_axis(w, sira, 1)
                 guc /= guc.sum(1, keepdims=True)
-                n = np.vstack([normaller(p.v, p.f) for p in ps])
+                n = np.vstack([p.n if hasattr(p, "n") else normaller(p.v, p.f) for p in ps])
                 g = np.concatenate([golge(p.v, p.f) for p in ps])
                 renk = np.clip(np.stack([g / 1.12] * 3 + [np.ones_like(g)], 1) * 255 + 0.5, 0, 255).astype(np.uint8)
                 if desen not in malzeme:
@@ -947,6 +947,16 @@ def fistan(m, b):
     m.ekle(v[tut], f.reshape(-1, 3), boyun + 0.012 * (v[tut][:, [1, 2]] - v[tut][:, [1, 2]].mean(0)) / 0.05, w[tut], "Ten")
 
 
+def fistan_cocuk(m, b):
+    """Kız çocuğunun fistanı: aynı kesim, önü düz."""
+    fistan(m, b)
+    for p in m.parcalar:
+        x, y, z = p.v.T
+        on = yumusak(0.0, 0.03, z) * yumusak(0.155, 0.125, np.abs(x)) * yumusak(1.06, 1.16, y)
+        yer = (1.10, 1.20, 1.275, 1.325, 1.375, 1.45)
+        p.v[:, 2] = z * (1 + on * (np.interp(y, yer, (0.086, 0.080, 0.071, 0.064, 0.055, 0.043)) / np.interp(y, yer, (0.090, 0.103, 0.108, 0.101, 0.076, 0.045)) - 1))
+
+
 def kusak_kadin(m, b):
     t, _ = etek_yaricapi(b, 64)
     t.r = cv2.GaussianBlur(np.hstack([t.r[:, :-1]] * 3).astype(np.float32), (0, 0), sigmaX=5, sigmaY=1.0)[:, 120:241].astype(float)
@@ -1164,7 +1174,7 @@ def kofi(m, b):
 def kadin():
     m = Giysiler("halk_kadin.glb")
     b = Beden(m, ("Female_Peasant_Body",), ("Female_Peasant_Arms",), ("Female_Peasant_Legs",), ((0.7, -0.045), (0.95, -0.045), (1.1, -0.020), (1.25, -0.022), (1.40, -0.062), (1.50, -0.070)))
-    for ad, islev in (("fistan", fistan), ("kusak_kadin", kusak_kadin), ("onluk", onluk), ("lacik", lacik), ("yazma", yazma), ("kofi", kofi)):
+    for ad, islev in (("fistan", fistan), ("fistan_cocuk", fistan_cocuk), ("kusak_kadin", kusak_kadin), ("onluk", onluk), ("lacik", lacik), ("yazma", yazma), ("kofi", kofi)):
         m.basla(ad)
         islev(m, b)
     for tur in ("carik", "yemeni"):

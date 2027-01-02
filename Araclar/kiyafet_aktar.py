@@ -197,7 +197,7 @@ for cins, iskelet in (("erkek", "/Game/Karakterler/HalkErkek/halk_erkek/Skeletal
             malzemeler.append(s)
         model.set_editor_property("materials", malzemeler)
         duzenle.regenerate_lod(model, 4)
-        if model.get_name() in ("gomlek", "sapik", "fistan"):
+        if model.get_name() in ("gomlek", "sapik", "fistan", "fistan_cocuk"):
             # Öbür parçalar görünürlük için bunun kutusunu kullanır: başı, ayakları ve adımı da kapsasın
             k = model.get_bounds()
             model.set_editor_property("positive_bounds_extension", unreal.Vector(*(max(0.0, h - o - e) for h, o, e in zip((60, 60, 200), k.origin.to_tuple(), k.box_extent.to_tuple()))))

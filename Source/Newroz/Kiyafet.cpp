@@ -36,8 +36,16 @@ namespace KiyafetIci
 		TArray<FYer> Giyim;
 	};
 
+	struct FKilik
+	{
+		bool bKadin = false;
+		TArray<FKiyafetSecimi> Takim;
+		FYuzSecimi Yuz;
+	};
+
 	struct FKatalog
 	{
+		TMap<FString, FKilik> Kiliklar;
 		FString Klasor;
 		FString AksesuarKlasoru;
 		TMap<FString, FParca> Parcalar;
@@ -92,6 +100,22 @@ namespace KiyafetIci
 			if (O.TryGetObjectField(TEXT("yanIcin"), Yan))
 			{
 				for (const auto& Y : (*Yan)->Values) P.YanIcin.Add(FString(*Y.Key), Y.Value->AsString());
+			}
+		}
+		const TSharedPtr<FJsonObject>* Kisiler = nullptr;
+		if (Veri->TryGetObjectField(TEXT("kisiler"), Kisiler))
+		{
+			for (const auto& Cift : (*Kisiler)->Values)
+			{
+				const FJsonObject& O = *Cift.Value->AsObject();
+				FKilik& Kilik = K.Kiliklar.Add(FString(*Cift.Key));
+				O.TryGetBoolField(TEXT("kadin"), Kilik.bKadin);
+				Kilik.Yuz = Yuz::Oku(*O.GetObjectField(TEXT("yuz")));
+				for (const TSharedPtr<FJsonValue>& G : O.GetArrayField(TEXT("giyim")))
+				{
+					const TArray<TSharedPtr<FJsonValue>>& Ikili = G->AsArray();
+					if (Ikili.Num() == 2) Kilik.Takim.Add({ Ikili[0]->AsString(), int32(Ikili[1]->AsNumber()) });
+				}
 			}
 		}
 		for (int32 c = 0; c < 2; ++c)
@@ -259,6 +283,33 @@ bool Kiyafet::Elde(const FString& Parca)
 {
 	const KiyafetIci::FParca* P = KiyafetIci::Katalog().Parcalar.Find(Parca);
 	return P && P->bElde;
+}
+
+TArray<FString> Kiyafet::Kiliklar()
+{
+	TArray<FString> Adlar;
+	KiyafetIci::Katalog().Kiliklar.GetKeys(Adlar);
+	return Adlar;
+}
+
+TArray<FKiyafetSecimi> Kiyafet::KilikTakimi(const FString& Ad)
+{
+	const KiyafetIci::FKilik* Kilik = KiyafetIci::Katalog().Kiliklar.Find(Ad);
+	return Kilik ? Kilik->Takim : TArray<FKiyafetSecimi>();
+}
+
+bool Kiyafet::KilikGiydir(AActor& Kisi, const FString& Ad)
+{
+	const KiyafetIci::FKilik* Kilik = KiyafetIci::Katalog().Kiliklar.Find(Ad);
+	if (!Kilik || !Giydir(Kisi, Kilik->bKadin, Kilik->Takim, FRandomStream(0), &Kilik->Yuz)) return false;
+	TArray<USkeletalMeshComponent*> Parcalar;
+	Kisi.GetComponents(Parcalar);
+	for (USkeletalMeshComponent* P : Parcalar)
+	{
+		// Modelin sıfırı ayağının altıdır: büyüyünce yere basmayı sürdürür
+		if (!P->LeaderPoseComponent.IsValid() && P->GetSkeletalMeshAsset()) P->SetRelativeScale3D(FVector(Kilik->Yuz.Boy));
+	}
+	return true;
 }
 
 bool Kiyafet::Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Takim, const FRandomStream& Rastgele, const FYuzSecimi* Yuzu)

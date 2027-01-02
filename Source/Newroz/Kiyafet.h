@@ -40,4 +40,16 @@ namespace Kiyafet
 	 * Ana model değiştiği için oynayan hareketi çağıran yeniden başlatır. Yuzu verilirse yüzü de değişir (Yuz::Tak). Giydiremezse dokunmaz, false döner.
 	 */
 	NEWROZ_API bool Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Takim, const FRandomStream& Rastgele, const FYuzSecimi* Yuzu = nullptr);
+
+	/**
+	 * Hikâyede adı olan birinin kılığı: Veri/kiyafetler.json, kisiler (ör. "kawa"). Hazır halk kitini giymiş Kisi'ye kendi kıyafetini,
+	 * yüzünü ve boyunu verir; çarpışma kapsülü değişmez. Kılık ya da bir modeli yoksa dokunmaz, false döner.
+	 */
+	NEWROZ_API bool KilikGiydir(AActor& Kisi, const FString& Ad);
+
+	/** Veri dosyasındaki kılıkların adları. */
+	NEWROZ_API TArray<FString> Kiliklar();
+
+	/** Bir kılığın parçaları; öyle biri yoksa boş. */
+	NEWROZ_API TArray<FKiyafetSecimi> KilikTakimi(const FString& Ad);
 }

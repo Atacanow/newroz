@@ -49,10 +49,9 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	UPROPERTY() TObjectPtr<UStaticMesh> Kup;
-	UPROPERTY() TObjectPtr<UStaticMesh> Silindir;
+	UPROPERTY() TObjectPtr<UStaticMesh> Sap;
+	UPROPERTY() TObjectPtr<UStaticMesh> Bas;
 	UPROPERTY() TObjectPtr<UStaticMesh> Kure;
-	UPROPERTY() TObjectPtr<UMaterialInterface> Boya;
 	UPROPERTY() TObjectPtr<UMaterialInterface> Kor;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Kivilcimlar;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> KorBas;

@@ -54,6 +54,8 @@ namespace SonSavasIci
 	constexpr float JenerigeKadar = 6.f;
 
 	const TCHAR* const Kup = TEXT("/Engine/BasicShapes/Cube.Cube");
+	const TCHAR* const CekicSapi = TEXT("/Game/Karakterler/Aksesuarlar/demirci_cekici_sapi.demirci_cekici_sapi");
+	const TCHAR* const CekicBasi = TEXT("/Game/Karakterler/Aksesuarlar/demirci_cekici_basi.demirci_cekici_basi");
 	const TCHAR* const Silindir = TEXT("/Engine/BasicShapes/Cylinder.Cylinder");
 	const TCHAR* const Kure = TEXT("/Engine/BasicShapes/Sphere.Sphere");
 	const TCHAR* const Koni = TEXT("/Engine/BasicShapes/Cone.Cone");
@@ -106,10 +108,9 @@ ACekic::ACekic()
 	PrimaryActorTick.bCanEverTick = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Kok"));
 	using namespace SonSavasIci;
-	this->Kup = Bul<UStaticMesh>(SonSavasIci::Kup);
-	this->Silindir = Bul<UStaticMesh>(SonSavasIci::Silindir);
+	this->Sap = Bul<UStaticMesh>(CekicSapi);
+	this->Bas = Bul<UStaticMesh>(CekicBasi);
 	this->Kure = Bul<UStaticMesh>(SonSavasIci::Kure);
-	this->Boya = Bul<UMaterialInterface>(SonSavasIci::Boya);
 	this->Kor = Bul<UMaterialInterface>(SonSavasIci::Kor);
 }
 
@@ -118,10 +119,22 @@ void ACekic::BeginPlay()
 	Super::BeginPlay();
 	using namespace SahneParca;
 	using SonSavasIci::Yer;
-	// Sap yukarı uzanır, baş ucunda
-	Parca(*this, RootComponent, Silindir, Boyali(this, Boya, FLinearColor(0.16f, 0.07f, 0.03f)), Yer(FVector(0, 0, 18), FVector(4, 4, 56)), false);
-	Parca(*this, RootComponent, Kup, Boyali(this, Boya, FLinearColor(0.09f, 0.09f, 0.1f)), Yer(FVector(0, 0, 47), FVector(24, 11, 11)), false);
-	KorBas = Parca(*this, RootComponent, Kup, Kor, Yer(FVector(0, 0, 47), FVector(24.6, 11.6, 7)), false);
+	// Sap yukarı uzanır, baş ucunda; tutulan yer modelin sıfırıdır
+	// Renkler M_Kiyafet'in Renk1-3'ü: sap yıpranmış meşe, baş kararmış ve vurdukça parlamış demir
+	auto Takili = [this](UStaticMesh* Model, const FColor (&Renkler)[3])
+	{
+		UStaticMeshComponent* P = Parca(*this, RootComponent, Model, nullptr, FTransform::Identity, false);
+		for (int32 i = 0; i < 3; ++i)
+		{
+			const FLinearColor R(Renkler[i]);
+			P->SetCustomPrimitiveDataVector4(i * 4, FVector4(R.R, R.G, R.B, 1.0));
+		}
+	};
+	Takili(Sap, { FColor(0x7a, 0x54, 0x34), FColor(0x3a, 0x24, 0x16), FColor(0x3a, 0x24, 0x16) });
+	Takili(Bas, { FColor(0x6e, 0x6c, 0x6a), FColor(0x3a, 0x30, 0x2a), FColor(0xb8, 0xb4, 0xae) });
+	// Kor baş demirin hemen üstünde parlar
+	constexpr double Pay = 1.02;
+	KorBas = Parca(*this, RootComponent, Bas, Kor, FTransform(FQuat::Identity, FVector(0, 0, 47.0 * (1.0 - Pay)), FVector(Pay)), false);
 	KorBas->SetVisibility(false);
 	for (int32 i = 0; i < USonSavas::SozSayisi + 1; ++i)
 	{

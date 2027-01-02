@@ -2,9 +2,13 @@
 
 #include "Kiyafet.h"
 
+#include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/Engine.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "KawaCharacter.h"
 #include "Misc/AutomationTest.h"
 #include "ReferenceSkeleton.h"
 
@@ -46,6 +50,45 @@ bool FKiyafetKatalogTest::RunTest(const FString&)
 		TestTrue(Ad + TEXT(": kemikleri halkınkiyle aynı"), Yabanci[0] == 0 || Yabanci[1] == 0);
 		for (const FSkeletalMaterial& M : Model->GetMaterials()) TestNotNull(Ad + TEXT(": malzeme"), M.MaterialInterface.Get());
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKiyafetKilikTest, "Newroz.Kiyafet.Kilik", KiyafetTest::Bayraklar)
+
+bool FKiyafetKilikTest::RunTest(const FString&)
+{
+	TestTrue(TEXT("Kawa'nın kılığı var"), Kiyafet::Kiliklar().Contains(TEXT("kawa")));
+	for (const FString& Ad : Kiyafet::Kiliklar())
+	{
+		for (const FKiyafetSecimi& S : Kiyafet::KilikTakimi(Ad)) TestTrue(Ad + TEXT(": ") + S.Parca + TEXT(" katalogda"), S.Renk >= 0 && S.Renk < Kiyafet::RenkSayisi(S.Parca));
+	}
+
+	UWorld* Dunya = UWorld::CreateWorld(EWorldType::Game, false);
+	GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(Dunya);
+	if (AKawaCharacter* Kawa = Dunya->SpawnActor<AKawaCharacter>())
+	{
+		TSet<FString> Giyilen;
+		TArray<USkeletalMeshComponent*> Bilesenler;
+		Kawa->GetComponents(Bilesenler);
+		for (const USkeletalMeshComponent* B : Bilesenler)
+		{
+			if (!B->GetSkeletalMeshAsset()) continue;
+			Giyilen.Add(B->GetSkeletalMeshAsset()->GetName());
+			TestTrue(TEXT("her parça gövdeyi izler"), B == Kawa->GetMesh() || B->LeaderPoseComponent.Get() == Kawa->GetMesh());
+		}
+		for (const FKiyafetSecimi& S : Kiyafet::KilikTakimi(TEXT("kawa"))) TestTrue(S.Parca + TEXT(" giyildi"), Giyilen.Contains(S.Parca));
+		TestTrue(TEXT("kendi yüzü ve sakalı"), Giyilen.Contains(TEXT("yuz_e_kawa")) && Giyilen.Contains(TEXT("sakal_kawa_gur")));
+		TestFalse(TEXT("hazır kıyafetten ve yüzden iz yok"), Giyilen.Contains(TEXT("Male_Peasant_Body")) || Giyilen.Contains(TEXT("Skin")) || Giyilen.Contains(TEXT("Hair_Buzzed")));
+		// Dövüşün, yürüyüşün ve geri dönüş sahnesinin oynattıkları
+		for (const TCHAR* Klip : { TEXT("Idle_Loop"), TEXT("Walk_Loop"), TEXT("Jog_Fwd_Loop"), TEXT("Sprint_Loop"), TEXT("Jump_Loop"), TEXT("Sword_Attack"), TEXT("Hit_Chest"), TEXT("Roll"), TEXT("Dance_Loop"), TEXT("Death01"), TEXT("Idle_Torch_Loop") })
+		{
+			const UAnimSequence* A = Kawa->Anim(Klip);
+			TestTrue(FString(Klip) + TEXT(" gövdenin iskeletinde"), A && A->GetSkeleton() == Kawa->GetMesh()->GetSkeletalMeshAsset()->GetSkeleton());
+		}
+	}
+	else AddError(TEXT("Kawa doğmadı"));
+	GEngine->DestroyWorldContext(Dunya);
+	Dunya->DestroyWorld(false);
 	return true;
 }
 

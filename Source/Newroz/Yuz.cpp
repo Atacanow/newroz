@@ -34,6 +34,7 @@ namespace YuzIci
 	{
 		FString Klasor;
 		TArray<FLinearColor> Tenler;
+		float TenGucu = 1.f;
 		TArray<TPair<FLinearColor, float>> Irisler;
 		FVector2f Yapi = FVector2f(1.f, 1.f);
 		// Cocuk, Genc, Olgun, Yasli
@@ -72,9 +73,8 @@ namespace YuzIci
 			return L;
 		}
 		L.Klasor = Veri->GetStringField(TEXT("klasor"));
-		double TenGucu = 1.0;
-		Veri->TryGetNumberField(TEXT("tenGucu"), TenGucu);
-		L.Tenler = Renkler(*Veri, TEXT("tenler"), float(TenGucu));
+		Veri->TryGetNumberField(TEXT("tenGucu"), L.TenGucu);
+		L.Tenler = Renkler(*Veri, TEXT("tenler"), L.TenGucu);
 		L.Yapi = Aralik(*Veri, TEXT("yapi"), L.Yapi);
 		const TSharedPtr<FJsonObject>* Irisler = nullptr;
 		if (Veri->TryGetObjectField(TEXT("irisler"), Irisler))
@@ -171,6 +171,37 @@ FYuzSecimi Yuz::Rastgele(bool bKadin, EYas Yas, const FRandomStream& Rastgele)
 	S.Kirli = bKadin ? 0.f : S.Sakal.IsEmpty() || S.Sakal == TEXT("biyik") || S.Sakal == TEXT("pala") ? Arada(K.Kirli, Rastgele) : 1.f;
 	S.Boy = Arada(K.Boy, Rastgele);
 	S.Yapi = S.Yas == EYas::Cocuk ? 1.f : Arada(L.Yapi, Rastgele);
+	return S;
+}
+
+FYuzSecimi Yuz::Oku(const FJsonObject& Kayit)
+{
+	using namespace YuzIci;
+	FYuzSecimi S;
+	auto RenkOku = [&Kayit](const TCHAR* Alan, FLinearColor& R)
+	{
+		FString Onaltilik;
+		if (Kayit.TryGetStringField(Alan, Onaltilik)) R = FLinearColor(FColor::FromHex(Onaltilik));
+	};
+	Kayit.TryGetStringField(TEXT("yuz"), S.Yuz);
+	Kayit.TryGetStringField(TEXT("sakal"), S.Sakal);
+	FString Yas;
+	if (Kayit.TryGetStringField(TEXT("yas"), Yas))
+	{
+		for (int32 y = 0; y < 4; ++y)
+		{
+			if (Yas == YasAdlari[y]) S.Yas = EYas(y + int32(EYas::Cocuk));
+		}
+	}
+	RenkOku(TEXT("ten"), S.Ten);
+	S.Ten *= Liste().TenGucu;
+	RenkOku(TEXT("sac"), S.Sac);
+	S.SakalRengi = S.Sac;
+	RenkOku(TEXT("sakalRengi"), S.SakalRengi);
+	RenkOku(TEXT("iris"), S.Iris);
+	Kayit.TryGetNumberField(TEXT("kirli"), S.Kirli);
+	Kayit.TryGetNumberField(TEXT("boy"), S.Boy);
+	Kayit.TryGetNumberField(TEXT("yapi"), S.Yapi);
 	return S;
 }
 
@@ -275,7 +306,7 @@ bool Yuz::Tak(AActor& Kisi, USkeletalMeshComponent& Govde, bool bKadin, const FY
 		}
 		USkeletalMeshComponent* B = Bos.Pop();
 		Koy(*B, Sakal, Secim.SakalRengi);
-		B->SetCastShadow(Secim.Sakal == TEXT("uzun"));
+		B->SetCastShadow(Secim.Sakal == TEXT("uzun") || Secim.Sakal == TEXT("gur"));
 	}
 	for (USkeletalMeshComponent* B : Bos) B->SetSkeletalMesh(nullptr);
 

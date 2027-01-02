@@ -1,5 +1,5 @@
 {
- "aciklama": "Yöresel kıyafet kataloğu (#90, docs/KIYAFETLER.md). parcalar: her parçanın modeli /Game/Karakterler/Kiyafetler altında; renkler üçlü takımlardır (kumaşın zemini, desenin birinci ve ikinci rengi, sRGB). renkOrtagi: aynı kumaştan dikilen parça, o parçanın renk takımını alır. yanIcin: bu ayakkabıyla giyilince yerine geçen parça. sac: başlığın altından hazır saç görünsün. aksesuar: modeli aksesuarKlasoru altında; takılarda renkler gümüş ya da altın, kuytuda kararan yer ve taş rengidir. yalniz: ancak bunlardan biriyle takılır. elde: giyilmez, elde taşınır. uzak: bu mesafeden (m) sonra çizilmez. takimlar: pay seçilme ağırlığıdır; giyim'de her satır bir yeri anlatır ve parça adlarına ağırlık verir, yok o yerin boş kalma ağırlığıdır; ilk satır iskeleti taşıyan ana parçadır.",
+ "aciklama": "Yöresel kıyafet kataloğu (#90, docs/KIYAFETLER.md). parcalar: her parçanın modeli /Game/Karakterler/Kiyafetler altında; renkler üçlü takımlardır (kumaşın zemini, desenin birinci ve ikinci rengi, sRGB). renkOrtagi: aynı kumaştan dikilen parça, o parçanın renk takımını alır. yanIcin: bu ayakkabıyla giyilince yerine geçen parça. sac: başlığın altından hazır saç görünsün. aksesuar: modeli aksesuarKlasoru altında; takılarda renkler gümüş ya da altın, kuytuda kararan yer ve taş rengidir. yalniz: ancak bunlardan biriyle takılır. elde: giyilmez, elde taşınır. uzak: bu mesafeden (m) sonra çizilmez. kisiler: hikâyede adı olanların kılığı; yuz, yuzler.json'daki modeller ve renklerle kendi yüzü, giyim parça adı ile renk takımının sırası, ilki ana parça. takimlar: pay seçilme ağırlığıdır; giyim'de her satır bir yeri anlatır ve parça adlarına ağırlık verir, yok o yerin boş kalma ağırlığıdır; ilk satır iskeleti taşıyan ana parçadır.",
  "klasor": "/Game/Karakterler/Kiyafetler",
  "aksesuarKlasoru": "/Game/Karakterler/Aksesuarlar",
  "kalan": {
@@ -22,8 +22,20 @@
   "gomlek": {
    "renkler": [["e0d8c4", "e0d8c4", "e0d8c4"], ["c8bca4", "c8bca4", "c8bca4"], ["a8b0b4", "a8b0b4", "a8b0b4"], ["d0c0b0", "d0c0b0", "d0c0b0"]]
   },
+  "gomlek_sivali": {
+   "renkler": [["b8aa90", "b8aa90", "b8aa90"], ["8a8478", "8a8478", "8a8478"], ["6a6a64", "6a6a64", "6a6a64"]]
+  },
+  "kusak_onluk": {
+   "renkler": [["3a1612", "701c16", "a87030"], ["1c1a1a", "c09030", "5a3a22"]]
+  },
+  "deri_onluk": {
+   "renkler": [["5e3d26", "22150e", "22150e"], ["4a3222", "1a110c", "1a110c"], ["7a5232", "3a2416", "3a2416"]]
+  },
+  "deri_bileklik": {
+   "renkler": [["5a3820", "24160e", "24160e"], ["3a2618", "1a110c", "1a110c"]]
+  },
   "yelek": {
-   "renkler": [["3a2a4a", "8a2a30", "c8a050"], ["4a2a20", "2a1814", "c09050"], ["2a3a30", "161e1a", "c0a060"], ["30303a", "18181e", "9a3a34"], ["6a5038", "3a2a1c", "d0b080"]]
+   "renkler": [["3a2a4a", "8a2a30", "c8a050"], ["4a2a20", "2a1814", "c09050"], ["2a3a30", "161e1a", "c0a060"], ["30303a", "18181e", "9a3a34"], ["6a5038", "3a2a1c", "d0b080"], ["2a2018", "15100c", "7a6038"]]
   },
   "kusak_erkek": {
    "renkler": [["1c1a1a", "c09030", "5a3a22"], ["7a2a22", "20201e", "c79a3e"], ["c0b090", "30241c", "8a2a22"], ["2c3a4a", "8a2a28", "c8b890"], ["5a4a30", "2a2018", "a84a28"]]
@@ -134,6 +146,12 @@
    "aksesuar": true,
    "elde": true,
    "renkler": [["5a2a18", "2a1810", "5a2404"], ["2a2420", "1a1614", "1a1210"], ["6a2420", "2a1810", "3a0a08"], ["d8c8a0", "4a3a28", "c8b080"]]
+  }
+ },
+ "kisiler": {
+  "kawa": {
+   "yuz": {"yuz": "yuz_e_kawa", "sakal": "gur", "yas": "olgun", "ten": "d6c0ae", "sac": "1a1410", "sakalRengi": "2a2420", "iris": "4a2812", "kirli": 1, "boy": 1.02, "yapi": 1.05},
+   "giyim": [["gomlek_sivali", 0], ["yelek", 5], ["deri_onluk", 0], ["deri_bileklik", 0], ["kusak_onluk", 0], ["salvar_cizme", 2], ["cizme_erkek", 0], ["pusi", 0]]
   }
  },
  "takimlar": {

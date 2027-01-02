@@ -4,6 +4,7 @@
 #include "Components/ActorComponent.h"
 #include "Yuz.generated.h"
 
+class FJsonObject;
 class USkeletalMeshComponent;
 
 /** Halktan birinin yaşı. Rastgele: oyun başlarken yetişkinlerden biri seçilir; çocuk yalnız açıkça istenir. */
@@ -43,6 +44,9 @@ namespace Yuz
 
 	/** Bu yaşta birinin yüzü ve bedeni. Liste okunamadıysa Yuz boş gelir. */
 	NEWROZ_API FYuzSecimi Rastgele(bool bKadin, EYas Yas, const FRandomStream& Rastgele);
+
+	/** Belli bir kişinin yüzü: alan adları Veri/README.md'de. Yazılmayan alan FYuzSecimi'ndeki gibi kalır. */
+	NEWROZ_API FYuzSecimi Oku(const FJsonObject& Kayit);
 
 	/** Veri/yuzler.json'da adı geçen bütün modeller (yüzler ve sakallar). */
 	NEWROZ_API TArray<FString> Modeller();

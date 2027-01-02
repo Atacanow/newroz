@@ -63,7 +63,7 @@ private:
 
 	void GorevBitti(const FGorevSatiri& Biten);
 	bool YerBul(FTransform& Cikan) const;
-	ASahneKisisi* Koy(const TCHAR* Kit, const FVector& Yer, const FVector& Bak, float Boy);
+	ASahneKisisi* Koy(const TCHAR* Kit, const FVector& Yer, const FVector& Bak, float Boy, const TCHAR* Kilik = TEXT(""));
 	FVector Nokta(double Ileri, double Yan, double Yukari = 0.0) const { return Sahne.TransformPosition(FVector(Ileri, Yan, Yukari)); }
 	void Oyna(float Zaman);
 	void Topla();

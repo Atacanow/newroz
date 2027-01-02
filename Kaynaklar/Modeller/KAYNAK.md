@@ -36,6 +36,18 @@ python Araclar/kol_ekle.py Superhero_Male_FullBody.gltf Kaynaklar/Modeller/kawa.
 
 Unreal'a aktarmak için: `Araclar/karakter_aktar.py`.
 
+## Sîmir
+
+`simir.glb` bu oyun için yapıldı: gövdeyi, kemikleri ve tüyleri `Araclar/simir_modeli.py` kurar, tüylerin rengini ve kabartmasını `Araclar/simir_dokusu.py` çizer. Dışarıdan model, fotoğraf ya da doku kullanılmadı.
+
+```bash
+pip install numpy opencv-python
+python Araclar/simir_dokusu.py
+blender -b --factory-startup -P Araclar/simir_modeli.py   # Blender 4.5
+```
+
+Unreal'a aktarmak için: `Araclar/simir_aktar.py`.
+
 ## Dicle kıyısı
 
 `dicle_kiyisi/` altındaki modeller (Fiskaya, su kemeri, değirmen ve çarkı, iskele, sandal, kelek, pınar, dere taşları) bu proje için `Araclar/dicle_modelleri.py` ile kuruluyor; dışarıdan model yok, projenin lisansıyla dağıtılıyor. Dokuları için: [Kaynaklar/Dokular/KAYNAK.md](../Dokular/KAYNAK.md).
@@ -84,3 +96,14 @@ blender -b -P Araclar/hayat_esyalari.py
 ```
 
 Unreal'a aktarmak için: `Araclar/hayat_aktar.py`.
+
+## Yapı parçaları
+
+`yapi/` klasöründeki pencere, kapı, köşe taşı, kemer, silme, cumba, çeşme, tezgâh ve öteki parçalar bu proje için `Araclar/yapi_parcalari.py` ile, anıtların kubbe, kasnak, minare, sütun, taç kapı, mihrap, minber, şadırvan, havuz bileziği, mazgal dişi, çan, sur eteği ve ok deliği parçaları `Araclar/yapi_anitlar.py` ile üretildi; dışarıdan model kullanılmadı. Dokularının künyesi [Dokular/KAYNAK.md](../Dokular/KAYNAK.md)'de. Yeniden üretmek için:
+
+```bash
+pip install numpy
+python Araclar/yapi_parcalari.py
+python Araclar/yapi_anitlar.py
+UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/yapi_kur.py" -unattended
+```

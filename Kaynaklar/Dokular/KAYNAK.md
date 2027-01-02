@@ -49,3 +49,11 @@ Fabric, ablak stone, wood, kilim and the other textures are generated in code.
 | `T_rock_surface_*` | [rock_surface](https://polyhaven.com/a/rock_surface) | Amal Kumar | Kırdaki bazalt taşları |
 
 `T_BahceYaprak` dışarıdan alınmadı: yaprak, çiçek ve otlar `Araclar/bahce_modelleri.py` içinde modellenip çizildi.
+
+`Araclar/nehir_kur.py` Dicle'nin suyu ve kıyısı (#136) için şunu indirir (`diff` ve `nor`, 1K, CC0):
+
+| Varlık | Poly Haven | Yapan | Ne için |
+| --- | --- | --- | --- |
+| `T_ganges_river_pebbles_*` | [ganges_river_pebbles](https://polyhaven.com/a/ganges_river_pebbles) | Amal Kumar | Kıyının çakılı ve sığ suyun dibi |
+
+`su/su_dalga.png` ve `su/su_kopuk.png` dışarıdan alınmadı: `Araclar/su_dokusu.py` hesaplayıp çizer.

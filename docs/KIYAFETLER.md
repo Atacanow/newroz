@@ -81,3 +81,19 @@ Kurmancî adlar (şal û şapik, pûşî, kofî, fîstan) için: [SOZLUK.md](SOZ
 - Seçen ve giydiren işlevler `Source/Newroz/Kiyafet.h`'de: `RastgeleTakim` halkın takımını seçer, `Giydir` verilen listeyi giydirir. Oyunda karakter oluşturucu ekranı henüz yok; yapılınca (#88) oyuncunun seçtiği listeyi `Giydir`'e verecek.
 - Modeller ve dokular `Araclar/kiyafet_parcalari.py` ile kurulur, `Araclar/kiyafet_aktar.py` ile Unreal'a aktarılır. Takılar ve taşınanlar için aynı işi `Araclar/aksesuar_parcalari.py` ve `Araclar/aksesuar_aktar.py` yapar.
 - Elde taşınanları `Source/Newroz/EldekiEsya.h` yönetir: el sapı kavrar, değneğin ucu adım boyunca yerde kalır, tespihin taneleri ipte sallanır. Halay gibi ellerin dolu olduğu hareketlerde eşya görünmez.
+
+## Yüzler ve yaşlar
+
+Halkın yüzü, yaşı ve boyu da kıyafeti gibi rastgele ama tutarlı seçilir (#94). Belirli bir kişiye ya da fotoğrafa bakılarak yapılmadı; hepsi hazır halk modelinin yüzünden türetildi 🎭.
+
+| Yaş | Yüz | Boy ve duruş | Kıyafet |
+| --- | --- | --- | --- |
+| Çocuk | 1 erkek, 1 kız | Yetişkinin %62-80'i; başı bedenine göre büyük, omuzları dar | Takı takmaz, bir şey taşımaz; kızların fistanı ayrı (`fistan_cocuk`) |
+| Genç | 2 erkek, 2 kadın | %96-105 | |
+| Orta yaşlı | 3 erkek, 2 kadın | %95-104 | |
+| Yaşlı | 2 erkek, 2 kadın | %92-99; sırtı hafif eğik | Erkekler çoğunlukla şal û şapik ve klaw giyer, yarıya yakını bastonludur |
+
+- Erkeklerde tıraşlı, bıyık, pala bıyık, kısa sakal ve uzun sakal var; hangisinin hangi yüze uyduğu, ten, saç ve göz renkleri, yaşların ağırlıkları [`Veri/yuzler.json`](../Veri/yuzler.json)'da.
+- Seçen ve takan işlevler `Source/Newroz/Yuz.h`'de. Haritaya elle konan bir kişinin yaşı `Yas` alanından seçilir; `Rastgele` kalırsa oyun bir yetişkin yaşı verir. Üreticinin koyduğu halkın yedide biri çocuktur (`CocukOrani`).
+- Çocuklar Kawa'ya iş vermez ve yerinde sohbet edenlere katılmaz.
+- Modeller ve dokular `Araclar/yuz_parcalari.py` ile kurulur, `Araclar/yuz_aktar.py` ile Unreal'a aktarılır.

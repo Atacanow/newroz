@@ -38,15 +38,15 @@ Fabric, ablak stone, wood, kilim and the other textures are generated in code.
 | `T_brown_leather_*` | [brown_leather](https://polyhaven.com/a/brown_leather) | Rob Tuytel | Skins under the rafts |
 | `T_hessian_230_*` | [hessian_230](https://polyhaven.com/a/hessian_230) | colormass, Rico Cilliers | Sacks and rope |
 
-`Araclar/yapi_kur.py` imports these for the houses and streets in the same way; it also uses `T_rough_wood_*` and `T_hessian_230_*` from above:
+`Araclar/yapi_kur.py` imports these for the houses, streets and mosques in the same way; it also uses `T_rough_wood_*` and `T_hessian_230_*` from above:
 
 | Assets | Poly Haven asset | Author | Used for |
 | --- | --- | --- | --- |
-| `T_stone_wall_05_*` | [stone_wall_05](https://polyhaven.com/a/stone_wall_05) | Charlotte Baglioni | Cut basalt of the houses |
+| `T_stone_wall_05_*` | [stone_wall_05](https://polyhaven.com/a/stone_wall_05) | Charlotte Baglioni | Cut basalt, and the black and white courses of the mosques |
 | `T_sandstone_blocks_08_*` | [sandstone_blocks_08](https://polyhaven.com/a/sandstone_blocks_08) | Rob Tuytel | Cut limestone |
 | `T_clay_plaster_*` | [clay_plaster](https://polyhaven.com/a/clay_plaster) | Amal Kumar | Lime plaster, clay oven |
 | `T_brown_mud_dry_*` | [brown_mud_dry](https://polyhaven.com/a/brown_mud_dry) | Rob Tuytel | Earth roofs, grain |
-| `T_rock_surface_*` | [rock_surface](https://polyhaven.com/a/rock_surface) | Amal Kumar | Carved stone: quoins, window and door frames, mouldings |
+| `T_rock_surface_*` | [rock_surface](https://polyhaven.com/a/rock_surface) | Amal Kumar | Carved stone: quoins, window and door frames, mouldings; tinted grey for lead roofs |
 
 `T_TerrainMask` is drawn by the script from `Veri/harita.json`: red inside the walls and brighter on the avenues, green in the citadel, blue for the Hevsel gardens.
 

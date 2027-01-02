@@ -35,6 +35,10 @@ DUVARLAR = {
     "Render": ("clay_plaster", (3.1, 3.5, 4.2), 0.45, 2.0, 0.8, 0.5, 0.0),
     "Earth": ("brown_mud_dry", (1.35, 1.5, 1.9), 0.75, 2.6, 1.0, 0.6, 0.0),
 }
+# Ablak: kesme taşın bir sırası siyah, bir sırası beyaz (ak sıranın boyası, bir sıranın metresi)
+SERITLER = {"CutAblak": ("stone_wall_05", (1.25, 1.24, 1.24), 0.35, 2.055, 0.85, 0.6, 2.5, (6.2, 5.9, 5.3), 2.055 / 8)}
+# Kurşun levha: kubbe, külah, çatı
+KURSUN = (1.35, 1.45, 1.62), 0.25
 # Yontulmuş parçalar, dünya eksenli: bazaltın ve kireçtaşının (boya, doygunluk)u; hangisi olduğunu köşe renginin mavisi söyler
 TAS = ((0.50, 0.505, 0.53), 0.35), ((2.75, 2.95, 3.3), 0.6)
 # Kendi dokusunu taşıyan parçalar: doku, boya, mavi köşelerdeki boya, doygunluk, en az pürüz
@@ -257,10 +261,21 @@ def main():
     yuzey = unreal.load_asset(f"{KIT}/M_Surface")
     for ad, ayar in DUVARLAR.items():
         duvar(yuzey, ad, *ayar)
+    for ad, (*ayar, ak, sira) in SERITLER.items():
+        mi = duvar(yuzey, ad, *ayar)
+        mel.set_material_instance_vector_parameter_value(mi, "BandTint", unreal.LinearColor(*ak, 1))
+        for p, d in (("Banding", 1.0), ("BandMeters", sira)):
+            mel.set_material_instance_scalar_parameter_value(mi, p, d)
+        mel.update_material_instance(mi)
+        kutup.save_loaded_asset(mi, only_if_is_dirty=False)
     tas = ana_malzeme("M_YapiTas", True, "rock_surface")
     giyim = ana_malzeme("M_YapiParca", False, "rough_wood")
     (boya, doy), (boya2, doy2) = TAS
     malzemeler = {"Tas": ornek(tas, "YapiTas", (), {"Boya": boya, "Boya2": boya2}, {"Doygunluk": doy, "Doygunluk2": doy2, "PuruzEnAz": 0.65}), "Duz": duz_malzeme()}
+    # Sütun gövdesi perdahlıdır: aynı taş, daha sakin yüzey
+    ornek(tas, "YapiSutun", (), {"Boya": boya2, "Boya2": boya2}, {"Doygunluk": doy2, "Doygunluk2": doy2, "PuruzEnAz": 0.6, "Guc": 0.3})
+    boya, doy = KURSUN
+    malzemeler["Kursun"] = ornek(tas, "YapiKursun", (), {"Boya": boya, "Boya2": boya}, {"Doygunluk": doy, "Doygunluk2": doy, "PuruzEnAz": 0.45, "Guc": 0.35, "Metre": 2.4})
     for ad, (kaynak, boya, boya2, doy, puruz) in GIYDIRME.items():
         malzemeler[ad] = ornek(giyim, f"Yapi{ad}", {"Renk": doku(kaynak, "diff"), "ARM": doku(kaynak, "arm"), "Normal": doku(kaynak, "nor")},
                                {"Boya": boya, "Boya2": boya2 or boya}, {"Doygunluk": doy, "Doygunluk2": doy, "PuruzEnAz": puruz})

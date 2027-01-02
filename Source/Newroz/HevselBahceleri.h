@@ -97,6 +97,8 @@ private:
 
 	/** Avlu ağaçlarının yeri ve boyu; haritadaki top biçimli taçlardan okunur. */
 	TArray<FVector4> AvluAgaclari;
+	/** Köylerin ağaçları: türü; yeri (metre) ve boyu. */
+	TArray<TPair<EBitki, FVector>> KoyAgaclari;
 	TMap<FIntVector, FYuzey> Yuzeyler;
 	TArray<TArray<FTransform>> Dikilen;
 

@@ -402,4 +402,5 @@ def main():
     unreal.log("Yapi: hazir")
 
 
-main()
+if __name__ == "__main__":
+    main()

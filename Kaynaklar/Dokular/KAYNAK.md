@@ -49,6 +49,12 @@ Fabric, ablak stone, wood, kilim and the other textures are generated in code.
 | `T_clay_roof_tiles_02_*` | [clay_roof_tiles_02](https://polyhaven.com/a/clay_roof_tiles_02) | Amal Kumar | Roof of the courthouse |
 | `T_rock_surface_*` | [rock_surface](https://polyhaven.com/a/rock_surface) | Amal Kumar | Carved stone: quoins, window and door frames, mouldings; tinted grey for lead roofs |
 
+`Araclar/koy_kur.py` imports one more for the villages (#105) in the same way; the rest of their materials use the textures above:
+
+| Assets | Poly Haven asset | Author | Used for |
+| --- | --- | --- | --- |
+| `T_broken_wall_*` | [broken_wall](https://polyhaven.com/a/broken_wall) | Rob Tuytel | Rubble walls of the village houses |
+
 `T_TerrainMask` is drawn by the script from `Veri/harita.json`: red inside the walls and brighter on the avenues, green in the citadel, blue for the Hevsel gardens.
 
 `Araclar/bahce_kur.py` Hevsel ve kır (#287) için aynı biçimde şunları indirir (`diff` ve `nor`, 1K, CC0):

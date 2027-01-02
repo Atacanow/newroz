@@ -153,6 +153,9 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Avlulu, eyvanlı bazalt evler | ✅ 🎭 | Avlu, eyvan, bazaltla almaşık kireçtaşı, cumba ve toprak dam [25, 26]; süsleme ayrıntıları oyun için, bkz. [Evler ve sokaklar](#evler-ve-sokaklar) |
 | Kabaltılar | ✅ | Karşılıklı evlerin sokağın üstünde birleşen odaları [25, 26] |
 | On Gözlü Köprü (1065), Gazi Köşkü, Kırklar Dağı | ❓ | Köprünün tarihi için kaynak bekleniyor |
+| Karacadağ'da kara çadırlı göçer obaları | ✅ 🎭 | Karacadağ bugün de yayla: çadırın üstü keçi kılından, yanları hasırdan; her yaylanın kendi kuyusu, taş ağılı (*havşo*), koyunu ve keçisi var [33]. Obaların yeri, çadır sayısı ve martta orada oluşu uyarlama: göçerler yaylaya nisan sonunda çıkıyor |
+| Sur dışındaki üç köy | ❓ 🎭 | Yerleri, planları ve evleri oyun için tasarlandı, belirli köyler değil. Moloz bazalt ve kerpiç duvarlı, toprak damlı köy evi için kaynak bekleniyor |
+| İvesi koyunu | ✅ | Yağlı kuyruklu yerli ırk; başı kahverengi olanı da siyah olanı da var [34] |
 | Şahmaran Kuyusu | 🎭 | Kurgusal |
 | Zerzevan'daki yer altı tapınağı | ✅ 🎭 | Tapınak gerçek, Roma döneminden [5]; oyundaki oda, taş kapıyla gidilmesi ve çekicin orada kutsanması uyarlama |
 | El-Cezerî'nin Fil Saati | ✅ 🎭 | Saat kitapta anlatılır [4]; İçkale'de durması ve modelin ayrıntıları uyarlama |
@@ -289,6 +292,19 @@ Gerçekten ayrıldığımız yerler: sokağa bakan avlu duvarı gerçekte moloz 
 
 25. M. Yıldırım, "Diyarbakır Suriçi Geleneksel Evlerinde Koruma Sorunları ve Çözüm Önerileri", *Tasarım Kuram* 5 (Aralık 2006), s. 87 vd., https://dergipark.org.tr/en/download/article-file/209209
 26. Ş. Ergin Oruç, "Diyarbakır Suriçi bölgesindeki geleneksel konut mimarisinde iklimsel faktörlerin rolü", *DÜMF Mühendislik Dergisi* 8:2 (2017), s. 383-394, https://dergipark.org.tr/en/download/article-file/432209
+
+### Köyler ve obalar
+
+Sur dışındaki yerleşimler (`Veri/koyler.json`) ve dayandığı bilgiler:
+
+- **Çadır.** Üstü keçi kılından dokunur, yanları ince dal ve kamıştan hasırla çevrilir, direkler iplerle gerilir (33). Oyunda çadırın önü açıktır, içinde kilim, yatak yükü ve çuval durur.
+- **Obanın yanındakiler.** Taştan örülmüş, üstü açık eğreti ağıl ve obanın kendi su kuyusu kaynaktan (33). Yayık, ocak ve yalak oyun için eklendi.
+- **Sürü.** Yaylada ortalama 500-600 koyun, 150-200 keçi bulunur (33); oyunda oran aynıdır, sayı çok daha azdır. Koyunlar ivesi: gövdesi ak, başı çoğunlukla kahverengi, kuyruğu yağlı (34).
+- **Köy evleri.** Moloz bazalt ya da kerpiç duvar, hezen ve kamış üstüne toprak dam, damda loğ taşı, duvar dibinde tezek ve odun. Kaynağı henüz yok, oyun için tasarlandı.
+- **Evlerin yerleri.** Köyler ile obalar sur dışındaki yolların yanına, düz yere kuruldu; gerçek bir köyü göstermez.
+
+33. T. Kılıç, "Karacadağ'da Göçebe Hayvancılık ve Göçerler", *Fırat Üniversitesi Sosyal Bilimler Dergisi* 24:2 (2014), s. 1-12, https://dergipark.org.tr/download/article-file/157374
+34. O. Biçer, M. Keskin, S. Gül, Z. Gündüz, N. Z. Oflaz, S. Behrem, "Kahverengi ve siyah başlı İvesi koyunlarının verim özellikleri yönünden karşılaştırılması", *MKÜ Tarım Bilimleri Dergisi* 24:1 (2019), s. 58-61, https://dergipark.org.tr/tr/download/article-file/722826
 
 Notlar:
 

@@ -9,6 +9,7 @@
 #include "EngineUtils.h"
 #include "Firewood.h"
 #include "HAL/IConsoleManager.h"
+#include "Koyler.h"
 #include "Materials/MaterialInterface.h"
 #include "PlanData.h"
 #include "ProceduralMeshComponent.h"
@@ -185,6 +186,34 @@ void UHevselBahceleri::SinirlariKur(const FJsonObject& Bahce)
 		YolGenisligi.Add(Genislik);
 		HatIsaretle(Yasak, Yollar.Last(), Genislik * 0.5 + 1.6);
 		HatIsaretle(Ekili, Yollar.Last(), Genislik * 0.5 - 0.2);
+	}
+	// Köyler ve obalar (#105): yolları burada çizilir; içlerine tarla girmez, evin altında ot bitmez
+	FKoyPlani Koy;
+	Koy.Oku();
+	for (const FKoyPlani::FYerlesim& Yer : Koy.Yerlesimler)
+	{
+		Yollar.Add(Yer.Yol);
+		YolGenisligi.Add(FKoyPlani::YolGenisligi);
+		HatIsaretle(Yasak, Yer.Yol, FKoyPlani::YolGenisligi * 0.5 + 1.6);
+		HatIsaretle(Ekili, Yer.Yol, FKoyPlani::YolGenisligi * 0.5 - 0.2);
+		Isaretle(Yasak, Yer.Merkez, Yer.Yaricap);
+		for (const FKoyPlani::FYer& Ev : Yer.Evler) Isaretle(Ekili, Ev.Metre, FKoyPlani::Kaplar(Ev.Model) - 0.8);
+		for (const FKoyPlani::FAgac& Agac : Yer.Agaclar)
+		{
+			const EBitki Tur = Agac.Tur == TEXT("kavak") ? EBitki::Kavak1 : Agac.Tur == TEXT("meyve") ? EBitki::Meyve1 : EBitki::Dut;
+			KoyAgaclari.Emplace(Tur, FVector(Agac.Metre, Agac.Boy));
+		}
+	}
+	// Otlakta ağaç ve taş olmaz: sürü içinden geçerdi
+	for (const FKoyPlani::FSuru& Suru : Koy.Suruler)
+	{
+		for (int32 I = 0; I < Suru.Duraklar.Num(); ++I)
+		{
+			const FVector2D& A = Suru.Duraklar[I];
+			const FVector2D& B = Suru.Duraklar[(I + 1) % Suru.Duraklar.Num()];
+			const int32 Adim = FMath::Max(1, FMath::CeilToInt32(FVector2D::Distance(A, B) / 8.0));
+			for (int32 K = 0; K < Adim; ++K) Isaretle(Yasak, FMath::Lerp(A, B, double(K) / Adim), Suru.Yaricap + 4.0);
+		}
 	}
 	const TSharedPtr<FJsonObject>* Alcak = nullptr;
 	if (Bahce.TryGetObjectField(TEXT("alcakUcus"), Alcak))
@@ -646,6 +675,12 @@ void UHevselBahceleri::Avlular(FRandomStream& Sans)
 		const FBox Kutu = Mesh->GetBoundingBox();
 		const double En = 460.0 * A.W / FMath::Max(Kutu.GetSize().X, Kutu.GetSize().Y), Boy = 575.0 * A.W / Kutu.Max.Z;
 		Dikilen[int32(Tur)].Add(FTransform(FRotator(0, Sans.FRandRange(0.f, 360.f), 0), FVector(A.X, A.Y, A.Z - 400.0 * A.W), FVector(En, En, Boy)));
+	}
+	// Köylerin ağaçları; açıklık sayıldıkları için Dik onları geri çevirirdi
+	for (const TPair<EBitki, FVector>& Agac : KoyAgaclari)
+	{
+		const FVector2D Metre(Agac.Value);
+		Dikilen[int32(Agac.Key)].Add(FTransform(FRotator(0, Sans.FRandRange(0.f, 360.f), 0), FVector(Metre, Arazi.Yukseklik(Metre)) * 100.0, FVector(Agac.Value.Z)));
 	}
 }
 

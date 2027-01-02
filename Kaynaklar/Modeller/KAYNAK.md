@@ -100,6 +100,25 @@ blender -b --factory-startup -P Araclar/bahce_modelleri.py
 UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script=Araclar/bahce_kur.py -AllowCommandletRendering
 ```
 
+## Köyler ve sürüler
+
+`koy/` klasöründeki evler, ahır, samanlık, tezek ve odun yığını, kuru duvar, yalak, kuyu, kara çadır, yayık ve ocak bu oyun için `Araclar/koy_modelleri.py` ile üretildi; dışarıdan model alınmadı.
+
+`suru/` klasöründeki hayvanlar:
+
+| Dosya | Kaynak | Lisans |
+| --- | --- | --- |
+| `Koyun`, `Koc`, `Kuzu`, `Keci` | [Sheep, Ram, Lamb, Goat](https://vinish.dev/free-3d-models/farm-animals) (dosyaları: [sheep](https://vinish-models.pages.dev/farm-animals/sheep.glb), [ram](https://vinish-models.pages.dev/farm-animals/ram.glb), [lamb](https://vinish-models.pages.dev/farm-animals/lamb.glb), [goat](https://vinish-models.pages.dev/farm-animals/goat.glb)), [vinish.dev](https://vinish.dev/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+Lisansın istediği gibi, özgün modellerde değiştirilenler: `Araclar/suru_modelleri.py` parçaları birleştirip üçgen sayısını üç kademeye indirdi, koyuna ivesinin yağlı kuyruğunu ve kahverengi başını verdi, yünün rengini oyunda boyanabilir yaptı, yürüme, otlama ve bekleme hareketini dokuya (`_hareket.exr`, `_yon.exr`) yazdı.
+
+```bash
+pip install numpy opencv-python
+python Araclar/koy_modelleri.py
+blender -b --factory-startup --python Araclar/suru_modelleri.py -- <indirilen glb'lerin klasörü>
+UnrealEditor-Cmd.exe Newroz.uproject -run=pythonscript -script="Araclar/koy_kur.py" -unattended -AllowCommandletRendering
+```
+
 ## Yapı parçaları
 
 `yapi/` klasöründeki pencere, kapı, köşe taşı, kemer, silme, cumba, çeşme, tezgâh ve öteki parçalar bu proje için `Araclar/yapi_parcalari.py` ile, anıtların kubbe, kasnak, minare, sütun, taç kapı, mihrap, minber, şadırvan, havuz bileziği, mazgal dişi, çan, sur eteği ve ok deliği parçaları `Araclar/yapi_anitlar.py` ile üretildi; dışarıdan model kullanılmadı. Dokularının künyesi [Dokular/KAYNAK.md](../Dokular/KAYNAK.md)'de. Yeniden üretmek için:

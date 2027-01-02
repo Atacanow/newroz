@@ -28,6 +28,7 @@ DESENLER = {
     "Tas": (None, None, 0, {"Astar": 1.0, "Koyu": 1.0, "Yansima": 0.5, "Puruz": 0.14, "NormalGucu": 0.0}),
     "Kilim": ("Kilim", "Kilim", 1, {"Puruz": 0.92}),
     "Ahsap": ("Ahsap", "Ahsap", 1, {"Puruz": 0.52, "Yansima": 0.35, "Koyu": 0.85}),
+    "Demir": ("Demir", "Demir", 1, {**METAL, "Puruz": 0.42}),
 }
 
 ana = unreal.load_asset(f"{KIYAFET}/M_Kiyafet")
@@ -125,7 +126,7 @@ for model in aktar("aksesuar_elde.glb", None):
         continue
     for i, s in enumerate(model.static_materials):
         model.set_material(i, tane if model.get_name() == "tespih_tane" else ornekler[str(s.material_slot_name).replace("Kiyafet_", "")])
-    if model.get_name() in ("baston", "coban_degnegi"):
+    if model.get_name() in ("baston", "coban_degnegi", "demirci_cekici_sapi", "demirci_cekici_basi"):
         azalt = unreal.StaticMeshReductionOptions()
         azalt.set_editor_property("auto_compute_lod_screen_size", False)
         azalt.set_editor_property("reduction_settings", [unreal.StaticMeshReductionSettings(oran, ekran) for oran, ekran in ((1.0, 1.0), (0.4, 0.25), (0.15, 0.10))])

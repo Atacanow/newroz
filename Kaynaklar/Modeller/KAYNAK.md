@@ -12,7 +12,7 @@ Karakter modelleri ve animasyonlar [Quaternius](https://quaternius.com)'a ait ve
 
 | Dosya | İçinde ne var |
 | --- | --- |
-| `kawa.glb` | Kawa: köylü kıyafeti (`man_peasant`), sakal ve 14 animasyon tek dosyada |
+| `kawa.glb` | Kawa'nın ilk hâli: köylü kıyafeti (`man_peasant`), sakal ve 14 animasyon tek dosyada. Kawa artık `halk_erkek.glb` iskeletinde, `kiyafet_erkek.glb` ve `yuz_erkek.glb` içindeki kendi parçalarını giyer |
 | `halk_erkek.glb` | Halk: köylü erkek (`man_peasant`), kısa saç |
 | `halk_kadin.glb` | Halk: köylü kadın (`woman_peasant`), uzun saç |
 | `halk_ranger.glb` | Halk: kapüşonlu ve sakallı yolcu (`man_ranger`) |

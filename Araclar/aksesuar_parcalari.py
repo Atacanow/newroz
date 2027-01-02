@@ -1,7 +1,7 @@
 """
 Takı ve aksesuarları kurar (#91, docs/KIYAFETLER.md):
   aksesuar_erkek.glb, aksesuar_kadin.glb   giyilenler: kıyafet parçaları gibi halkın iskeletine bağlı
-  aksesuar_elde.glb                        elde taşınanlar: baston, çoban değneği, tespihin tanesi, imamesi ve püskülü
+  aksesuar_elde.glb                        elde taşınanlar: baston, çoban değneği, tespihin tanesi, imamesi ve püskülü, demirci çekici
   aksesuar/*.png                           telkari, hasır, kilim ve ahşap dokuları
 
   pip install numpy opencv-python-headless
@@ -22,7 +22,7 @@ from karakter_parcalari import TAU, Yuzey, ag_yumusat, ara, birim, gurultu, isin
 from kiyafet_parcalari import KB, YAKA_K, Giysiler, _maske, _xy, _yumusat, _yuzey_dokusu, bas_boyun_ag, etek_ag, etek_yaricapi, giydir, halka, orgu
 from kol_ekle import glb_yaz
 
-kp.BOY.update({"Telkari": 0.046, "Metal": 0.05, "Hasir": 0.016, "Tas": 0.05, "Kilim": 0.30, "Ahsap": 0.12})
+kp.BOY.update({"Telkari": 0.046, "Metal": 0.05, "Hasir": 0.016, "Tas": 0.05, "Kilim": 0.30, "Ahsap": 0.12, "Demir": 0.14})
 
 
 # ---------------------------------------------------------------- dokular
@@ -117,13 +117,34 @@ def doku_kilim(b=512):
     return _yuzey_dokusu(cv2.GaussianBlur((yuk + 0.25 * gurultu(b, 7, 45, 2)).astype(np.float32), (0, 0), 0.8), 1.3)
 
 
+def _demir(b=512):
+    """Dövme demirin yüzeyi: çekiç izleri, tufal lekeleri, çizikler."""
+    iz = gurultu(b, b / 9, 46, 2)
+    leke = yumusak(0.50, 0.68, gurultu(b, b / 5, 47, 5))
+    e, cizik = np.random.default_rng(48), np.zeros((b, b), np.float32)
+    for _ in range(260):
+        x, y, a, u = e.integers(0, b), e.integers(0, b), e.normal(0.5, 0.5), e.integers(b // 60, b // 10)
+        cv2.line(cizik, (int(x), int(y)), (int(x + np.cos(a) * u), int(y + np.sin(a) * u)), float(e.uniform(0.2, 1)), 1, cv2.LINE_AA)
+    return iz, leke, cizik
+
+
+def desen_demir(b=512):
+    iz, leke, cizik = _demir(b)
+    return _maske(0.25 + 0.5 * iz, leke * 0.85, np.clip(cizik * 0.55 * (1 - leke), 0, 1))
+
+
+def doku_demir(b=512):
+    iz, leke, cizik = _demir(b)
+    return _yuzey_dokusu(cv2.GaussianBlur((iz * 2.4 + 0.25 * leke + 0.10 * gurultu(b, 6, 49, 2) - 0.12 * cizik).astype(np.float32), (0, 0), 0.7), 1.6)
+
+
 def doku_ahsap(b=512):
     d = desen_ahsap(b)
     return _yuzey_dokusu((d[..., 0] - 0.35 * d[..., 1]).astype(np.float32), 1.6)
 
 
-DOKULAR = {"Desen_Telkari": desen_telkari, "Desen_Hasir": desen_hasir, "Desen_Kilim": desen_kilim, "Desen_Ahsap": desen_ahsap,
-           "Yuzey_Telkari": lambda: _yuzey_dokusu(_telkari(), 6.0), "Yuzey_Hasir": lambda: _yuzey_dokusu(_hasir(), 4.0), "Yuzey_Kilim": doku_kilim, "Yuzey_Ahsap": doku_ahsap}
+DOKULAR = {"Desen_Telkari": desen_telkari, "Desen_Hasir": desen_hasir, "Desen_Kilim": desen_kilim, "Desen_Ahsap": desen_ahsap, "Desen_Demir": desen_demir,
+           "Yuzey_Telkari": lambda: _yuzey_dokusu(_telkari(), 6.0), "Yuzey_Hasir": lambda: _yuzey_dokusu(_hasir(), 4.0), "Yuzey_Kilim": doku_kilim, "Yuzey_Ahsap": doku_ahsap, "Yuzey_Demir": doku_demir}
 
 
 def doku():
@@ -713,12 +734,51 @@ def tespih_parcalari(m):
         sert(m, v, f, uv * [1, 30], "Duz", [0])
 
 
+def cekic_basi(m):
+    """Dövme çekiç başı: bir yanı pahlı düz yüz, öbür yanı sapa dik duran ağız; ortası sap deliğine doğru şişkin."""
+    c = np.array([0, 0.47, 0])
+    # Boy, yarı yükseklik, yarı en, köşenin yuvarlaklığı
+    kesit = np.array([(-0.0980, 0.0000, 0.0000, 0.40), (-0.0980, 0.0200, 0.0200, 0.40), (-0.0975, 0.0325, 0.0325, 0.34), (-0.0935, 0.0372, 0.0372, 0.30), (-0.0900, 0.0382, 0.0382, 0.28), (-0.0680, 0.0382, 0.0382, 0.28),
+                      (-0.0640, 0.0366, 0.0366, 0.30), (-0.0440, 0.0300, 0.0300, 0.34), (-0.0270, 0.0330, 0.0370, 0.30), (-0.0200, 0.0350, 0.0410, 0.28), (0.0200, 0.0350, 0.0410, 0.28), (0.0270, 0.0330, 0.0370, 0.30),
+                      (0.0420, 0.0310, 0.0335, 0.30), (0.0620, 0.0240, 0.0345, 0.28), (0.0840, 0.0140, 0.0360, 0.26), (0.0990, 0.0080, 0.0365, 0.30), (0.1040, 0.0045, 0.0350, 0.36), (0.1052, 0.0000, 0.0330, 0.40)])
+    s = np.linspace(0, len(kesit) - 1, 3 * (len(kesit) - 1) + 1)
+    kesit = np.stack([np.interp(s, np.arange(len(kesit)), kesit[:, i]) for i in range(4)], 1)
+    k = 36
+    p = np.stack([np.column_stack([np.full(k + 1, x), np.vstack([q := dortgen(2, 2, r, k), q[:1]])[:, 1] * h, np.vstack([q, q[:1]])[:, 0] * e]) for x, h, e, r in kesit]) + c
+    # Dövülmüş kenarlar tam düz değil
+    r_ = 0.0006 * (np.sin(p[..., 0] * 190 + 2 * np.sin(p[..., 2] * 90)) + np.sin(p[..., 1] * 230 + p[..., 2] * 170))
+    p = p + birim((p - c) * [0, 1, 1]) * r_[..., None] * (np.linalg.norm((p - c) * [0, 1, 1], axis=-1) > 0.005)[..., None]
+    sert(m, p, izgara(*p.shape[:2]), izgara_uv(p, kp.BOY["Demir"]), "Demir", [0])
+    # Sapın ucunda görünen kama
+    v, f, uv = [np.array(q) for q in supur([[0, 0.515, -0.013], [0, 0.515, 0.013]], [0.0042, 0.0042], 4, Y)[:3]]
+    sert(m, v + [0, 0.006, 0], f, uv, "Demir", [0])
+
+
+def cekic_sapi(m):
+    """Ağır demirci çekicinin sapı: tutulan yeri sıfır noktasında, başı ayrı model (cekic_basi)."""
+    y = np.linspace(-0.115, 0.522, 60)
+    hat = np.stack([0.0015 * np.sin(y * 9), y, 0.0012 * np.sin(y * 7 + 1)], 1)
+    en = np.interp(y, [-0.115, -0.108, -0.085, -0.03, 0.06, 0.20, 0.40, 0.44, 0.522], [0.0105, 0.0165, 0.0185, 0.0160, 0.0172, 0.0150, 0.0165, 0.0185, 0.0190])
+    v, f, uv, sr = supur(hat, en, 18, Z)
+    # Sap yassıdır: vuruş yönünde geniş, yanlardan ince
+    v = hat[sr] + (v - hat[sr]) * [1.18, 1, 0.86]
+    sert(m, v, f, uv * [0.8, 1 / kp.BOY["Ahsap"]], "Ahsap", [0])
+    # Elin altında deri sargı
+    q = np.linspace(0, 1, 300)
+    yy, a = -0.075 + 0.150 * q, q * TAU * 19
+    e = np.interp(yy, y, en) + 0.0012
+    v, f, uv, _ = supur(np.stack([np.sin(a) * e * 1.18, yy, np.cos(a) * e * 0.86], 1), 0.0040, 5)
+    sert(m, v, f, uv * [0.3, 5], "Kosele", [0])
+
+
 def elde():
     m = Duran()
     for islev in (baston, coban_degnegi):
         m.basla(islev.__name__)
         islev(m)
     tespih_parcalari(m)
+    m.basla("demirci_cekici_sapi"); cekic_sapi(m)
+    m.basla("demirci_cekici_basi"); cekic_basi(m)
     return m
 
 

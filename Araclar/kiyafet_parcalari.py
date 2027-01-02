@@ -685,8 +685,8 @@ def dik_yaka(m, desen, alt, boy, daral, w, ic, tekrar=None, dudak=0.0):
 YAKA_E = (1.513, 0.020, 0.073, 0.081, -0.048)  # yakanın dibi: y, öne eğim, yarı en, yarı boy, orta z
 
 
-def gomlek(m, b, astar=False):
-    """Yakasız ya da hâkim yakalı iç gömleği. astar: yalnız açık üstün önünde görünen parça."""
+def gomlek(m, b, astar=False, sivali=False):
+    """Yakasız ya da hâkim yakalı iç gömleği. astar: yalnız açık üstün önünde görünen parça; sivali: kolları dirseğe kıvrılmış."""
     desen = "Astar" if astar else "Duz"
     n = 34
     t = b.govde(1.465, 1.00, n, 0.004, 97, en_cok=0.205)
@@ -709,7 +709,10 @@ def gomlek(m, b, astar=False):
         orgu(m, h, desen, boyun_dibi(m, b.ag(h.reshape(-1, 3)), 61, 6))
     else:
         onu_acik(m, b, t, -0.035, desen, YAKA_E, 0.0, alt_ag(b), 97, 0.003)
-        for yan in (1, -1):
+        for yan in (1, -1) if sivali else ():
+            kol(m, b, yan, 0.125, 0.490, desen, 0.008, 0.056, 0.004, 24, 0.0055)
+            kivrik_kol(m, b, yan, desen)
+        for yan in () if sivali else (1, -1):
             kol(m, b, yan, 0.125, 0.712, desen, 0.007, 0.052, 0.012, 32, 0.0045)
             k = b.kol(yan, 0.690, 0.722, 6, 0.010)
             k.r = np.maximum(k.r, 0.043) + 0.0025
@@ -718,6 +721,160 @@ def gomlek(m, b, astar=False):
         d = [np.array(t.yuzeyde(np.array((1.465 - y) / 0.465 * (n - 1)), np.array(0.0), 0.007)[0]) for y in np.linspace(1.44, 1.18, 6)]
         percin(m, d, [Z] * 6, 0.0048, "Kosele", b.ag(np.array(d)))
     dik_yaka(m, desen, YAKA_E, 0.030, 0.007, yaka_ag(m), 0.024, dudak=0.018)
+
+
+def kivrik_kol(m, b, yan, desen):
+    """Dirseğin altına kadar sıvanmış kolun üst üste kıvrılmış kumaşı."""
+    n = 30
+    x = np.linspace(0.447, 0.521, n)
+    t = b.kol(yan, x[0], x[-1], n, 0.010, 61)
+    r = np.maximum(t.r, 0.050)
+    r = cv2.GaussianBlur(np.hstack([r[:, :-1]] * 3).astype(np.float32), (0, 0), 5)[:, 60:121].astype(float)
+    k, a = np.linspace(0, 1, n)[:, None], t.acilar[None]
+    # Üç kat: her kat ele doğru biraz daha dışarıda, kenarı yuvarlak
+    faz = k * 3 + 0.16 * np.sin(a + yan) + 0.07 * np.sin(2 * a + 1)
+    f = faz % 1
+    kat = np.sqrt(np.clip(1 - (2 * f - 1) ** 4, 0, 1))
+    burus = 0.0016 * np.sin(a * 7 + 5 * np.sin(k * 4 + yan)) + 0.0011 * np.sin(a * 13 - k * 9)
+    t.r = r + 0.0015 + 0.0045 * k + 0.0055 * kat + burus * kat
+    # Uçlar kola doğru kapanır
+    t.r = t.r - 0.012 * yumusak(0.07, 0, k) - 0.020 * yumusak(0.95, 1.0, k)
+    p = t.nokta()
+    p[:, -1] = p[:, 0]
+    agiz = t.orta[-1][None, None] + (p[-1:] - t.orta[-1]) * np.array([0.90, 0.72])[:, None, None]
+    agiz[..., 0] -= yan * np.array([0.002, 0.012])[:, None]
+    p = np.concatenate([p, agiz])
+    orgu(m, p, desen, ag_yumusat(b.ag(p.reshape(-1, 3), True), len(p), 61, 6), adim=(1, 1.3))
+
+
+def dikis(m, yerler, yonler, r, malzeme, w):
+    """Derinin üstünde küçük, yassı dikiş izleri."""
+    yonler, t = birim(np.asarray(yonler)), birim(np.gradient(np.asarray(yerler), axis=0))
+    yan = np.cross(yonler, t)
+    v = np.stack([yerler + t * r * 2, yerler + yan * r, yerler - t * r * 2, yerler - yan * r, yerler + yonler * r * 0.7], 1).reshape(-1, 3)
+    f = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]])[None] + np.arange(len(yerler))[:, None, None] * 5
+    m.ekle(v, f.reshape(-1, 3), np.zeros((len(v), 2)), np.repeat(w, 5, 0), malzeme)
+
+
+def onluk_agi(m, b):
+    """Şalvarın ağırlıklarıyla aynı: adımda diz önlüğü iter, içinden çıkmaz."""
+    def ag(v):
+        w, y = m.ag(len(v)), v[:, 1]
+        # Aşağı indikçe iki bacağın ortası daralır: kalkan diz önlüğü de kaldırır
+        en = 0.11 - 0.075 * yumusak(0.82, 0.58, y)
+        bel, uyluk, sol = yumusak(0.98, 1.09, y), yumusak(1.01, 0.74, y), yumusak(-en, en, v[:, 0])
+        w[:, m.k("spine_01")], w[:, m.k("pelvis")] = bel, (1 - bel) * (1 - uyluk)
+        w[:, m.k("thigh_l")], w[:, m.k("thigh_r")] = (1 - bel) * uyluk * sol, (1 - bel) * uyluk * (1 - sol)
+        g = yumusak(1.03, 1.14, y)[:, None]
+        return w * (1 - g) + b.ag(v) * g
+    return ag
+
+
+def deri_onluk(m, b):
+    """Demircinin göğüsten dize inen deri önlüğü: kuşağın altından geçer, askısı omuzdan aşıp sırtta çaprazlanır."""
+    ust, alt, n, k = 1.345, 0.455, 62, 49
+    ys = np.linspace(ust, alt, n)
+    t = b.govde(ust, alt, n, 0.022, 121)
+    g = np.hstack([t.r[:, :-1]] * 3).astype(np.float32)
+    t.r = cv2.GaussianBlur(g, (0, 0), sigmaX=6, sigmaY=3.0)[:, 120:241].astype(float)
+    # Belde kuşak sıkar, altında şalvarın bolluğunu aşar
+    t.r = np.maximum(t.r, ara([(0.455, 0.246), (0.66, 0.247), (0.80, 0.232), (0.92, 0.212), (0.98, 0.194), (1.06, 0.157), (1.16, 0.150), (1.345, 0.128)], ys)[:, None] * (0.86 + 0.14 * np.abs(np.sin(t.acilar))[None]))
+    # Kuşağın hemen altında şalvarın bel büzgüsü öne çıkar
+    t.r += 0.019 * (np.exp(-((ys - 0.940) / 0.040) ** 2)[:, None] * np.exp(-((t.acilar - 0.16) / 0.46) ** 2)[None])
+    # Göğüste yeleğin işlemeli kenarının üstünde durur
+    t.r += 0.004 * yumusak(1.125, 1.160, ys)[:, None] + 0.007 * yumusak(1.24, 1.32, ys)[:, None] * yumusak(0.25, 0.50, np.abs(t.acilar))[None]
+    yari = ara([(0.455, 0.90), (0.80, 1.00), (0.97, 1.12), (1.06, 1.12), (1.13, 0.96), (1.20, 0.80), (1.345, 0.70)], ys)[:, None]
+    u = np.linspace(-1, 1, k)[None]
+    asagi = yumusak(0.98, 0.60, ys)[:, None]
+    dalga = asagi * (0.0060 * np.sin(u * 6.2 + 0.7) + 0.0035 * np.sin(u * 11 - 1 + ys[:, None] * 4)) + 0.0020 * np.sin(u * 5 + ys[:, None] * 31) * yumusak(1.15, 1.06, ys)[:, None] * (1 - asagi)
+    s = np.arange(n)[:, None] * np.ones((1, k))
+    p, _ = t.yuzeyde(s, u * yari, dalga)
+    # Göğüste üst kenar ortada biraz düşük, etekte köşeler yuvarlak
+    p[..., 1] += -0.012 * (1 - u ** 2) * yumusak(1.25, 1.345, ys)[:, None] + 0.030 * np.abs(u) ** 6 * yumusak(0.56, 0.455, ys)[:, None]
+    ag = onluk_agi(m, b)
+    w = ag_yumusat(ag(p.reshape(-1, 3)), n, k, 3, False)
+    orgu(m, p, "Deri", w, 0.0045, adim=(1.25, 1.2))
+    # Kenara dikilmiş ince şerit: etek boyu, iki yan, göğüs
+    yz = Yuzey(p, np.linspace(0, 1, k) * TAU)
+    ic = lambda s_, a_: np.array(yz.yuzeyde(s_, a_, 0.0012)[0])
+    kenar = lambda q: ag_yumusat(ag(q.reshape(-1, 3)), q.shape[0], q.shape[1], 2, False)
+    for a0, a1 in ((0.006, 0.040), (0.994, 0.960)):
+        q = ic(np.linspace(0.1, n - 1.1, 54)[:, None] * np.ones((1, 4)), np.linspace(a0, a1, 4)[None] * np.ones((54, 1)) * TAU)
+        q += np.array([0, 0.0014, 0.0014, 0])[None, :, None] * yz.yuzeyde(np.linspace(0.1, n - 1.1, 54)[:, None] * np.ones((1, 4)), np.linspace(a0, a1, 4)[None] * np.ones((54, 1)) * TAU)[1]
+        orgu(m, q, "Kosele", kenar(q))
+    for s0, s1 in ((0.05, 1.15), (n - 1.1, n - 2.3)):
+        S_, A_ = np.linspace(s0, s1, 4)[:, None] * np.ones((1, 50)), np.linspace(0.008, 0.992, 50)[None] * np.ones((4, 1)) * TAU
+        q = ic(S_, A_) + np.array([0, 0.0014, 0.0014, 0])[:, None, None] * yz.yuzeyde(S_, A_)[1]
+        orgu(m, q, "Kosele", kenar(q))
+    # Dikiş
+    for s_, a_ in ((np.linspace(1.5, n - 2.5, 74), np.full(74, 0.052)), (np.linspace(1.5, n - 2.5, 74), np.full(74, 0.948))):
+        q = yz.yuzeyde(s_, a_ * TAU, 0.0008)[0]
+        dikis(m, q, yz.yuzeyde(s_, a_ * TAU)[1], 0.0016, "Duz", ag(q))
+    # Sol uyluğun üstünde cep: sağda kuşağın ucu sarkar
+    sy = lambda y: (ust - y) / (ust - alt) * (n - 1)
+    S_, A_ = np.linspace(sy(0.845), sy(0.690), 12)[:, None] * np.ones((1, 16)), np.linspace(0.56, 0.84, 16)[None] * np.ones((12, 1)) * TAU
+    kabar = np.sin(np.linspace(0, np.pi, 16))[None] ** 0.5 * np.linspace(1.0, 0.35, 12)[:, None]
+    q = yz.yuzeyde(S_, A_, 0.0030 + 0.0100 * kabar)[0]
+    orgu(m, q, "Deri", kenar(q), 0.0030)
+    dd = np.concatenate([np.stack([np.linspace(0.6, 11, 16), np.full(16, 0.5)], 1), np.stack([np.full(18, 10.5), np.linspace(0.8, 14.2, 18)], 1), np.stack([np.linspace(11, 0.6, 16), np.full(16, 14.5)], 1)])
+    i, j = np.minimum(dd.astype(int), [10, 14]).T
+    fi, fj = (dd - np.stack([i, j], 1)).T[..., None]
+    c = (q[i, j] * (1 - fj) + q[i, j + 1] * fj) * (1 - fi) + (q[i + 1, j] * (1 - fj) + q[i + 1, j + 1] * fj) * fi
+    dikis(m, c + yz.yuzeyde(np.interp(c[:, 1], [alt, ust], [n - 1, 0]), np.pi)[1] * 0.001, np.tile(yz.yuzeyde(sy(0.77), 0.7 * TAU)[1], (len(c), 1)), 0.0016, "Duz", ag(c))
+    # Askı: göğsün köşesinden omuzu aşar, sırtta çaprazlanıp öbür yanda kuşağın altına girer
+    gv, gf = np.vstack([b.v, b.bv]), np.vstack([b.gf, b.bf + len(b.v)])
+    for yan in (1, -1):
+        k0 = p[1, k - 3 if yan > 0 else 2]
+        hat = yol([k0, [yan * 0.098, 1.415, 0.070], [yan * 0.104, 1.480, 0.000], [yan * 0.094, 1.470, -0.090], [yan * 0.055, 1.380, -0.150], [-yan * 0.020, 1.270, -0.160], [-yan * 0.085, 1.140, -0.140], [-yan * 0.100, 1.060, -0.120]], 60)
+        o = np.stack([0 * hat[:, 0], np.minimum(hat[:, 1], 1.40), np.interp(hat[:, 1], [1.0, 1.3, 1.5], [0.0, -0.030, -0.045])], 1)
+        d = birim(hat - o)
+        r0 = np.nan_to_num(isin(o, d, gv, gf), nan=0.0)
+        r0 = np.where(r0 < 0.05, np.linalg.norm(hat - o, axis=1), r0) + 0.0245 + (0.002 if yan > 0 else 0)
+        r0 = cv2.GaussianBlur(r0.astype(np.float32).reshape(-1, 1), (0, 0), sigmaX=0.1, sigmaY=2.5, borderType=cv2.BORDER_REPLICATE).ravel()
+        r0[:4] = r0[4] * np.linspace(0, 1, 4) + np.linalg.norm(hat - o, axis=1)[:4] * np.linspace(1, 0, 4)
+        r0[:22] += 0.006 * np.sin(np.linspace(0, np.pi, 22))  # Yeleğin kenarını aşar
+        h = o + d * r0[:, None]
+        tt = birim(np.gradient(h, axis=0))
+        yy = birim(np.cross(tt, d))
+        gr = np.stack([h + yy * e + d * c_ for e, c_ in ((-0.017, 0), (-0.014, 0.0016), (0, 0.0020), (0.014, 0.0016), (0.017, 0))], 1)
+        orgu(m, gr, "Kosele", ag_yumusat(b.ag(gr.reshape(-1, 3)), 60, 5, 6, False), 0.003)
+        # Göğüsteki halka
+        x_, n_ = birim(np.cross(Y, d[2])), d[2]
+        a = np.linspace(0, TAU, 20)
+        hal = k0 + n_ * 0.006 + (x_ * np.cos(a)[:, None] * 0.017 + np.cross(n_, x_) * np.sin(a)[:, None] * 0.013)
+        v, f, uv, _ = supur(hal, 0.0026, 6, n_)
+        m.ekle(v, f, uv, np.repeat(b.ag(k0[None]), len(v), 0), "Altin")
+
+
+def deri_bileklik(m, b):
+    """Bileği kıvılcımdan koruyan deri sargı, iki kayışlı."""
+    for yan in (1, -1):
+        n = 26
+        t = b.kol(yan, 0.592, 0.696, n, 0.0060, 61)
+        # kol() ilk 7 santimi omuza gömülsün diye daraltır; bilekte gerek yok
+        t.r /= (0.72 + 0.28 * yumusak(0.592, 0.662, np.linspace(0.592, 0.696, n)))[:, None]
+        g = np.hstack([t.r[:, :-1]] * 3).astype(np.float32)
+        t.r = cv2.GaussianBlur(g, (0, 0), sigmaX=2, sigmaY=1.5)[:, 60:121].astype(float)
+        k, a = np.linspace(0, 1, n)[:, None], t.acilar[None]
+        t.r = t.r + 0.0010 * np.sin(a * 3 + k * 9) + 0.0022 * yumusak(0.10, 0.0, k) + 0.0022 * yumusak(0.90, 1.0, k)
+        p = t.nokta()
+        p[:, -1] = p[:, 0]
+        w = lambda q: ag_yumusat(b.ag(q.reshape(-1, 3), True), q.shape[0], q.shape[1], 3)
+        orgu(m, p, "Deri", w(p), 0.0032, adim=(1.3, 1.4))
+        for s0 in (0.27, 0.72):
+            s = (s0 + np.array([-0.065, -0.05, 0.05, 0.065])) * (n - 1)
+            q, _ = t.yuzeyde(s[:, None] * np.ones((1, 61)), a * np.ones((4, 1)), np.array([0.0005, 0.0026, 0.0026, 0.0005])[:, None] * np.ones((1, 61)))
+            orgu(m, q, "Kosele", w(q), adim=(1, 1.4))
+            # Toka üstte, biraz öne dönük
+            c, yon = t.yuzeyde(np.array(s0 * (n - 1)), np.array(0.45), 0.0042)
+            u_, v_ = X * yan, birim(np.cross(yon, X * yan))
+            e = np.linspace(0, TAU, 17)
+            kare = lambda q_: np.sign(q_) * np.abs(q_) ** 0.45
+            hal = c + u_ * kare(np.cos(e))[:, None] * 0.0085 + v_ * kare(np.sin(e))[:, None] * 0.0070
+            vv, f, uv, _ = supur(hal, 0.0014, 6, yon)
+            m.ekle(vv, f, uv, np.repeat(b.ag(c[None], True), len(vv), 0), "Altin")
+            vv, f, uv, _ = supur(c + v_ * np.linspace(-0.0070, 0.0085, 4)[:, None] + yon * 0.0012, 0.0010, 5, yon)
+            m.ekle(vv, f, uv, np.repeat(b.ag(c[None], True), len(vv), 0), "Altin")
 
 
 def sapik(m, b):
@@ -747,8 +904,9 @@ def sapik(m, b):
 def yelek(m, b):
     """Yakasız, kolsuz, önü açık kısa yelek."""
     n = 34
-    ys = np.linspace(1.465, 1.0, n)
-    t = b.govde(1.465, 1.0, n, 0.014, 97, en_cok=0.205)
+    # Eteği kuşağın altında biter: kalça oynayınca altından görünmesin
+    ys = np.linspace(1.465, 1.045, n)
+    t = b.govde(1.465, 1.045, n, 0.014, 97, en_cok=0.205)
     t.r = np.maximum(t.r, ara([(1.0, 0.146), (1.05, 0.138), (1.15, 0.124)], ys)[:, None])
     ac = ara([(1.0, 0.42), (1.10, 0.36), (1.30, 0.44), (1.465, 0.70)], ys)
     y = onu_acik(m, b, t, ac, "Yollu", (1.513, 0.012, 0.094, 0.100, -0.041), 0.005, b.ag, ustunde=0.013)
@@ -767,11 +925,15 @@ def bel_tupu(b, ust, alt, bosluk, en_az):
     return t
 
 
-def kusak_erkek(m, b):
+def kusak_erkek(m, b, onluklu=False):
+    """onluklu: önlüğün üstüne sarılan hâli; önlük ve şalvarla birlikte hareket eder."""
     t = bel_tupu(b, 1.17, 0.66, 0.019, 0.125)
     ys = np.linspace(1.17, 0.66, 16)
     t.r = np.maximum(t.r, ara([(0.66, 0.243), (0.80, 0.232), (0.92, 0.214), (0.98, 0.196), (1.06, 0.160)], ys)[:, None] * (0.86 + 0.14 * np.abs(np.sin(t.acilar))[None]))
     ag = alt_ag(b, 0.99)
+    if onluklu:
+        ag = onluk_agi(m, b)
+        t.r += 0.006 * yumusak(1.10, 0.98, ys)[:, None] + 0.010 * yumusak(1.02, 0.95, ys)[:, None]
     sarma(m, b, t, 1.135, 0.985, "Kusak", ag, 0.012, 4, 0.012)
     yz = lambda y, a, ek: t.yuzeyde((1.17 - y) / 0.51 * 15, a, ek)[0]
     ucgen(m, yz, -0.62, 1.03, 0.27, 0.74, "Kusak", ag, tohum=1)
@@ -867,6 +1029,10 @@ def erkek():
     for ad, islev in (("gomlek", gomlek), ("sapik", sapik), ("yelek", yelek), ("kusak_erkek", kusak_erkek), ("pusi", pusi), ("cemedani", cemedani), ("klaw", klaw)):
         m.basla(ad)
         islev(m, b)
+    m.basla("gomlek_sivali"); gomlek(m, b, sivali=True)
+    m.basla("deri_onluk"); deri_onluk(m, b)
+    m.basla("kusak_onluk"); kusak_erkek(m, b, True)
+    m.basla("deri_bileklik"); deri_bileklik(m, b)
     m.basla("salvar"); salvar(m, b, False)
     m.basla("salvar_cizme"); salvar(m, b, True)
     for tur in ("carik", "yemeni", "cizme"):

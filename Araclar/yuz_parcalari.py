@@ -35,6 +35,8 @@ YUZLER = {
         "yuz_e_yasli1": dict(doku="yasli", burun_kemer=3.0, burun_boy=5.0, burun_en=2.0, yuz_en=-2.5, yanak=-4.5, elmacik=2.5, sakak=-2.0, goz_kapak=1.6, goz=-0.05, sarkma=2.0, kulak=5.0, dudak=-1.2, cene_boy=1.5, asim=6),
         "yuz_e_yasli2": dict(doku="yasli", burun_boy=3.8, burun_en=3.6, yuz_en=1.5, yanak=2.0, gerdan=6.0, sarkma=4.0, goz_kapak=1.8, goz=-0.06, kulak=5.0, dudak=-0.8, kas_sirti=1.0, asim=7),
         "yuz_e_cocuk": dict(doku="cocuk", cocuk=1.0, kulak=2.5, asim=8),
+        # Demirci Kawa: çıkık kaş, kemerli burun, geniş çene
+        "yuz_e_kawa": dict(doku="olgun", burun_kemer=2.2, burun_boy=2.0, burun_en=1.0, cene_en=3.2, cene_boy=1.6, kas_sirti=2.2, elmacik=1.2, yanak=0.5, goz_kapak=1.3, goz=-0.03, kulak=1.0, asim=9),
     },
     "kadin": {
         "yuz_k_genc1": dict(doku="genc", asim=11),
@@ -696,6 +698,7 @@ SAKALLAR = {
     "pala": dict(biyik=1150, boy_b=0.0195, kalin=0.85),
     "kisa": dict(biyik=700, sakal=1500, boy_b=0.0110, boy_s=0.011, kabuk=0.0024, kalin=0.95),
     "uzun": dict(biyik=700, sakal=1500, boy_b=0.0165, boy_s=0.036, kabuk=0.0050, kalin=1.1),
+    "gur": dict(biyik=1000, sakal=2600, boy_b=0.0150, boy_s=0.024, kabuk=0.0030, kalin=0.95),
 }
 
 
@@ -715,23 +718,23 @@ def sakal(k, v, N, tur, tohum):
     kavis = np.column_stack([s * boy * 0.08, -boy * 0.22, -boy * 0.20])
     if tur == "pala":
         kavis[:, 1] = boy * (-0.25 + 0.55 * u)
-    e.cizgi(kok, n, w, yon, boy, rg.uniform(0.0008, 0.0014, len(kok)) * T["kalin"], kavis, 3 if tur in ("pala", "uzun") else 2)
+    e.cizgi(kok, n, w, yon, boy, rg.uniform(0.0008, 0.0014, len(kok)) * T["kalin"], kavis, 3 if tur in ("pala", "uzun", "gur") else 2)
     if "sakal" in T:
         m = cv2_yumusat(k, sa)
         # Çenede uzun, yanakta kısa
         uz = lambda q: 0.35 + 0.65 * np.exp(-(((np.abs(q[:, 0])) / 0.034) ** 2)) * yumusak(ay + 0.004, cy + 0.004, q[:, 1])
         dolgu = np.maximum(m, 0.7 * cv2_yumusat(k, bi))
-        asagi = T["boy_s"] * (0.55 if tur == "uzun" else 0.15) * m * uz(k.v) * yumusak(ay, cy + 0.002, k.v[:, 1])
+        asagi = T["boy_s"] * {"uzun": 0.55, "gur": 0.40}.get(tur, 0.15) * m * uz(k.v) * yumusak(ay, cy + 0.002, k.v[:, 1])
         ic = v + e.n * (T["kabuk"] * yumusak(0.55, 0.98, dolgu) - 0.0006 * yumusak(0.68, 0.54, dolgu))[:, None] - np.column_stack([v[:, 0] * asagi * 9, asagi, -0.15 * asagi])
         e.kabuk(ic, dolgu)
         kok, n, w, t, o = e.ek(T["sakal"], np.clip(sa, 0, 1) * (1 + 1.4 * yumusak(0.75, 0.45, dolgu)) + 1e-9)
         kok = (ic[k.f[t]] * o[..., None]).sum(1) * 0.6 + kok * 0.4
         q = (k.v[k.f[t]] * o[..., None]).sum(1)
         yon = np.column_stack([-kok[:, 0] * 4.0, np.full(len(kok), -1.0), np.full(len(kok), 0.10)])
-        yon = birim(yon - n * np.clip((yon * n).sum(1, keepdims=True), None, 0) + n * (0.55 if tur == "kisa" else 0.38) + rg.normal(0, 0.14, (len(kok), 3)))
+        yon = birim(yon - n * np.clip((yon * n).sum(1, keepdims=True), None, 0) + n * {"kisa": 0.55, "gur": 0.30}.get(tur, 0.38) + rg.normal(0, 0.14, (len(kok), 3)))
         boy = T["boy_s"] * uz(q) * rg.uniform(0.6, 1.12, len(kok))
         kavis = np.column_stack([-kok[:, 0] * boy * 4, -boy * 0.30, -boy * 0.10])
-        e.cizgi(kok, n, w, yon, boy, rg.uniform(0.0009, 0.0017, len(kok)) * T["kalin"], kavis, 3 if tur == "uzun" else 2)
+        e.cizgi(kok, n, w, yon, boy, rg.uniform(0.0009, 0.0017, len(kok)) * T["kalin"], kavis, 3 if tur in ("uzun", "gur") else 2)
     return e.parca()
 
 
@@ -803,7 +806,7 @@ def goz(m, N, b, cins):
 
 # Yüz başına hangi sakallar: Veri/yuzler.json'daki adlarla aynı
 SAKALI = {"yuz_e_genc1": ("biyik",), "yuz_e_genc2": ("biyik", "kisa"), "yuz_e_olgun1": ("biyik", "kisa"), "yuz_e_olgun2": ("pala", "kisa"), "yuz_e_olgun3": ("pala", "biyik"),
-          "yuz_e_yasli1": ("uzun", "pala"), "yuz_e_yasli2": ("biyik", "uzun")}
+          "yuz_e_yasli1": ("uzun", "pala"), "yuz_e_yasli2": ("biyik", "uzun"), "yuz_e_kawa": ("gur",)}
 
 
 def kur(cins):

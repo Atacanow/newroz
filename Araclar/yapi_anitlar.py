@@ -1,6 +1,6 @@
 """
 Anıtların yapı parçalarını kurar (#301): kubbe, kasnak, minare, şerefe, sütun, taç kapı, mihrap, minber, şadırvan;
-havuz bileziği, mazgal dişi ve çan.
+havuz bileziği, mazgal dişi, çan; surun eğimli eteği ve ok deliği.
 Çıktı Kaynaklar/Modeller/yapi/*.glb; ölçü ve eksen kuralları Araclar/yapi_parcalari.py'deki gibidir.
 
   pip install numpy
@@ -651,6 +651,37 @@ def mazgal_disi():
     return m
 
 
+def sur_etegi():
+    """Sur dibinin eğimli taş örgüsü, 1 x 1 x 1 m: altı 1 m dışarıda, üstü duvarda. x boyunca yan yana dizilir."""
+    m = Parca("Batter", 167)
+    yer = lambda x, t, d: (x, t + d * .7, 1 - t + d * .7)
+    for i, bol in enumerate(((-.5, .06, .5), (-.5, -.18, .5), (-.5, .2, .5))):
+        t0, t1 = i / 3, (i + 1) / 3
+        for a, b in zip(bol, bol[1:]):
+            kay, p, d = m.r.random(2), .018, .02 + .008 * m.r.random()
+            ic = [(a + p, t0 + p), (b - p, t0 + p), (b - p, t1 - p), (a + p, t1 - p)]
+            dis = [(a, t0), (b, t0), (b, t1), (a, t1)]
+            m.yuz("Bazalt", [yer(*q, d) for q in ic], (0, 1, 1), .7, None, kay)
+            for j in range(4):
+                k = (j + 1) % 4
+                m.yuz("Bazalt", [yer(*dis[j], 0), yer(*dis[k], 0), yer(*ic[k], d), yer(*ic[j], d)], (0, 1, 1), (.3, .3, .7, .7), None, kay)
+    return m
+
+
+def ok_deligi():
+    """Surdaki ok deliği: 0,2 x 1,5, bazalt söveli, içi karanlık."""
+    m = Parca("ArrowSlit", 169)
+    x, h = .1, 1.5
+    m.yuz("Bazalt", [(-x, 0, .006), (x, 0, .006), (x, h, .006), (-x, h, .006)], (0, 0, 1), 0)
+    for s in (-1, 1):
+        a, b = sorted((s * x, s * (x + .17)))
+        m.blok("Bazalt", (a, .004, -.06), (b, h * .55 - .004, .022), .014)
+        m.blok("Bazalt", (a, h * .55, -.06), (b, h - .004, .026), .014)
+    m.blok("Bazalt", (-x - .3, h, -.06), (x + .3, h + .26, .035), .018)
+    m.blok("Bazalt", (-x - .22, -.16, -.06), (x + .22, 0, .05), .018)
+    return m
+
+
 def can():
     """Tunç çan, 1 m: ağzı aşağıda, askı demiri tepede."""
     m = Parca("Bell", 165)
@@ -662,7 +693,7 @@ def can():
 
 
 PARCALAR = (kubbe, kasnak, alem, minare_pabucu, minare_govdesi, serefe, kulah, sutun_kaidesi, mukarnas_baslik, yaprakli_baslik, cami_penceresi, tepe_penceresi, mazgal_pencere,
-            tas_korkuluk, tac_kapi, mihrap, minber, sadirvan, sadirvan_cati, tas_bilezik, mazgal_disi, can)
+            tas_korkuluk, tac_kapi, mihrap, minber, sadirvan, sadirvan_cati, tas_bilezik, mazgal_disi, can, sur_etegi, ok_deligi)
 
 
 if __name__ == "__main__":

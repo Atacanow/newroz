@@ -66,3 +66,5 @@ Fabric, ablak stone, wood, kilim and the other textures are generated in code.
 | `T_rock_surface_*` | [rock_surface](https://polyhaven.com/a/rock_surface) | Amal Kumar | Kırdaki bazalt taşları |
 
 `T_BahceYaprak` dışarıdan alınmadı: yaprak, çiçek ve otlar `Araclar/bahce_modelleri.py` içinde modellenip çizildi.
+
+`T_Ufuk` is drawn by `Araclar/ufuk_verisi.py` from real elevation data: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS, which here is [SRTM](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm-1), courtesy of the U.S. Geological Survey. It holds the slope, the true height and the valleys of the land within 95 km of Diyarbakır.

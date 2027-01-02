@@ -57,6 +57,8 @@ FSurKit::FSurKit(AActor* InOwner, const FSurKitSettings& InSettings)
 	{
 		if (Component->ComponentHasTag(KitTag))
 		{
+			// Rebuild runs inside a transaction: recorded first, an undo brings the component back and not just its place in the list
+			Component->Modify();
 			Component->DestroyComponent();
 		}
 	}
@@ -150,6 +152,17 @@ void FSurKit::Light(const FVector& At, double Reach, double Candelas)
 		return;
 	}
 	Lamps.Add({At, Reach, Candelas});
+}
+
+void FSurKit::Interior(const FTransform& Transform, double Decay)
+{
+	if (!bMuted)
+	{
+		FSurInterior& Room = Rooms.AddDefaulted_GetRef();
+		Room.Room = Transform;
+		Room.Room.SetScale3D(Transform.GetScale3D() * 100.0);
+		Room.Decay = float(Decay);
+	}
 }
 
 void FSurKit::Finish()
@@ -334,6 +347,11 @@ void FSurPlace::Row(FName Name, double Length, double LX, double LY, double LZ, 
 		const FVector2D Off = Turn((I + 0.5) * Step - Length / 2, 0, Ry);
 		Piece(Name, LX + Off.X, LY, LZ + Off.Y, Ry, FVector(Step, Across, 1));
 	}
+}
+
+void FSurPlace::Interior(double W, double H, double D, double LX, double LY, double LZ, double Decay) const
+{
+	Kit.Interior(FTransform(FRotator(0, -FMath::RadiansToDegrees(Rot), 0), At(LX, LY + H / 2, LZ), FVector(W, D, H)), Decay);
 }
 
 void FSurPlace::Blocker(double W, double H, double D, double LX, double LY, double LZ, double Ry) const

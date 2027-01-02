@@ -40,9 +40,10 @@
     { "baslik": "BİR HAPPY HACKING SPACE OYUNU", "satirlar": ["github.com/HappyHackingSpace/newroz"] },
     { "baslik": "KATKIDA BULUNANLAR", "isimler": true },
     { "baslik": "KARAKTER MODELLERİ", "satirlar": ["Quaternius (CC0)"] },
-    { "baslik": "HAYVAN MODELLERİ", "satirlar": ["Kedi: guillaume bolis (CC BY 4.0)", "Eşek, koyun, koç, kuzu, keçi: vinish.dev (CC BY 4.0)"] },
+    { "baslik": "HAYVAN MODELLERİ", "satirlar": ["Kedi: “3d modelling my cat: Fripouille”, guillaume bolis", "Eşek, koyun, koç, kuzu, keçi: “Donkey”, “Sheep”, “Ram”, “Lamb”, “Goat”, vinish.dev", "Hepsi CC BY 4.0, oyun için değiştirildi", "creativecommons.org/licenses/by/4.0"] },
     { "baslik": "DOKULAR", "satirlar": ["Poly Haven (CC0)", "Rob Tuytel", "Amal Kumar"] },
-    { "baslik": "MOTOR", "satirlar": ["Unreal Engine"] },
+    { "baslik": "MOTOR", "satirlar": ["Newroz uses the Unreal® Engine.", "Unreal® is a trademark or registered trademark of Epic Games, Inc.", "in the United States of America and elsewhere.", "Unreal® Engine, Copyright 1998 - 2027, Epic Games, Inc. All rights reserved."] },
+    { "baslik": "YAZI TİPİ VE LİSANSLAR", "satirlar": ["Noto Sans (SIL Open Font License 1.1)", "Lisansların tamamı: Veri/LISANSLAR.txt"] },
     { "baslik": "TEŞEKKÜRLER", "satirlar": ["Bu efsaneyi bugüne taşıyan dengbêjlere", "ve Diyarbakır’a"] }
   ]
 }

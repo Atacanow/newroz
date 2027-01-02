@@ -587,6 +587,14 @@ def kapi_kanadi():
     return m
 
 
+def oda_kanadi():
+    """Çift kanatlı oda kapısının duvara yaslanmış bir kanadı: 0,68 x 2,4."""
+    m = Parca("DoorWing", 23)
+    kanat(m, -0.34, 0.34, 0, lambda x: 2.4, 0.0, 4)
+    tokmak(m, 0.2, 1.2, 0.055)
+    return m
+
+
 def ev_kapisi():
     """Küçük evin kapısı: 1,1 x 2,1, ahşap hatıllı, düz lentolu, tek kanat."""
     m = Parca("DoorSmall", 19)
@@ -998,7 +1006,7 @@ def bakirlar():
     return m
 
 
-PARCALAR = (kose_tasi, silme, konsollar, supurgelik, harpusta, kemer_halkasi, pencere, pencere_demiri, kucuk_pencere, avlu_penceresi, kapi, kapi_cercevesi, kapi_kanadi, ev_kapisi, oluk, sacak,
+PARCALAR = (kose_tasi, silme, konsollar, supurgelik, harpusta, kemer_halkasi, pencere, pencere_demiri, kucuk_pencere, avlu_penceresi, kapi, kapi_cercevesi, kapi_kanadi, oda_kanadi, ev_kapisi, oluk, sacak,
             cumba, toprak_dam, log, baca, sedir, kuyu, tandir, dam_yatagi, tente, tezgah, cuval, cesme, fener, bakirlar)
 
 

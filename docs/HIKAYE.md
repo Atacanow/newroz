@@ -229,7 +229,7 @@ The relief panels are blank slabs: no animal is modelled yet. The door leaves ar
 
 ### Ulu Cami
 
-What the game builds and what it rests on: the prayer hall on the south side of the court, much wider than it is deep, with a raised central hall; columns with Corinthian capitals on the east and west court fronts; the square minaret against the hall's south wall; dated inscription bands on the fronts; a fountain in the court (8, 9). The capitals carry two rows of leaves; their exact carving is ours. The inscriptions are plain bands: no writing is invented. The hall can be entered: three aisles on stone piers in each wing, the raised central hall with its timber beams (8), and the mihrab and minbar on the qibla wall, whose forms are ours.
+What the game builds and what it rests on: the prayer hall on the south side of the court, much wider than it is deep, with a raised central hall; columns with Corinthian capitals on the east and west court fronts; the square minaret against the hall's south wall; dated inscription bands on the fronts; a fountain in the court (8, 9). The capitals carry two rows of leaves; their exact carving is ours. The inscriptions are plain bands: no writing is invented. The hall can be entered: three aisles on stone piers in each wing, the raised central hall with its timber beams (8), and the mihrab and minbar on the qibla wall, whose forms are ours. The upper windows are open through the wall behind pierced screens, and the wings have a board ceiling: both are ours.
 
 8. Wikipedia, "Great Mosque of Diyarbakır", https://en.wikipedia.org/wiki/Great_Mosque_of_Diyarbak%C4%B1r
 9. Archnet, "Diyarbakır Ulu Camii", https://archnet.org/sites/1927
@@ -246,7 +246,7 @@ Gerçekten ayrıldığımız yerler: minarelerin camiye göre yeri şehir planı
 
 ### Han, medrese, kilise ve konaklar
 
-- **Hasan Paşa Hanı.** 1573-1575'te yapıldı. Büyük bir avlunun çevresinde iki katlı galeri, arkasında odalar vardır; duvarlar bir sıra açık renkli kireçtaşı, bir sıra koyu bazalttır. Cadde cephesinde kapının iki yanında altışar pencere açılır, avludaki şadırvanın kubbesi sekiz sütuna oturur (29). Oyunda bunlar aynen var. Gerçekte odaların üstü kubbe ya da tonozdur (29), oyunda toprak damdır.
+- **Hasan Paşa Hanı.** 1573-1575'te yapıldı. Büyük bir avlunun çevresinde iki katlı galeri, arkasında odalar vardır; duvarlar bir sıra açık renkli kireçtaşı, bir sıra koyu bazalttır. Cadde cephesinde kapının iki yanında altışar pencere açılır, avludaki şadırvanın kubbesi sekiz sütuna oturur (29). Oyunda bunlar aynen var. Gerçekte odaların üstü kubbe ya da tonozdur (29), oyunda toprak damdır. Galeriye çıkan merdivenin yeri, girilebilen üç odanın (misafir odası, kahve odası, tüccar odası) planı ve eşyası **oyun için tasarlandı**.
 - **Zinciriye Medresesi.** 1198-1236 arasına tarihlenir. Tek katlı, açık avlulu ve iki eyvanlıdır; avluyu dikdörtgen payelere oturan kemerli revaklar çevirir, ana eyvanın yanındaki oda kubbelidir (31). Oyunda revak avlunun yalnız iki yanındadır. Mesudiye Medresesi'nin planı için kaynak bulamadık, aynı tarifle yapıldı.
 - **Surp Giragos Ermeni Kilisesi.** 1515-1518'den beri bilinir, bugünkü yapı 1883'ten. Düz damını sıra sıra kemerler taşır, önünde kemerli bir revak ve çan kulesi vardır (30). Oyunda dam bu yüzden düzdür.
 - **Cahit Sıtkı Tarancı Evi.** 1733'te bazalttan yapılmış, kare bir avlunun dört yanına dizilen iki katlı bir evdir (32). Oyundaki üç müze evi aynı tariftedir ve avlunun yalnız iki yanında oda vardır.

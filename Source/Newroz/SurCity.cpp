@@ -494,6 +494,32 @@ namespace
 		RoundMinaret(P, W / 2 + 2.6, -W / 2 + 2.2, 1.4, MinaretH, bStriped ? NAME_None : Mat::CutBasalt);
 	}
 
+	/**
+	 * A band of wall standing on LY with Count pointed windows right through it, each behind a pierced stone screen on
+	 * the outer face. LX/LZ is the middle of the wall, Ry turns its front outwards; End is left solid at both ends.
+	 */
+	void LitWall(const FSurPlace& P, double Width, double End, double LY, double Height, double Depth, int32 Count, FName Material, double LX, double LZ, double Ry)
+	{
+		constexpr double OpenW = 1.1, OpenH = 2.0;
+		const double C = FMath::Cos(Ry), S = FMath::Sin(Ry), Pierced = Width - 2 * End;
+		P.Arches(Pierced, Height, Depth, OpenW, OpenH, Count, Material, LX, LY, LZ, Ry);
+		for (const int32 Side : {-1, 1})
+		{
+			if (End > 0)
+			{
+				const double Along = Side * (Width - End) / 2;
+				P.Box(End, Height, Depth, Material, LX + Along * C, LY, LZ - Along * S, Ry);
+			}
+		}
+		for (int32 I = 0; I < Count; ++I)
+		{
+			const double Along = (I + 0.5) * Pierced / Count - Pierced / 2, X = LX + Along * C, Z = LZ - Along * S;
+			P.Piece(SurPart::WindowScreen, X + S * Depth / 2, LY, Z + C * Depth / 2, Ry);
+			Ring(P, OpenW, OpenH, X - S * Depth / 2, LY, Z - C * Depth / 2, Ry + Back);
+			P.Box(OpenW + 0.3, 0.1, 0.22, Mat::CutLimestone, X - S * (Depth / 2 + 0.02), LY - 0.1, Z - C * (Depth / 2 + 0.02), Ry);
+		}
+	}
+
 	/** A carpet on the floor. */
 	void Carpet(const FSurPlace& P, double W, double D, double LX, double LZ)
 	{
@@ -524,10 +550,17 @@ namespace
 		constexpr double HallH = 13, HallNorth = 14.1, HallSouth = 30, HallMid = 22, Wall = 1.0;
 		constexpr int32 Bays = 9;
 		constexpr double Nave = 14, NaveH = 17, DoorW = 2.0, DoorH = 3.3;
-		P.Box(W, HallH, Wall, Mat::CutBasalt, 0, 0, HallSouth - Wall / 2);
+		// The upper windows are openings, so that the sun reaches the carpets through their pierced screens
+		constexpr double Sill = 8.4, Band = 2.6;
+		P.Box(W, Sill, Wall, Mat::CutBasalt, 0, 0, HallSouth - Wall / 2);
+		LitWall(P, W, 2, Sill, Band, Wall, 9, Mat::CutBasalt, 0, HallSouth - Wall / 2, 0);
+		P.Box(W, HallH - Sill - Band, Wall, Mat::CutBasalt, 0, Sill + Band, HallSouth - Wall / 2);
 		for (const int32 S : {-1, 1})
 		{
-			P.Box(Wall, HallH, HallSouth - HallNorth, Mat::CutBasalt, S * (W / 2 - Wall / 2), 0, (HallNorth + HallSouth) / 2);
+			const double Side = HallSouth - HallNorth - Wall, SideMid = (HallNorth + HallSouth - Wall) / 2;
+			P.Box(Wall, Sill, Side, Mat::CutBasalt, S * (W / 2 - Wall / 2), 0, SideMid);
+			LitWall(P, Side, 0, Sill, Band, Wall, 3, Mat::CutBasalt, S * (W / 2 - Wall / 2), SideMid, S * ToRight);
+			P.Box(Wall, HallH - Sill - Band, Side, Mat::CutBasalt, S * (W / 2 - Wall / 2), Sill + Band, SideMid);
 			// Each wing keeps its own roof, so the central hall stays open up to its beams
 			const double Wing = (W + 0.6 - Nave) / 2;
 			P.Gable(17.2, 5.4, Wing, Mat::LeadSheet, S * (Nave / 2 + Wing / 2), HallH, HallMid, UE_HALF_PI);
@@ -548,6 +581,13 @@ namespace
 			for (const double Z : {19.4, 24.6})
 			{
 				Arcade(P, Aisles, HallH, 0.9, 4.0, 7.5, 4, Mat::CutBasalt, S * (Nave / 2 + Aisles / 2), 0, Z);
+			}
+			// A board ceiling on round beams hides the back of the lead roof
+			P.Box(Aisles, 0.1, HallSouth - Wall - HallNorth, Mat::Wood, S * (Nave / 2 + Aisles / 2), HallH - 0.1, (HallNorth + HallSouth - Wall) / 2);
+			constexpr int32 Beams = 15;
+			for (int32 I = 0; I < Beams; ++I)
+			{
+				P.Box(0.22, 0.26, HallSouth - Wall - HallNorth, Mat::Wood, S * (Nave / 2 + Aisles * (I + 0.5) / Beams), HallH - 0.36, (HallNorth + HallSouth - Wall) / 2);
 			}
 			// Carpets in pieces: the kilim pattern is drawn once across each
 			for (const double Z : {17.0, 22.0, 27.0})
@@ -574,6 +614,8 @@ namespace
 		{
 			P.Box(Nave - Wall, 0.35, 0.35, Mat::Wood, 0, 15.6, Z);
 		}
+		P.Box(Nave - Wall, 0.1, HallSouth - Wall - HallNorth, Mat::Wood, 0, NaveH - 0.1, (HallNorth + HallSouth - Wall) / 2);
+		P.Interior(W - 2 * Wall, HallH, HallSouth - Wall - HallNorth, 0, 0, (HallNorth + HallSouth - Wall) / 2, 2.6);
 		for (const double Z : {18.0, 22.0, 26.0})
 		{
 			HangingLamp(P, 0, Z, 7.0, 15.6, Z == 22.0 ? 0.0 : 13.0);
@@ -595,10 +637,10 @@ namespace
 		{
 			P.Blocker(1.16, Rise * (Steps - I), Run, MinbarX, 0, Qibla - Stand - Run * (I + 0.5));
 		}
-		WindowRows(P, W - 4, HallSouth, 9, 8.4, 0, 0, 0);
+		WindowRows(P, W - 4, HallSouth, 9, 0, 0, 0, 0);
 		for (const int32 S : {-1, 1})
 		{
-			WindowRows(P, HallSouth - HallNorth, W / 2, 3, 8.4, 0, (HallNorth + HallSouth) / 2, S * ToRight);
+			WindowRows(P, HallSouth - HallNorth - Wall, W / 2, 3, 0, 0, (HallNorth + HallSouth - Wall) / 2, S * ToRight);
 		}
 		// The court side of the hall, behind the arcade: a doorway in each bay of the wings
 		for (const int32 S : {-1, 1})
@@ -697,14 +739,129 @@ namespace
 		P.Cyl(R * 0.8, 0.05, Mat::Water, LX, WaterY, LZ);
 	}
 
+	/** A low seat along a wall, kilims over its cushions. LX, LZ is its middle, 0.4 out from the wall. */
+	void Divan(const FSurPlace& P, double Long, double LX, double LY, double LZ, double Ry)
+	{
+		const double C = FMath::Cos(Ry), S = FMath::Sin(Ry);
+		const auto Behind = [&](double Along, double Out) { return FVector2D(LX + Along * C + Out * S, LZ - Along * S + Out * C); };
+		const FVector2D Wall = Behind(0, -0.4);
+		P.Row(SurPart::DivanSeat, Long, Wall.X, LY, Wall.Y, Ry);
+		const int32 Cushions = FMath::Max(1, FMath::FloorToInt32(Long / 0.86));
+		for (int32 I = 0; I < Cushions; ++I)
+		{
+			const FVector2D At = Behind((I + 0.5) * Long / Cushions - Long / 2, -0.4);
+			P.Piece(SurPart::Cushion, At.X, LY + 0.40, At.Y, Ry);
+		}
+		P.Blocker(Long, 0.45, 0.78, LX, LY, LZ, Ry);
+	}
+
+	/** A copper tray on a low stand, with a jug and cups. */
+	void Tray(const FSurPlace& P, double LX, double LY, double LZ)
+	{
+		P.Piece(SurPart::CoffeeTray, LX, LY, LZ, LX);
+		P.Blocker(0.7, 0.45, 0.7, LX, LY, LZ);
+	}
+
+	/**
+	 * The upper floor behind a han's rear gallery: a guest room, the coffee room and a merchant's room, each open to the
+	 * gallery, and a locked one at either end. Local Z from the outer wall's face at Outer to the gallery at Outer + T.
+	 */
+	void HanRooms(const FSurPlace& P, double W, double Outer, double T, double Floor, double H, int32 Bays, double Bay)
+	{
+		constexpr double Shell = 0.7, Inner = 0.5, Part = 0.3, Ceiling = 3.9, DoorW = 1.5, DoorH = 2.7, Sill = 1.1;
+		const double Tall = H - Floor, Open = Bay * (Bays - 2), Front = Outer + T, Deep = T - Shell - Inner, Mid = Outer + Shell + Deep / 2;
+		const double Ends = (W - Open) / 2;
+		for (const int32 S : {-1, 1})
+		{
+			P.Box(Ends, Tall, T, Mat::CutAblak, S * (Open / 2 + Ends / 2), Floor, Outer + T / 2);
+			P.Blocker(Ends, Tall, T, S * (Open / 2 + Ends / 2), Floor, Outer + T / 2);
+		}
+		// Outer wall: a window through it behind each bay
+		P.Box(Open, Sill, Shell, Mat::CutAblak, 0, Floor, Outer + Shell / 2);
+		LitWall(P, Open, 0, Floor + Sill, 2.4, Shell, Bays - 2, Mat::CutAblak, 0, Outer + Shell / 2, Back);
+		P.Box(Open, Tall - Sill - 2.4, Shell, Mat::CutAblak, 0, Floor + Sill + 2.4, Outer + Shell / 2);
+		P.Blocker(Open, Tall, Shell, 0, Floor, Outer + Shell / 2);
+		// Ceiling on beams, board floor
+		P.Box(Open, 0.1, Deep, Mat::Wood, 0, Floor + Ceiling, Mid);
+		for (int32 I = 0; I < 3 * (Bays - 2); ++I)
+		{
+			P.Box(0.16, 0.2, Deep, Mat::Wood, (I + 0.5) * Bay / 3 - Open / 2, Floor + Ceiling - 0.2, Mid);
+		}
+		P.Deck(Open, 0.05, T - Shell, Mat::Wood, 0, Floor, Outer + Shell + (T - Shell) / 2);
+
+		// Rooms by the bays they span; the wall to the gallery has a doorway in the middle of each
+		const double Wide = Open / 2 - Bay;
+		const struct { double X, Width; } Rooms[] = {{-Open / 2 + Bay / 2, Bay}, {0, 2 * Wide}, {Open / 2 - Bay / 2, Bay}};
+		for (const auto& Room : Rooms)
+		{
+			P.Arches(Room.Width, Tall, Inner, DoorW, DoorH + 0.05, 1, Mat::CutAblak, Room.X, Floor, Front - Inner / 2);
+			P.Piece(SurPart::DoorFrame, Room.X, Floor + 0.05, Front);
+			// Both wings of the door are folded back against the wall
+			for (const int32 S : {-1, 1})
+			{
+				P.Piece(SurPart::DoorWing, Room.X + S * (DoorW / 2 + 0.37), Floor + 0.06, Front - Inner - 0.01, Back);
+			}
+			for (const int32 S : {-1, 1})
+			{
+				const double Jamb = (Room.Width - DoorW) / 2;
+				P.Blocker(Jamb, Tall, Inner, Room.X + S * (DoorW + Jamb) / 2, Floor, Front - Inner / 2);
+			}
+			P.Interior(Room.Width, Ceiling, Deep, Room.X, Floor, Mid, 0.5);
+		}
+		for (const int32 S : {-1, 1})
+		{
+			P.Box(Part, Ceiling, Deep, Mat::Plaster, S * Wide, Floor, Mid);
+			P.Blocker(Part, Ceiling, Deep, S * Wide, Floor, Mid);
+		}
+
+		const double Y = Floor + 0.05, Rear = Outer + Shell;
+		// The guest room: a bed, a chest, a kilim
+		{
+			const double X = Rooms[0].X, Half = Bay / 2;
+			P.Piece(SurPart::RoofBed, X - Half + 0.95, Y, Rear + 1.12, -UE_HALF_PI);
+			P.Blocker(1.5, 0.7, 2.2, X - Half + 0.95, Y, Rear + 1.12);
+			P.Piece(SurPart::Chest, X + Half - 0.75, Y, Rear + 0.06);
+			P.Blocker(0.9, 0.5, 0.55, X + Half - 0.75, Y, Rear + 0.32);
+			P.Box(1.1, 0.02, 1.9, Mat::Kilim, X + 0.75, Y, Rear + 1.9);
+			HangingLamp(P, X + 0.3, Mid, Floor + 2.5, Floor + Ceiling, 5.0);
+		}
+		// The coffee room: divans around the walls, kilims, trays
+		{
+			for (const int32 S : {-1, 1})
+			{
+				Divan(P, Deep - 0.5, S * (Wide - Part / 2 - 0.42), Y, Mid - 0.2, -S * ToRight);
+				P.Box(2.6, 0.02, 1.7, Mat::Kilim, S * Wide * 0.48, Y, Mid + 0.25);
+				P.Box(0.02, 1.35, 2.1, Mat::Kilim, S * (Wide - Part / 2 - 0.01), Y + 1.3, Mid - 0.2);
+				Tray(P, S * Wide * 0.48, Y + 0.02, Mid + 0.2);
+				HangingLamp(P, S * Wide * 0.5, Mid, Floor + 2.5, Floor + Ceiling, 6.0);
+			}
+			Divan(P, 2 * Wide - 2.2, 0, Y, Rear + 0.42, 0);
+		}
+		// The merchant's room: copper on the shelf, sacks, his seat
+		{
+			const double X = Rooms[2].X, Half = Bay / 2;
+			P.Piece(SurPart::CopperShelf, X + Half - 0.02, Y, Mid - 0.1, -ToRight, FVector(FMath::Min(1.0, (Deep - 0.3) / 3.2), 1, 1));
+			P.Blocker(0.5, 2.0, Deep - 0.3, X + Half - 0.27, Y, Mid - 0.1);
+			for (const FVector2D At : {FVector2D(-Half + 0.6, 0.5), FVector2D(-Half + 1.25, 0.45), FVector2D(-Half + 0.62, 1.15)})
+			{
+				P.Piece(SurPart::Sack, X + At.X, Y, Rear + At.Y, At.Y * 2.3);
+			}
+			P.Blocker(1.3, 0.8, 1.2, X - Half + 0.85, Y, Rear + 0.75);
+			P.Box(1.3, 0.02, 1.8, Mat::Kilim, X - 0.35, Y, Rear + 2.2);
+			HangingLamp(P, X - 0.2, Mid, Floor + 2.5, Floor + Ceiling, 5.0);
+		}
+	}
+
 	/**
 	 * Two-storey caravanserai (Hasan Pasa, Deliller): rooms behind a gallery on all four sides of a court you can
-	 * walk into, striped walls, a domed fountain in the middle.
+	 * walk into, striped walls, a domed fountain in the middle. With bRooms a stair in the left-hand gallery leads up, and
+	 * the rooms at the rear can be entered.
 	 */
-	void Han(const FSurPlace& P, double W, double D)
+	void Han(const FSurPlace& P, double W, double D, bool bRooms = false)
 	{
-		constexpr double T = 3, H = 11, Floor = 5.2, Gallery = 3, Arcades = 0.9, Gate = 4.4;
-		P.Box(W, H, T, Mat::CutAblak, 0, 0, -D / 2 + T / 2);
+		const double T = bRooms ? 4.6 : 3;
+		constexpr double H = 11, Floor = 5.2, Gallery = 3, Arcades = 0.9, Gate = 4.4;
+		P.Box(W, bRooms ? Floor : H, T, Mat::CutAblak, 0, 0, -D / 2 + T / 2);
 		for (const int32 S : {-1, 1})
 		{
 			P.Box(T, H, D - 2 * T, Mat::CutAblak, S * (W / 2 - T / 2), 0, 0);
@@ -718,6 +875,10 @@ namespace
 		for (const double Ry : {ToRight, Back, -ToRight})
 		{
 			const bool bSide = Ry != Back;
+			if (bRooms && !bSide)
+			{
+				continue;
+			}
 			Line(P, SurPart::WindowTall, FMath::RoundToInt32((bSide ? D : W) / 5), (bSide ? D : W) * 0.94, (bSide ? W : D) / 2, 0, 7.1, 0, Ry);
 		}
 		for (const int32 S : {-1, 1})
@@ -730,6 +891,9 @@ namespace
 			}
 		}
 		const double IW = W - 2 * (T + Gallery), ID = D - 2 * (T + Gallery);
+		// The stair: a straight flight along the left-hand rooms, rising towards the rear
+		constexpr int32 Steps = 20;
+		constexpr double Run = 0.34, StairW = 1.2, StairFoot = Steps * Run / 2, StairHead = -StairFoot;
 		const struct { double Length, Axis, RoomAxis, Ry; } Sides[] = {
 			{IW, ID / 2, D / 2 - T, 0}, {ID, IW / 2, W / 2 - T, ToRight}, {IW, ID / 2, D / 2 - T, Back}, {ID, IW / 2, W / 2 - T, -ToRight}};
 		for (const auto& S : Sides)
@@ -744,16 +908,87 @@ namespace
 			P.Piece(SurPart::Cornice, X + Arcades / 2 * FMath::Sin(S.Ry), Floor - 0.26, Z + Arcades / 2 * FMath::Cos(S.Ry), S.Ry, FVector(S.Length - Arcades, 1, 1));
 			P.Piece(SurPart::Cornice, X + Arcades / 2 * FMath::Sin(S.Ry), H - 0.26, Z + Arcades / 2 * FMath::Cos(S.Ry), S.Ry, FVector(S.Length - Arcades, 1, 1));
 			// The rooms' doors under and on the gallery
-			Line(P, SurPart::DoorSmall, Bays, S.Length, -S.RoomAxis, 0, 0, 0, S.Ry, bGate ? 1 : 0);
-			Line(P, SurPart::DoorSmall, Bays, S.Length, -S.RoomAxis, 0, Floor + 0.05, 0, S.Ry, bGate ? 1 : 0);
+			if (bRooms && S.Ry == 0)
+			{
+				HanRooms(P, W, -D / 2, T, Floor, H, Bays, Bay);
+				Line(P, SurPart::DoorSmall, Bays, S.Length, -S.RoomAxis, 0, 0, 0, S.Ry);
+				Line(P, SurPart::DoorSmall, Bays, S.Length, -S.RoomAxis, 0, Floor + 0.05, 0, S.Ry, S.Length / 2 - Bay);
+			}
+			else if (bRooms && S.Ry == ToRight)
+			{
+				// None where the stair runs up in front of them
+				for (int32 I = 0; I < Bays; ++I)
+				{
+					const double At = S.Length / 2 - (I + 0.5) * Bay;
+					for (const double Y : {0.0, Floor + 0.05})
+					{
+						if (At > StairFoot + 0.8 || At < StairHead - 0.8)
+						{
+							P.Piece(SurPart::DoorSmall, -S.RoomAxis, Y, At, S.Ry);
+						}
+					}
+				}
+			}
+			else
+			{
+				Line(P, SurPart::DoorSmall, Bays, S.Length, -S.RoomAxis, 0, 0, 0, S.Ry, bGate ? 1 : 0);
+				Line(P, SurPart::DoorSmall, Bays, S.Length, -S.RoomAxis, 0, Floor + 0.05, 0, S.Ry, bGate ? 1 : 0);
+			}
+			if (bRooms)
+			{
+				P.Blocker(S.Length, 1.15, 0.3, X, Floor, Z, S.Ry);
+			}
 		}
 		// The gallery's floor; over the gate's passage it stays open
 		const double Deep = Gallery - Arcades / 2, Across = D / 2 - T - Deep / 2, Side = W / 2 - T - Deep / 2;
-		P.Box(W - 2 * T, 0.28, Deep, Mat::CutLimestone, 0, Floor - 0.24, -Across);
+		const auto Slab = [&](double SlabW, double SlabD, double LX, double LZ)
+		{
+			if (bRooms)
+			{
+				P.Deck(SlabW, 0.28, SlabD, Mat::CutLimestone, LX, Floor - 0.24, LZ);
+			}
+			else
+			{
+				P.Box(SlabW, 0.28, SlabD, Mat::CutLimestone, LX, Floor - 0.24, LZ);
+			}
+		};
+		Slab(W - 2 * T, Deep, 0, -Across);
 		for (const int32 S : {-1, 1})
 		{
-			P.Box((W - 2 * T - Gate - 0.4) / 2, 0.28, Deep, Mat::CutLimestone, S * (W / 2 - T + Gate / 2 + 0.2) / 2, Floor - 0.24, Across);
-			P.Box(Deep, 0.28, ID + Arcades, Mat::CutLimestone, S * Side, Floor - 0.24, 0);
+			Slab((W - 2 * T - Gate - 0.4) / 2, Deep, S * (W / 2 - T + Gate / 2 + 0.2) / 2, Across);
+			if (bRooms)
+			{
+				// A rail where the gallery stops over the gate's passage
+				const double Edge = S * (Gate / 2 + 0.34);
+				P.Row(SurPart::StoneRail, Deep, Edge, Floor, Across, UE_HALF_PI);
+				P.Blocker(0.25, 1.15, Deep, Edge, Floor, Across);
+			}
+			if (!bRooms || S > 0)
+			{
+				Slab(Deep, ID + Arcades, S * Side, 0);
+			}
+		}
+		if (bRooms)
+		{
+			const double WallX = -(W / 2 - T), Half = (ID + Arcades) / 2, Rail = WallX + StairW + 0.1;
+			// The gallery's floor leaves the stair open
+			Slab(Deep, Half - StairFoot, -Side, (Half + StairFoot) / 2);
+			Slab(Deep, Half + StairHead, -Side, (-Half + StairHead) / 2);
+			Slab(Deep - StairW, StairFoot - StairHead, WallX + StairW + (Deep - StairW) / 2, 0);
+			for (int32 I = 0; I < Steps; ++I)
+			{
+				const double Top = (Floor + 0.04) * (I + 1) / Steps, Z = StairFoot - (I + 0.5) * Run;
+				P.Box(StairW, Top, Run + 0.01, Mat::CutLimestone, WallX + StairW / 2, 0, Z);
+				if (I % 2 == 0)
+				{
+					// Its outer wall climbs with it in low steps and ends under the gallery's floor
+					P.Box(0.18, FMath::Min(Top + 1.0, Floor - 0.24), 2 * Run, Mat::CutBasalt, WallX + StairW + 0.09, 0, Z - Run / 2);
+				}
+			}
+			P.Row(SurPart::StoneRail, StairFoot - StairHead, Rail, Floor + 0.04, 0, UE_HALF_PI);
+			P.Blocker(0.25, 1.15, StairFoot - StairHead, Rail, Floor, 0);
+			P.Row(SurPart::StoneRail, StairW, WallX + StairW / 2, Floor + 0.04, StairFoot + 0.12);
+			P.Blocker(StairW, 1.15, 0.25, WallX + StairW / 2, Floor, StairFoot + 0.12);
 		}
 		CourtRoof(P, W, D, T + Gallery + Arcades / 2, H);
 		P.Box(IW - 1, 0.08, ID - 1, Mat::CutLimestone, 0, 0.06, 0);
@@ -1270,7 +1505,7 @@ void ASurCity::Rebuild()
 	Reserve(Mesudiye + FVector2D(12, 0), 16);
 	Medrese(Place(Spot(TEXT("zinciriye")), UE_PI), 18, 20);
 	Reserve(Spot(TEXT("zinciriye")), 14);
-	Han(Place(Spot(TEXT("hasanPasa")), UE_HALF_PI), 40, 36);
+	Han(Place(Spot(TEXT("hasanPasa")), UE_HALF_PI), 40, 36, true);
 	Reserve(Spot(TEXT("hasanPasa")), 28);
 	DortAyakli(Place(Spot(TEXT("dortAyakli"))));
 	Reserve(Spot(TEXT("dortAyakli")) + FVector2D(-4, 0), 16);
@@ -1973,6 +2208,7 @@ void ASurCity::Rebuild()
 	}
 
 	Builder.Finish();
+	Interiors = Builder.Interiors();
 	BuiltFrom = Recipe;
 	MarkPackageDirty();
 }

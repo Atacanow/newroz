@@ -44,6 +44,7 @@ namespace SurPart
 	inline const FName Door("Door");               // 1.5 by 2.7, pointed, 3.2 to the top of its moulding
 	inline const FName DoorFrame("DoorFrame");     // the stone of Door alone, for one that stands open
 	inline const FName DoorLeaf("DoorLeaf");       // 1.4 by 2.4
+	inline const FName DoorWing("DoorWing");       // 0.68 by 2.4, half of a room's double door, folded back against the wall
 	inline const FName DoorSmall("DoorSmall");     // 1.1 by 2.1, 2.8 with its relieving arch
 	inline const FName BayWindow("BayWindow");     // 4.4 wide, 2.8 tall, reaching 1.05 out, its brackets 0.95 below
 	inline const FName Spout("Spout");
@@ -74,6 +75,11 @@ namespace SurPart
 	inline const FName ColumnLeafCapital("ColumnLeafCapital"); // two rows of leaves, 2.15 tall
 	inline const FName MosqueWindow("MosqueWindow");   // 1.2 by 2.0, barred, 3.3 to the top of its relieving arch
 	inline const FName MosqueWindowHigh("MosqueWindowHigh"); // 1.1 by 2.0, pointed, a pierced stone screen
+	inline const FName WindowScreen("WindowScreen");   // MosqueWindowHigh for an opening that goes through the wall: its screen can be seen from both sides, without glass
+	inline const FName DivanSeat("DivanSeat");         // a metre along X, 0.8 out from the wall at Z = 0, its seat at 0.42; laid in rows
+	inline const FName Cushion("Cushion");             // 0.82 wide, leaning on the wall at Z = 0
+	inline const FName CoffeeTray("CoffeeTray");       // copper, 0.92 across on a folding stand, with a jug and cups
+	inline const FName Chest("Chest");                 // 0.9 by 0.5, its back at Z = 0
 	inline const FName WindowSlit("WindowSlit");       // 0.22 by 0.9
 	inline const FName StoneRail("StoneRail");         // a metre along X, 0.95 tall; laid in rows
 	inline const FName Portal("Portal");               // 4.4 by 6.0, standing 0.7 out of the wall, its niche 2.7 wide
@@ -102,6 +108,23 @@ namespace SurPart
 	/** A part this thin (m) in two directions is fine detail: see FSurKitSettings::FineCullDistance. */
 	constexpr double FineBelow = 0.1;
 }
+
+/** A room the player can walk into: how it sounds and how much of the outside it keeps out. */
+USTRUCT()
+struct NEWROZ_API FSurInterior
+{
+	GENERATED_BODY()
+
+	/** The room as a unit cube around its centre, relative to the builder; its scale is the room's size in centimetres. */
+	UPROPERTY()
+	FTransform Room;
+
+	/** How long a sound takes to die away (s). */
+	UPROPERTY()
+	float Decay = 1.f;
+
+	bool Contains(const FVector& Point) const { return Room.InverseTransformPosition(Point).GetAbs().GetMax() <= 0.5; }
+};
 
 /** What a builder is made of: the kit meshes, the surfaces, and how its instances are grouped. */
 USTRUCT(BlueprintType)
@@ -178,6 +201,12 @@ public:
 	 */
 	void Light(const FVector& At, double Reach, double Candelas);
 
+	/** Marks a room someone can walk into: a unit cube under Transform, in metres, where a sound dies away over Decay seconds. */
+	void Interior(const FTransform& Transform, double Decay);
+
+	/** The rooms marked so far. */
+	const TArray<FSurInterior>& Interiors() const { return Rooms; }
+
 	/** Creates the components. Call once, after everything is added. */
 	void Finish();
 
@@ -222,6 +251,7 @@ private:
 		double Candelas;
 	};
 	TArray<FLamp> Lamps;
+	TArray<FSurInterior> Rooms;
 	bool bMuted = false;
 	/** Built for the mobile renderer. */
 	bool bPhone = false;
@@ -275,6 +305,8 @@ struct NEWROZ_API FSurPlace
 	void Row(FName Name, double Length, double LX, double LY, double LZ, double Ry = 0, double Across = 1) const;
 	/** Invisible box standing on LY that blocks movement. */
 	void Blocker(double W, double H, double D, double LX, double LY, double LZ, double Ry = 0) const;
+	/** The space inside a room, standing on LY: see FSurKit::Interior. */
+	void Interior(double W, double H, double D, double LX, double LY, double LZ, double Decay) const;
 
 private:
 	/** Places a part whose mesh origin sits Lift above its base. */

@@ -177,10 +177,11 @@ namespace
 			}
 		}
 
-		/** Plan position in metres. */
-		bool Blocked(const FVector2D& At) const
+		/** Plan position in metres. Feet is the height of the floor there, Step how far above it a solid still is a step (cm). */
+		bool Blocked(const FVector2D& At, double Feet = 0, double Step = 30.0) const
 		{
-			constexpr double Radius = 42.0, Knee = 30.0, Head = 190.0;
+			constexpr double Radius = 42.0;
+			const double Knee = Feet + Step, Head = Feet + 190.0;
 			for (const FBox& Box : Boxes)
 			{
 				const FVector Local = Box.Frame.InverseTransformPosition(FSurPlan::ToWorld(At));
@@ -195,6 +196,43 @@ namespace
 				}
 			}
 			return false;
+		}
+
+		/** Height of the floor under a spot for someone whose feet are at Feet: the highest solid that can be stepped on, or the ground (cm). */
+		double Floor(const FVector2D& At, double Feet) const
+		{
+			double Height = 0;
+			for (const FBox& Box : Boxes)
+			{
+				const FVector Local = Box.Frame.InverseTransformPosition(FSurPlan::ToWorld(At));
+				const double Top = Box.Frame.GetLocation().Z + Box.Half.Z;
+				if (Top <= Feet + 45.0 && FMath::Abs(Local.X) < Box.Half.X && FMath::Abs(Local.Y) < Box.Half.Y)
+				{
+					Height = FMath::Max(Height, Top);
+				}
+			}
+			return Height;
+		}
+
+		/** Walks through the points and returns how many of them were reached; Feet ends at the height of the last floor. */
+		int32 Walk(const TArray<FVector2D>& Path, double& Feet) const
+		{
+			for (int32 I = 0; I + 1 < Path.Num(); ++I)
+			{
+				const int32 Steps = FMath::CeilToInt32(FVector2D::Distance(Path[I], Path[I + 1]) / 0.1);
+				for (int32 K = 1; K <= Steps; ++K)
+				{
+					const FVector2D At = FMath::Lerp(Path[I], Path[I + 1], double(K) / Steps);
+					const double Next = Floor(At, Feet);
+					// Going up a stair, the step after the next one is already within reach of the body
+					if (Next < Feet - 45.0 || Blocked(At, Next, 62.0))
+					{
+						return I + 1;
+					}
+					Feet = Next;
+				}
+			}
+			return Path.Num();
 		}
 
 		bool BlockedBetween(const FVector2D& From, const FVector2D& To) const
@@ -404,7 +442,7 @@ bool FSurPiecesTest::RunTest(const FString&)
 		SurPart::LampPost, SurPart::CopperShelf,
 		SurPart::DomeShell, SurPart::DomeDrum, SurPart::Finial, SurPart::MinaretFoot, SurPart::MinaretShaft, SurPart::MinaretBalcony,
 		SurPart::MinaretCap, SurPart::ColumnBase, SurPart::ColumnCapital, SurPart::ColumnLeafCapital, SurPart::MosqueWindow,
-		SurPart::MosqueWindowHigh, SurPart::WindowSlit, SurPart::StoneRail, SurPart::Portal, SurPart::Mihrab, SurPart::Minbar,
+		SurPart::MosqueWindowHigh, SurPart::WindowScreen, SurPart::DivanSeat, SurPart::Cushion, SurPart::CoffeeTray, SurPart::Chest, SurPart::DoorWing, SurPart::WindowSlit, SurPart::StoneRail, SurPart::Portal, SurPart::Mihrab, SurPart::Minbar,
 		SurPart::Ablution, SurPart::AblutionRoof, SurPart::StoneRing, SurPart::Merlon, SurPart::Bell, SurPart::Batter, SurPart::ArrowSlit};
 	for (const FName Piece : Pieces)
 	{
@@ -478,6 +516,58 @@ bool FSurCityTest::RunTest(const FString&)
 		}
 		TestEqual(FString::Printf(TEXT("places where avenue %d is closed"), I), Closed, 0);
 	}
+	return true;
+}
+
+// The prayer hall and the upper rooms of Hasan Pasa Han can be walked into, up the stair and through their doors (#43)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSurInteriorsTest, "Newroz.Sur.Interiors", TestFlags)
+bool FSurInteriorsTest::RunTest(const FString&)
+{
+	const TSharedPtr<FJsonObject> Data = MapData();
+	if (!TestTrue(TEXT("Veri/harita.json parses"), Data.IsValid()))
+	{
+		return false;
+	}
+	FTestWorld Scene;
+	ASurCity* City = Scene.World->SpawnActor<ASurCity>();
+	City->Plan = RealPlan(*Data);
+	City->Kit = KitSettings();
+	City->Rebuild();
+	const TArray<FSurInterior>& Rooms = City->GetInteriors();
+	TestEqual(TEXT("rooms"), Rooms.Num(), 4);
+	const FSolids Solids(*City);
+	const FSurKitSettings Empty;
+	FSurKit None(Scene.World->SpawnActor<ASurCity>(), Empty);
+
+	const auto Enter = [&](const TCHAR* What, const TCHAR* PlaceName, double Rot, const TArray<FVector2D>& Local, double Height)
+	{
+		const FVector2D Centre = City->Plan.Places.FindRef(FName(PlaceName));
+		const FSurPlace Place{None, Centre.X, Centre.Y, Rot};
+		TArray<FVector2D> Path;
+		for (const FVector2D& Point : Local)
+		{
+			Path.Add(Place.Ground(Point.X, Point.Y));
+		}
+		double Feet = 0;
+		const int32 Reached = Solids.Walk(Path, Feet);
+		TestEqual(FString::Printf(TEXT("%s: points reached"), What), Reached, Path.Num());
+		TestTrue(FString::Printf(TEXT("%s: floor at %.0f cm"), What, Feet), FMath::Abs(Feet - Height) < 15.0);
+		const FVector Chest = FSurPlan::ToWorld(Path.Last()) + FVector(0, 0, Feet + 90.0);
+		const FVector Start = FSurPlan::ToWorld(Path[0]) + FVector(0, 0, 90.0);
+		TestTrue(FString::Printf(TEXT("%s: counts as inside"), What), Rooms.ContainsByPredicate([&](const FSurInterior& Room) { return Room.Contains(Chest); }));
+		TestFalse(FString::Printf(TEXT("%s: the court does not"), What), Rooms.ContainsByPredicate([&](const FSurInterior& Room) { return Room.Contains(Start); }));
+	};
+	Enter(TEXT("prayer hall"), TEXT("uluCami"), 0, {{20, 11.5}, {20, 16.5}, {20.7, 19.4}, {20.7, 22}}, 0);
+	const TArray<FVector2D> Up = {{-8, 8.32}, {-14.8, 8.32}, {-14.8, -4.3}, {-14.1, -4.6}, {-14.1, -12.1}};
+	TArray<FVector2D> Way = Up;
+	Way.Append({{-7.09, -12.1}, {-7.09, -14.6}});
+	Enter(TEXT("guest room"), TEXT("hasanPasa"), UE_HALF_PI, Way, 525);
+	Way = Up;
+	Way.Append({{0, -12.1}, {0, -15.5}});
+	Enter(TEXT("coffee room"), TEXT("hasanPasa"), UE_HALF_PI, Way, 525);
+	Way = Up;
+	Way.Append({{7.09, -12.1}, {7.09, -14.8}});
+	Enter(TEXT("merchant's room"), TEXT("hasanPasa"), UE_HALF_PI, Way, 525);
 	return true;
 }
 

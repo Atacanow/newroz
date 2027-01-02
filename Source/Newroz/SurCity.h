@@ -36,9 +36,15 @@ public:
 	/** Lays the city out again when the saved one was built from an older recipe: the map need not be saved for every change here. */
 	virtual void PostInitializeComponents() override;
 
+	/** The rooms someone can walk into: the prayer hall of the Great Mosque and the rooms of Hasan Pasa Han. */
+	const TArray<FSurInterior>& GetInteriors() const { return Interiors; }
+
 private:
+	UPROPERTY()
+	TArray<FSurInterior> Interiors;
+
 	/** Raise this whenever Rebuild() lays anything out differently. */
-	static constexpr int32 Recipe = 3;
+	static constexpr int32 Recipe = 4;
 
 	/** The recipe the components in the map came from. */
 	UPROPERTY()

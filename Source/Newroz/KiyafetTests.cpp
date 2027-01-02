@@ -9,6 +9,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "KawaCharacter.h"
+#include "Rendering/SkeletalMeshRenderData.h"
 #include "Misc/AutomationTest.h"
 #include "ReferenceSkeleton.h"
 
@@ -68,14 +69,23 @@ bool FKiyafetKilikTest::RunTest(const FString&)
 	if (AKawaCharacter* Kawa = Dunya->SpawnActor<AKawaCharacter>())
 	{
 		TSet<FString> Giyilen;
+		int32 Ucgen = 0;
 		TArray<USkeletalMeshComponent*> Bilesenler;
 		Kawa->GetComponents(Bilesenler);
 		for (const USkeletalMeshComponent* B : Bilesenler)
 		{
 			if (!B->GetSkeletalMeshAsset()) continue;
 			Giyilen.Add(B->GetSkeletalMeshAsset()->GetName());
+			const FSkeletalMeshRenderData* Cizim = B->GetSkeletalMeshAsset()->GetResourceForRendering();
+			if (TestTrue(B->GetSkeletalMeshAsset()->GetName() + TEXT(" çizilebiliyor"), Cizim && !Cizim->LODRenderData.IsEmpty()))
+			{
+				// Hazır kolun tek basamağı var
+				Ucgen += Cizim->LODRenderData[FMath::Min(Kiyafet::KilikTelefonLod, Cizim->LODRenderData.Num() - 1)].GetTotalFaces();
+			}
 			TestTrue(TEXT("her parça gövdeyi izler"), B == Kawa->GetMesh() || B->LeaderPoseComponent.Get() == Kawa->GetMesh());
 		}
+		AddInfo(FString::Printf(TEXT("Telefonda %d üçgen"), Ucgen));
+		TestTrue(TEXT("Telefonda 30 bin üçgeni geçmez"), Ucgen <= 30000);
 		for (const FKiyafetSecimi& S : Kiyafet::KilikTakimi(TEXT("kawa"))) TestTrue(S.Parca + TEXT(" giyildi"), Giyilen.Contains(S.Parca));
 		TestTrue(TEXT("kendi yüzü ve sakalı"), Giyilen.Contains(TEXT("yuz_e_kawa")) && Giyilen.Contains(TEXT("sakal_kawa_gur")));
 		TestFalse(TEXT("hazır kıyafetten ve yüzden iz yok"), Giyilen.Contains(TEXT("Male_Peasant_Body")) || Giyilen.Contains(TEXT("Skin")) || Giyilen.Contains(TEXT("Hair_Buzzed")));

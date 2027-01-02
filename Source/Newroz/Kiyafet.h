@@ -41,6 +41,9 @@ namespace Kiyafet
 	 */
 	NEWROZ_API bool Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Takim, const FRandomStream& Rastgele, const FYuzSecimi* Yuzu = nullptr);
 
+	/** Adı olan kişilerin parçalarının telefonda kullandığı en ayrıntılı basamak. */
+	inline constexpr int32 KilikTelefonLod = 1;
+
 	/**
 	 * Hikâyede adı olan birinin kılığı: Veri/kiyafetler.json, kisiler (ör. "kawa"). Hazır halk kitini giymiş Kisi'ye kendi kıyafetini,
 	 * yüzünü ve boyunu verir; çarpışma kapsülü değişmez. Kılık ya da bir modeli yoksa dokunmaz, false döner.

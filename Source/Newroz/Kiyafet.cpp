@@ -4,6 +4,7 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/World.h"
 #include "EldekiEsya.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -304,8 +305,12 @@ bool Kiyafet::KilikGiydir(AActor& Kisi, const FString& Ad)
 	if (!Kilik || !Giydir(Kisi, Kilik->bKadin, Kilik->Takim, FRandomStream(0), &Kilik->Yuz)) return false;
 	TArray<USkeletalMeshComponent*> Parcalar;
 	Kisi.GetComponents(Parcalar);
+	const UWorld* Dunya = Kisi.GetWorld();
+	const bool bTelefon = Dunya && Dunya->GetFeatureLevel() <= ERHIFeatureLevel::ES3_1;
 	for (USkeletalMeshComponent* P : Parcalar)
 	{
+		// En ayrıntılı hâli telefonda yakından bile fazla: üçgen sayısı sınırı aşılır
+		if (bTelefon) P->OverrideMinLOD(KilikTelefonLod);
 		// Modelin sıfırı ayağının altıdır: büyüyünce yere basmayı sürdürür
 		if (!P->LeaderPoseComponent.IsValid() && P->GetSkeletalMeshAsset()) P->SetRelativeScale3D(FVector(Kilik->Yuz.Boy));
 	}

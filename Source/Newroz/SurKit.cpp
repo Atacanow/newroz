@@ -30,6 +30,8 @@ FSurKit::FSurKit(AActor* InOwner, const FSurKitSettings& InSettings)
 	{
 		if (Component->ComponentHasTag(KitTag))
 		{
+			// Rebuild runs inside a transaction: recorded first, an undo brings the component back and not just its place in the list
+			Component->Modify();
 			Component->DestroyComponent();
 		}
 	}

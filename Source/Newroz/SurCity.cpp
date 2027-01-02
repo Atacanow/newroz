@@ -9,6 +9,7 @@ namespace
 		const FName Gold("Gold"), Copper("Copper"), Iron("Iron"), Lead("Lead"), Tile("Tile");
 		const FName Ember("Ember"), Kilim("Kilim"), Lamp("Lamp"), Window("Window");
 		const FName Water("Water"), Street("Street"), Leaf("Leaf");
+		const FName CutBasalt("CutBasalt"), CutLimestone("CutLimestone"), Render("Render"), Earth("Earth");
 		const FName Awnings[] = {"Awning0", "Awning1", "Awning2", "Awning3"};
 	}
 
@@ -90,47 +91,89 @@ namespace
 		double R;
 	};
 
-	// --- House details (Out is +1 on a wall that faces local +Z, -1 on one that faces -Z) ---
+	// --- House details ---
 
-	/** Iron bars over a window W wide and H high whose sill is at LY, on the wall face at LZ. */
-	void Grille(const FSurPlace& P, double W, double H, double LX, double LY, double LZ, int32 Out)
+	/** Turns a piece's front, local +Z, towards +X; towards -X it is the negative, towards -Z it is Back. */
+	constexpr double ToRight = UE_HALF_PI;
+	constexpr double Back = UE_PI;
+
+	/** Which sides or corners of a box get something, seen from above with the front at the bottom. */
+	namespace ESide
 	{
-		const double Z = LZ + Out * 0.1;
-		for (const int32 Bar : {-1, 0, 1})
+		constexpr uint8 Front = 1, Rear = 2, Left = 4, Right = 8, All = 15;
+	}
+
+	/** One moulding along the chosen sides of a box W by D; it runs on past the corners by its own depth so that it closes around them. */
+	void Around(const FSurPlace& P, FName Name, double Deep, double W, double D, double LX, double LY, double LZ, uint8 Sides)
+	{
+		const FVector Across(W + 2 * Deep, 1, 1), Along(D + 2 * Deep, 1, 1);
+		if (Sides & ESide::Front) { P.Piece(Name, LX, LY, LZ + D / 2, 0, Across); }
+		if (Sides & ESide::Rear) { P.Piece(Name, LX, LY, LZ - D / 2, Back, Across); }
+		if (Sides & ESide::Right) { P.Piece(Name, LX + W / 2, LY, LZ, ToRight, Along); }
+		if (Sides & ESide::Left) { P.Piece(Name, LX - W / 2, LY, LZ, -ToRight, Along); }
+	}
+
+	void Cornice(const FSurPlace& P, double W, double D, double LX, double Top, double LZ, uint8 Sides = ESide::All)
+	{
+		Around(P, SurPart::Cornice, 0.165, W, D, LX, Top - 0.26, LZ, Sides);
+	}
+
+	void Plinth(const FSurPlace& P, double W, double D, double LX, double LZ, uint8 Sides = ESide::All)
+	{
+		Around(P, SurPart::Plinth, 0.1, W, D, LX, 0, LZ, Sides);
+	}
+
+	/** Corner stones up the edge at LX/LZ of a wall H high. SX and SZ say which way the corner points. */
+	void Quoins(const FSurPlace& P, double LX, double LZ, int32 SX, int32 SZ, double H, double Base = 0)
+	{
+		const int32 Count = FMath::Max(1, FMath::RoundToInt32(H / SurPart::QuoinHeight));
+		const double Tall = H / Count;
+		const double Ry = SX > 0 ? (SZ > 0 ? 0 : UE_HALF_PI) : (SZ > 0 ? -UE_HALF_PI : UE_PI);
+		for (int32 I = 0; I < Count; ++I)
 		{
-			P.Box(0.035, H + 0.12, 0.035, Mat::Iron, LX + Bar * W * 0.27, LY - 0.06, Z);
+			P.Piece(SurPart::Quoin, LX, Base + I * Tall, LZ, Ry, FVector(1, 1, Tall / SurPart::QuoinHeight));
 		}
-		P.Box(W + 0.12, 0.035, 0.035, Mat::Iron, LX, LY + H * 0.3, Z);
-		P.Box(W + 0.12, 0.035, 0.035, Mat::Iron, LX, LY + H * 0.7, Z);
 	}
 
-	/** Two iron straps and a knocker on a door W wide that stands on LY, on the wall face at LZ. */
-	void DoorIron(const FSurPlace& P, double W, double LX, double LY, double LZ, int32 Out)
+	void BarredWindow(const FSurPlace& P, double LX, double LY, double LZ, double Ry)
 	{
-		const double Z = LZ + Out * 0.08;
-		P.Box(W - 0.1, 0.07, 0.03, Mat::Iron, LX, LY + 0.55, Z);
-		P.Box(W - 0.1, 0.07, 0.03, Mat::Iron, LX, LY + 1.65, Z);
-		P.Box(0.09, 0.14, 0.05, Mat::Iron, LX + W * 0.22, LY + 1.1, Z);
+		P.Piece(SurPart::Window, LX, LY, LZ, Ry);
+		P.Piece(SurPart::WindowBars, LX, LY, LZ, Ry);
 	}
 
-	/** Timber eave under a roof edge at LY: a board carried on rafter ends, along a wall W long. */
-	void Eave(const FSurPlace& P, double W, double LX, double LY, double LZ, int32 Out)
+	/** Stones around the head of an opening Arches() made with the same width and height. LZ is the face of the wall. */
+	void Ring(const FSurPlace& P, double ArchW, double ArchH, double LX, double LY, double LZ, double Ry = 0)
 	{
-		P.Box(W + 0.5, 0.07, 0.6, Mat::Wood, LX, LY - 0.07, LZ + Out * 0.3);
-		const int32 Rafters = FMath::Max(2, FMath::RoundToInt32(W / 1.3));
-		for (int32 I = 0; I < Rafters; ++I)
+		P.Piece(SurPart::ArchRing, LX, LY + ArchH - ArchW * SurPart::ArchRise, LZ, Ry, FVector(ArchW, 1, ArchW));
+	}
+
+	/**
+	 * Flat roof of beaten earth over walls W by D that end at LY. One that is climbed to keeps a level deck
+	 * to walk on, and only a skin of earth over it. Returns the height of its top.
+	 */
+	double EarthRoof(const FSurPlace& P, double W, double D, double LX, double LY, double LZ, bool bWalked)
+	{
+		if (bWalked)
 		{
-			P.Box(0.12, 0.14, 0.55, Mat::Wood, LX - W / 2 + (I + 0.5) * W / Rafters, LY - 0.21, LZ + Out * 0.275);
+			P.Deck(W + 0.2, 0.35, D + 0.2, Mat::Earth, LX, LY, LZ);
+			P.Piece(SurPart::EarthRoof, LX, LY + 0.33, LZ, 0, FVector(W + 0.16, D + 0.16, 0.35));
+			return LY + 0.35;
 		}
+		P.Box(W + 0.2, 0.2, D + 0.2, Mat::Earth, LX, LY, LZ);
+		P.Piece(SurPart::EarthRoof, LX, LY + 0.17, LZ, 0, FVector(W + 0.34, D + 0.34, 1.3));
+		return LY + 0.3;
 	}
 
-	/** Low wall around a flat roof W by D whose top is at LY: people sleep up here in summer. */
+	/** Low wall with a stone coping around a flat roof W by D whose top is at LY: people sleep up here in summer. */
 	void Parapet(const FSurPlace& P, double W, double D, FName Material, double LX, double LY, double LZ)
 	{
+		constexpr double High = 0.6, Thick = 0.24;
 		for (const int32 S : {-1, 1})
 		{
-			P.Box(W, 0.55, 0.22, Material, LX, LY, LZ + S * (D / 2 - 0.11));
-			P.Box(0.22, 0.55, D - 0.44, Material, LX + S * (W / 2 - 0.11), LY, LZ);
+			P.Box(W, High, Thick, Material, LX, LY, LZ + S * (D / 2 - Thick / 2));
+			P.Box(Thick, High, D - 2 * Thick, Material, LX + S * (W / 2 - Thick / 2), LY, LZ);
+			P.Row(SurPart::Coping, W + 0.1, LX, LY + High, LZ + S * (D / 2 - Thick / 2), 0, 0.36);
+			P.Row(SurPart::Coping, D - 2 * Thick - 0.1, LX + S * (W / 2 - Thick / 2), LY + High, LZ, UE_HALF_PI, 0.36);
 		}
 	}
 
@@ -140,45 +183,37 @@ namespace
 	 */
 	void Kabalti(const FSurPlace& P, double Gap, double LZ)
 	{
-		constexpr double Clear = 3.0, Depth = 3.6, Room = 2.5;
+		constexpr double Clear = 3.0, Depth = 3.6, Room = 2.5, ArchH = 2.6;
 		for (const int32 S : {-1, 1})
 		{
 			// Two centimetres into the passage, so the wall never shares a face with the house behind it
-			P.Box(0.3, Clear, Depth, Mat::Basalt, S * (Gap / 2 + 0.13), 0, LZ);
-			// Between the side walls, not through them: the arch's pale stone would flicker against their ends
-			P.Arches(Gap - 0.04, Clear, 0.4, Gap - 0.5, 2.6, 1, Mat::Limestone, 0, 0, LZ + S * (Depth / 2 - 0.2));
-			// Beam ends show under the room, as the timber floor they carry would
-			P.Box(Gap + 0.3, 0.16, 0.16, Mat::Wood, 0, Clear - 0.16, LZ + S * 0.9);
+			P.Box(0.3, Clear, Depth, Mat::CutBasalt, S * (Gap / 2 + 0.13), 0, LZ);
+			// Between the side walls, not through them: the arch would flicker against their ends
+			P.Arches(Gap - 0.04, Clear, 0.4, Gap - 0.5, ArchH, 1, Mat::CutBasalt, 0, 0, LZ + S * (Depth / 2 - 0.2));
+			Ring(P, Gap - 0.5, ArchH, 0, 0, LZ + S * Depth / 2, S > 0 ? 0 : Back);
 		}
-		P.Box(Gap + 0.56, Room, Depth, Mat::Basalt, 0, Clear, LZ);
-		P.Box(Gap + 0.64, 0.25, Depth + 0.08, Mat::Limestone, 0, Clear + Room - 0.6, LZ);
-		P.Box(Gap + 0.76, 0.3, Depth + 0.2, Mat::Roof, 0, Clear + Room, LZ);
+		// Beams show under the room, as the timber floor they carry would
+		for (const double Z : {-1.15, -0.4, 0.4, 1.15})
+		{
+			P.Box(Gap + 0.3, 0.17, 0.15, Mat::Wood, 0, Clear - 0.17, LZ + Z);
+		}
+		P.Box(Gap - 0.02, 0.04, Depth - 0.84, Mat::Wood, 0, Clear - 0.03, LZ);
+		P.Box(Gap + 0.56, Room, Depth, Mat::CutBasalt, 0, Clear, LZ);
+		Cornice(P, Gap + 0.56, Depth, 0, Clear + Room, LZ, ESide::Front | ESide::Rear);
+		EarthRoof(P, Gap + 0.56, Depth, 0, Clear + Room, LZ, false);
 		for (const int32 S : {-1, 1})
 		{
-			const double Face = LZ + S * (Depth / 2 + 0.02);
-			P.Box(0.7, 0.9, 0.12, Mat::Window, 0, Clear + 0.8, Face);
-			Grille(P, 0.7, 0.9, 0, Clear + 0.8, Face, S);
+			BarredWindow(P, 0, Clear + 0.45, LZ + S * Depth / 2, S > 0 ? 0 : Back);
 		}
 	}
 
-	/** Street fountain: a basalt slab with an arched niche, a spout and a trough to drink from. */
+	/** Street fountain: a slab of cut stone with an arched niche, a spout and a trough to drink from. */
 	void Fountain(const FSurPlace& P)
 	{
-		P.Box(2.6, 3.0, 0.5, Mat::Basalt, 0, 0, 0);
-		P.Box(1.3, 2.0, 0.1, Mat::DarkBasalt, 0, 0, 0.27);
-		P.Arches(2.2, 2.6, 0.25, 1.3, 2.0, 1, Mat::Limestone, 0, 0, 0.36);
-		P.Box(2.9, 0.22, 0.85, Mat::Limestone, 0, 3.0, 0.08);
-		P.Box(0.3, 0.3, 0.05, Mat::Limestone, 0, 0.9, 0.34);
-		P.Box(0.07, 0.07, 0.3, Mat::Copper, 0, 1.0, 0.5);
-		// The trough is a rim around the water, not a block with water inside it, or the water would not show
-		P.Box(2.2, 0.4, 0.9, Mat::Basalt, 0, 0, 0.85);
-		P.Box(2.2, 0.2, 0.12, Mat::Basalt, 0, 0.4, 1.24);
-		for (const int32 S : {-1, 1})
-		{
-			P.Box(0.12, 0.2, 0.78, Mat::Basalt, S * 1.04, 0.4, 0.79);
-		}
-		P.Box(1.96, 0.04, 0.78, Mat::Water, 0, 0.5, 0.79);
-		P.Box(2.6, 0.12, 0.6, Mat::Limestone, 0, 0, 1.6);
+		P.Box(2.6, 2.8, 0.5, Mat::CutBasalt, 0, 0, 0);
+		P.Piece(SurPart::Fountain, 0, 0, 0);
+		P.Blocker(2.3, 0.56, 0.95, 0, 0, 0.73);
+		P.Blocker(2.6, 0.1, 0.65, 0, 0, 1.53);
 	}
 
 	// --- Building parts (local +Z is the front) ---
@@ -746,13 +781,32 @@ void ASurCity::Rebuild()
 	{
 		const FVector2D At = Spot(TEXT("demirhane"));
 		const FSurPlace D = Place(At);
-		D.Box(10, 5.5, 0.8, Mat::Basalt, 0, 0, -3.6);
-		for (const int32 S : {-1, 1})
+		// A shop on the street is a stone room open to it: back wall, side walls with corner stones, earth roof
+		auto ShopWalls = [](const FSurPlace& P, double H)
 		{
-			D.Box(0.8, 5.5, 7.2, Mat::Basalt, S * 4.6, 0, 0);
-		}
-		D.Box(10.4, 0.5, 8, Mat::DarkBasalt, 0, 5.5, 0.2);
-		D.Box(10.4, 0.25, 2.6, Mat::Wood, 0, 4.3, 4.9);
+			P.Box(10, H, 0.8, Mat::CutBasalt, 0, 0, -3.6);
+			for (const int32 S : {-1, 1})
+			{
+				P.Box(0.8, H, 6.4, Mat::CutBasalt, S * 4.6, 0, 0.4);
+				Quoins(P, S * 5, 3.6, S, 1, H);
+				Quoins(P, S * 5, -4, S, -1, H);
+				P.Piece(SurPart::Plinth, S * 5, 0, -0.2, S * ToRight, FVector(7.6, 1, 1));
+			}
+			P.Piece(SurPart::Plinth, 0, 0, -4, Back, FVector(10.2, 1, 1));
+			Cornice(P, 10, 7.6, 0, H, -0.2, ESide::Rear | ESide::Left | ESide::Right);
+			P.Box(10.4, 0.25, 8, Mat::Earth, 0, H, 0);
+			P.Piece(SurPart::EarthRoof, 0, H + 0.22, 0, 0, FVector(10.5, 8.1, 1.4));
+			P.Row(SurPart::Eave, 10.4, 0, H, 3.6);
+			// The beam that carries the roof over the open front
+			P.Box(8.4, 0.34, 0.3, Mat::Wood, 0, H - 0.34, 3.4);
+			// A boarded ceiling on poles, seen from under it
+			P.Box(8.4, 0.05, 6.8, Mat::Wood, 0, H - 0.06, 0.1);
+			for (int32 I = 0; I < 9; ++I)
+			{
+				P.Box(0.14, 0.16, 6.5, Mat::Wood, -3.8 + I * 0.95, H - 0.22, 0);
+			}
+		};
+		ShopWalls(D, 5.5);
 		// Forge, glowing coals and chimney
 		D.Box(2.4, 1.6, 1.8, Mat::DarkBasalt, -2.4, 0, -2.4);
 		D.Box(1.6, 0.25, 1.2, Mat::Ember, -2.4, 1.4, -2.3);
@@ -779,17 +833,17 @@ void ASurCity::Rebuild()
 					continue;
 				}
 				const FSurPlace Shop = Place(ShopAt);
-				Shop.Box(10, 5, 0.8, Mat::Basalt, 0, 0, -3.6);
+				ShopWalls(Shop, 5);
 				for (const int32 E : {-1, 1})
 				{
-					Shop.Box(0.8, 5, 7.2, Mat::Basalt, E * 4.6, 0, 0);
+					Shop.Piece(SurPart::CopperShelf, E * 2, 0, -3.2);
+					// Shutters folded back against the side walls
+					Shop.Piece(SurPart::DoorLeaf, E * 4.2, 0.05, 2.4, -E * ToRight);
 				}
-				Shop.Box(10.4, 0.5, 8, Mat::Roof, 0, 5, 0.2);
-				for (int32 K = 0; K < 6; ++K)
-				{
-					Shop.Ball(0.44, 0.35, 0.44, Mat::Copper, -3 + K * 1.2, 1 + (K % 2) * 0.9, -3);
-				}
-				Shop.Box(3, 0.9, 1, Mat::Wood, 0, 0, 1);
+				Shop.Piece(SurPart::Counter, 0, 0, 1);
+				Shop.Blocker(3.1, 0.86, 1, 0, 0, 1);
+				Shop.Piece(SurPart::Sack, 2.3, 0, 0.9, I);
+				Shop.Piece(SurPart::Sack, 2.9, 0, 0.3, I + 2, FVector(0.9));
 			}
 		}
 		Reserve(At, 52);
@@ -873,6 +927,8 @@ void ASurCity::Rebuild()
 	FRandom Leafy(2203);
 	// And so does what people keep in their courtyards
 	FRandom Life(3391);
+	// And the finish of the stone work
+	FRandom Trim(4711);
 	int32 Kabaltis = 0;
 	int32 Trees = 0;
 	int32 OpenCourts = 0;
@@ -882,135 +938,215 @@ void ASurCity::Rebuild()
 	{
 		const double H = 5 + Rand() * 4;
 		const FSurPlace HP = Place(At, Rot);
-		const FName Body = Rand() < 0.2 ? Mat::Plaster : Mat::Basalt;
+		const bool bStone = Rand() >= 0.2;
+		const FName Body = bStone ? Mat::CutBasalt : Mat::Render;
 		// The web version draws its window glow variant here; drawing it keeps the sequence in step
 		Rand();
-		// Back wing (two storeys), side wing, street wall
-		HP.Box(W, H, 4.4, Body, 0, 0, -D / 2 + 2.2);
 		const int32 Side = Rand() < 0.5 ? -1 : 1;
 		const double H2 = H * (0.6 + Rand() * 0.3);
-		HP.Box(3.6, H2, D - 5.2, Body, Side * (W / 2 - 1.8), 0, 0.4);
-		// Every house draws the same six numbers, whether it uses them or not, so one house's luck never shifts the next one's
+		// Every house draws the same numbers, whether it uses them or not, so one house's luck never shifts the next one's
 		const double Luck[] = {Life(), Life(), Life(), Life(), Life(), Life()};
+		const double Look[] = {Trim(), Trim(), Trim(), Trim(), Trim(), Trim()};
 		// Three courtyards in ten stand open to the lane
 		const bool bOpen = Luck[0] < 0.3;
 		constexpr double Rise = 0.3;
 		// An outside stair needs a side wing low enough to reach within its own length; mostly where someone can get in to climb it
 		const bool bStair = H2 + 0.35 <= D - 5.5 && Luck[1] < (bOpen ? 0.8 : 0.25);
+
+		// Back wing, two storeys. The iwan is a room cut into its court side: solid behind, and walls left, right and above
+		const double Rear0 = -D / 2, Court0 = Rear0 + 4.4;
+		constexpr double IwanW = 3.0, IwanDeep = 2.4, IwanArch = 2.4;
+		const double IwanX = -Side * W * 0.15;
+		const double IwanArchH = FMath::Clamp(H * 0.52, 2.7, 3.8), IwanH = IwanArchH + 0.15;
+		HP.Box(W, H, 4.4 - IwanDeep, Body, 0, 0, Rear0 + (4.4 - IwanDeep) / 2);
+		const double WestOfIwan = IwanX - IwanW / 2 + W / 2, EastOfIwan = W / 2 - IwanX - IwanW / 2;
+		HP.Box(WestOfIwan, H, IwanDeep, Body, -W / 2 + WestOfIwan / 2, 0, Court0 - IwanDeep / 2);
+		HP.Box(EastOfIwan, H, IwanDeep, Body, W / 2 - EastOfIwan / 2, 0, Court0 - IwanDeep / 2);
+		HP.Box(IwanW, H - IwanH, IwanDeep, Body, IwanX, IwanH, Court0 - IwanDeep / 2);
+		HP.Arches(IwanW + 0.3, IwanH + 0.15, 0.4, IwanArch, IwanArchH, 1, Mat::CutBasalt, IwanX, 0, Court0 - 0.12);
+		Ring(HP, IwanArch, IwanArchH, IwanX, 0, Court0 + 0.08);
+
+		// Side wing, and the roofs of both
+		const double WingX = Side * (W / 2 - 1.8), WingFace = Side * (W / 2 - 3.6), WingEnd = D / 2 - 2.2;
+		HP.Box(3.6, H2, D - 5.2, Body, WingX, 0, 0.4);
+		const double Top = EarthRoof(HP, W, 4.4, 0, H, Rear0 + 2.2, bStair);
+		EarthRoof(HP, 3.6, D - 5.2, WingX, H2, 0.4, bStair);
 		if (bStair)
 		{
-			// The roof it leads to has to carry whoever climbs it, and so has the higher one a jump away
-			HP.Deck(3.8, 0.35, D - 5, Mat::Roof, Side * (W / 2 - 1.8), H2, 0.4);
-			HP.Deck(W + 0.2, 0.35, 4.6, Mat::Roof, 0, H, -D / 2 + 2.2);
 			// Along the court face of the side wing, rising towards the back. Every step stands on the ground, so each can be walked up.
 			for (int32 I = 0; I * Rise < H2 + 0.35; ++I)
 			{
-				HP.Box(0.9, FMath::Min((I + 1) * Rise, H2 + 0.35), Rise, Mat::Limestone, Side * (W / 2 - 4.05), 0, D / 2 - 2.35 - I * Rise);
+				HP.Box(0.9, FMath::Min((I + 1) * Rise, H2 + 0.35), Rise, Mat::CutLimestone, Side * (W / 2 - 4.05), 0, D / 2 - 2.35 - I * Rise);
 			}
 			++Stairs;
-		}
-		else
-		{
-			HP.Box(3.8, 0.35, D - 5, Mat::Roof, Side * (W / 2 - 1.8), H2, 0.4);
-			HP.Box(W + 0.2, 0.35, 4.6, Mat::Roof, 0, H, -D / 2 + 2.2);
 		}
 		const bool bStreetTall = Rand() < 0.35;
 		const double StreetH = bStreetTall ? H * 0.9 : 3.6;
 		const double Door = -Side * W * 0.2;
 		if (bOpen)
 		{
-			// The street wall in three pieces around a doorway, in place of one block
+			// The street wall in three pieces around a doorway with a pointed head, in place of one block
 			const double Jamb = 0.75;
 			HP.Box(W / 2 + Door - Jamb, StreetH, 0.7, Body, (-W / 2 + Door - Jamb) / 2, 0, D / 2 - 0.35);
 			HP.Box(W / 2 - Door - Jamb, StreetH, 0.7, Body, (W / 2 + Door + Jamb) / 2, 0, D / 2 - 0.35);
-			HP.Box(2 * Jamb, StreetH - 2.7, 0.7, Body, Door, 2.7, D / 2 - 0.35);
+			HP.Arches(2 * Jamb, StreetH, 0.7, 2 * Jamb, 2.7, 1, Body, Door, 0, D / 2 - 0.35);
+			HP.Piece(SurPart::DoorFrame, Door, 0, D / 2);
+			// The leaf stands swung right back against the inside of the wall, on the side wing's side
+			HP.Piece(SurPart::DoorLeaf, Door + Side * 1.55, 0.05, D / 2 - 0.7, Back);
 			++OpenCourts;
 		}
 		else
 		{
 			HP.Box(W, StreetH, 0.7, Body, 0, 0, D / 2 - 0.35);
+			HP.Piece(SurPart::Door, Door, 0, D / 2);
 		}
-		// The house turns blank walls to the lane: a pale course under each roof, a coping on the street
-		// wall and two small high windows at the back keep them from reading as bare boxes
-		if (Body == Mat::Basalt)
-		{
-			HP.Box(W + 0.08, 0.3, 4.48, Mat::Limestone, 0, H - 0.8, -D / 2 + 2.2);
-			HP.Box(3.68, 0.3, D - 5.12, Mat::Limestone, Side * (W / 2 - 1.8), H2 - 0.8, 0.4);
-		}
-		HP.Box(W + 0.1, 0.2, 0.9, Mat::Limestone, 0, StreetH, D / 2 - 0.35);
+
+		// The court's own wall, on the side that has no wing: from the back wing to the street wall
+		const double YardX = -Side * (W / 2 - 0.25), YardLong = D / 2 - 0.7 - Court0;
+		HP.Box(0.45, 3.0, YardLong, Body, YardX, 0, Court0 + YardLong / 2);
+		HP.Row(SurPart::Coping, YardLong, YardX, 3.0, Court0 + YardLong / 2, UE_HALF_PI, 0.6);
+
+		// Stone work: corners, a sloping foot along the lane, mouldings under the roofs, a coping on the street wall
 		for (const int32 S : {-1, 1})
 		{
-			HP.Box(0.7, 0.9, 0.12, Mat::Window, S * W * 0.25, H * 0.66, -D / 2 - 0.02);
-			Grille(HP, 0.7, 0.9, S * W * 0.25, H * 0.66, -D / 2 - 0.02, -1);
+			Quoins(HP, S * W / 2, Rear0, S, -1, H);
+			Quoins(HP, S * W / 2, D / 2, S, 1, StreetH);
+			// The side wing covers the lower part of the court corner on its side
+			const double Base = S == Side ? H2 + 0.3 : 0;
+			Quoins(HP, S * W / 2, Court0, S, 1, H - Base, Base);
+			HP.Piece(SurPart::Plinth, S * W / 2, 0, Rear0 + 2.2, S * ToRight, FVector(4.6, 1, 1));
+			// Either side of the door
+			const double Run = W / 2 - S * Door - 1.14;
+			HP.Piece(SurPart::Plinth, S * (W / 2 + 0.1 - Run / 2), 0, D / 2, 0, FVector(Run, 1, 1));
 		}
-		Eave(HP, W, 0, H, -D / 2, -1);
-		if (Detail() < 0.5)
+		Quoins(HP, WingFace, WingEnd, -Side, 1, H2);
+		Quoins(HP, Side * W / 2, WingEnd, Side, 1, H2);
+		HP.Piece(SurPart::Plinth, 0, 0, Rear0, Back, FVector(W + 0.2, 1, 1));
+		HP.Piece(SurPart::Plinth, Side * W / 2, 0, 0.9, Side * ToRight, FVector(D - 6.2, 1, 1));
+		if (bStone)
 		{
-			Parapet(HP, W + 0.2, 4.6, Body, 0, H + 0.35, -D / 2 + 2.2);
-		}
-		// Arched wooden street door
-		HP.Arches(2, 3, 0.3, 1.5, 2.7, 1, Mat::Limestone, Door, 0, D / 2 + 0.05);
-		if (bOpen)
-		{
-			// The leaf stands swung right back against the inside of the wall, on the side wing's side
-			HP.Box(1.5, 2.4, 0.12, Mat::Wood, Door + Side * 1.55, 0, D / 2 - 0.78);
+			Cornice(HP, W, 4.4, 0, H, Rear0 + 2.2, ESide::Front | ESide::Left | ESide::Right);
+			Cornice(HP, 3.6, D - 5.2, WingX, H2, 0.4, ESide::Front | ESide::Left | ESide::Right);
 		}
 		else
 		{
-			HP.Box(1.5, 2.4, 0.12, Mat::Wood, Door, 0, D / 2 - 0.02);
-			DoorIron(HP, 1.5, Door, 0, D / 2 - 0.02, 1);
+			// A rendered house shelters its court front as well
+			HP.Row(SurPart::Eave, W + 0.2, 0, H, Court0);
 		}
+		HP.Row(SurPart::Eave, W + 0.2, 0, H, Rear0, Back);
+		HP.Row(SurPart::Coping, W + 0.12, 0, StreetH, D / 2 - 0.35, 0, 0.92);
+
+		// Towards the lanes only small high windows with bars
+		for (const int32 S : {-1, 1})
+		{
+			if (H > 6.5 && Look[0] < 0.4)
+			{
+				BarredWindow(HP, S * W * 0.25, H - 2.5, Rear0, Back);
+			}
+			else
+			{
+				HP.Piece(SurPart::WindowSmall, S * W * 0.25, H * 0.62, Rear0, Back);
+			}
+			if (Look[S > 0 ? 1 : 2] < 0.6)
+			{
+				HP.Piece(SurPart::WindowSmall, S * W / 2, H * 0.62, Rear0 + 2.2, S * ToRight);
+			}
+			HP.Piece(SurPart::Spout, S * W * 0.42, H + 0.13, Rear0, Back);
+		}
+		const bool bParapet = Detail() < 0.5;
+		if (bParapet)
+		{
+			Parapet(HP, W + 0.2, 4.6, Body, 0, H + (bStair ? 0.35 : 0.2), Rear0 + 2.2);
+		}
+		if (Look[3] < 0.55)
+		{
+			HP.Piece(SurPart::Chimney, -Side * W * 0.34, Top - 0.12, Rear0 + 1.1);
+			if (bStair)
+			{
+				HP.Blocker(0.62, 1.4, 0.54, -Side * W * 0.34, Top, Rear0 + 1.1);
+			}
+		}
+		if (Look[4] < 0.45)
+		{
+			HP.Piece(SurPart::RoofRoller, -Side * W * 0.1, Top - 0.02, Rear0 + 2.3, Look[5] * UE_TWO_PI);
+		}
+
 		// What a household keeps outside. Each has its own corner of the court, clear of the door, the stair and the tree.
 		if (Luck[2] < 0.45)
 		{
-			// Tandir: a clay oven sunk in a low drum by the back wall, its mouth black with soot
-			const double TX = -Side * (W / 2 - 1.0), TZ = -D / 2 + 5.4;
-			HP.Cyl(0.45, 0.6, Mat::Plaster, TX, 0, TZ);
-			HP.Cyl(0.28, 0.04, Mat::Iron, TX, 0.6, TZ);
+			// Tandir: a clay oven by the back wall, its mouth black with soot
+			const double TX = -Side * (W / 2 - 1.0), TZ = Rear0 + 5.4;
+			HP.Piece(SurPart::Tandir, TX, 0, TZ, 0, FVector(0.9));
+			HP.Blocker(0.9, 0.55, 0.9, TX, 0, TZ);
 		}
 		if (Luck[3] < 0.4)
 		{
-			// The courtyard well, under a wooden lid
+			// The courtyard well
 			const double WX = -Side * (W / 2 - 1.1), WZ = D / 2 - 1.6;
-			HP.Cyl(0.5, 0.7, Mat::Basalt, WX, 0, WZ);
-			HP.Cyl(0.42, 0.05, Mat::Wood, WX, 0.7, WZ);
+			HP.Piece(SurPart::CourtWell, WX, 0, WZ);
+			HP.Blocker(0.96, 0.7, 0.96, WX, 0, WZ);
 		}
 		if (Luck[4] < 0.5)
 		{
-			// Sedir: the bench under the iwan, with a kilim over it
-			HP.Box(2.4, 0.4, 0.75, Mat::Wood, -Side * W * 0.15, 0, -D / 2 + 5.3);
-			HP.Box(2.4, 0.1, 0.75, Mat::Kilim, -Side * W * 0.15, 0.4, -D / 2 + 5.3);
+			// Sedir: the bench in the iwan, with a kilim over it
+			HP.Piece(SurPart::Bench, IwanX, 0, Court0 - IwanDeep + 0.5);
+			HP.Blocker(2.4, 0.45, 0.8, IwanX, 0, Court0 - IwanDeep + 0.5);
 		}
 		if (Luck[5] < 0.35)
 		{
 			// The summer bed: a wooden platform up on the roof, where the family sleeps through the hot months
-			HP.Box(2.2, 0.3, 1.5, Mat::Wood, Side * W * 0.22, H + 0.35, -D / 2 + 2.2);
-			HP.Box(2.0, 0.14, 1.3, Mat::Kilim, Side * W * 0.22, H + 0.65, -D / 2 + 2.2);
+			HP.Piece(SurPart::RoofBed, Side * W * 0.22, Top - 0.03, Rear0 + 2.2);
+			if (bStair)
+			{
+				HP.Blocker(2.2, 0.5, 1.5, Side * W * 0.22, Top, Rear0 + 2.2);
+			}
 		}
-		// Courtyard, iwan and windows
-		HP.Box(W - 4, 0.06, D - 5, Mat::Limestone, -Side * 1.8, 0.05, 0.6);
-		HP.Arches(W * 0.35, H * 0.62, 0.4, W * 0.2, H * 0.5, 1, Mat::Ablak, -Side * W * 0.15, 0, -D / 2 + 4.6);
-		// Both on the stretch of the back wing that faces the court: the side wing covers the rest of it
+		// Courtyard, paved in the same basalt
+		HP.Box(W - 3.8, 0.06, D - 5, Mat::CutBasalt, -Side * 1.8, -0.02, 0.6);
+		// The court is where a house shows its tall windows: both on the stretch of the back wing that faces it
 		for (const double X : {-Side * (W * 0.32 + 0.8), Side * (W / 2 - 4.5)})
 		{
-			HP.Box(0.8, 1, 0.12, Mat::Window, X, H * 0.66, -D / 2 + 4.45);
+			if (H > 6.1)
+			{
+				HP.Piece(SurPart::WindowTall, X, H - 2.85, Court0);
+			}
+			else
+			{
+				HP.Piece(SurPart::WindowSmall, X, H - 1.5, Court0);
+			}
+		}
+		if (!bStair)
+		{
+			// The side wing's own door, and a window beside it or above it where there is room
+			const double Long = D - 6.6, Mid = (Court0 + WingEnd) / 2;
+			const bool bBeside = Long > 4.0;
+			const double Ry = -Side * ToRight;
+			HP.Piece(SurPart::DoorSmall, WingFace, 0, bBeside ? Mid + 0.9 : Mid, Ry);
+			if (bBeside)
+			{
+				HP.Piece(SurPart::WindowSmall, WingFace, 1.25, Mid - 1.1, Ry);
+			}
+			if (H2 > 5.2)
+			{
+				BarredWindow(HP, WingFace, 3.1, Mid, Ry);
+			}
 		}
 		if (bStreetTall)
 		{
 			const bool bBay = Rand() < 0.6;
 			for (const int32 S : {-1, 1})
 			{
-				HP.Box(0.6, 0.8, 0.12, Mat::Window, S * W * 0.3, H * 0.6, D / 2 + 0.02);
 				// The bay covers the window on its side
 				if (!bBay || S != Side)
 				{
-					Grille(HP, 0.6, 0.8, S * W * 0.3, H * 0.6, D / 2 + 0.02, 1);
+					BarredWindow(HP, S * W * 0.3, FMath::Max(StreetH - 2.1, H * 0.5), D / 2, 0);
 				}
 			}
 			if (bBay)
 			{
-				// Wooden bay window over the lane
-				HP.Box(W * 0.42, 2, 1.1, Mat::LightWood, Side * W * 0.12, H * 0.48, D / 2 + 0.55);
+				// Wooden bay window over the lane, its roof under the coping
+				const double Wide = W * 0.42 / 4.4, Tall = FMath::Min(1.0, (StreetH - 0.1 - H * 0.47) / 2.76);
+				HP.Piece(SurPart::BayWindow, Side * W * 0.12, H * 0.47, D / 2, 0, FVector(Wide, 1, Tall));
 			}
 		}
 		// A mulberry in the courtyard
@@ -1111,35 +1247,65 @@ void ASurCity::Rebuild()
 			const double D = 5.5 + Rand() * 2;
 			const double H = 3.6 + Rand() * 2.4;
 			const FSurPlace HP = Place(Lot, Rot + (Rand() < 0.5 ? 0 : UE_HALF_PI));
-			const FName Body = Rand() < 0.2 ? Mat::Plaster : Mat::Basalt;
+			const bool bStone = Rand() >= 0.2;
+			const FName Body = bStone ? Mat::CutBasalt : Mat::Render;
 			const bool bLeftOut = AgainstMonument(Lot, FVector2D(W, D).Size() / 2 + 1.2);
 			Builder.Mute(bLeftOut);
 			LeftOut += bLeftOut;
+			const double Look[] = {Trim(), Trim(), Trim(), Trim()};
 			HP.Box(W, H, D, Body, 0, 0, 0);
-			HP.Box(W + 0.2, 0.3, D + 0.2, Mat::Roof, 0, H, 0);
-			// A dark plinth and, on stone houses, one pale course under the roof: without them a house reads as a bare box
-			HP.Box(W + 0.16, 0.45, D + 0.16, Mat::DarkBasalt, 0, 0, 0);
-			if (Body == Mat::Basalt)
+			const double Top = EarthRoof(HP, W, D, 0, H, 0, false);
+			for (const int32 S : {-1, 1})
 			{
-				HP.Box(W + 0.08, 0.3, D + 0.08, Mat::Limestone, 0, H - 0.75, 0);
+				Quoins(HP, S * W / 2, D / 2, S, 1, H);
+				Quoins(HP, S * W / 2, -D / 2, S, -1, H);
+				// Either side of the door
+				const double Run = W / 2 - S * W * 0.2 - 0.76;
+				HP.Piece(SurPart::Plinth, S * (W / 2 + 0.1 - Run / 2), 0, D / 2, 0, FVector(Run, 1, 1));
 			}
-			// Proud of the plinth: at the same depth the two flicker along the bottom of the door
-			HP.Box(1.2, 2.2, 0.12, Mat::Wood, W * 0.2, 0, D / 2 + 0.05);
-			HP.Box(1.7, 0.28, 0.2, Mat::Limestone, W * 0.2, 2.2, D / 2 + 0.05);
-			DoorIron(HP, 1.2, W * 0.2, 0, D / 2 + 0.05, 1);
+			Plinth(HP, W, D, 0, 0, ESide::Rear | ESide::Left | ESide::Right);
+			HP.Piece(SurPart::DoorSmall, W * 0.2, 0, D / 2);
 			Rand();
-			HP.Box(0.8, 1.0, 0.12, Mat::Window, -W * 0.25, H * 0.5, D / 2 + 0.02);
-			HP.Box(1.1, 0.14, 0.22, Mat::Limestone, -W * 0.25, H * 0.5 - 0.14, D / 2 + 0.02);
-			Grille(HP, 0.8, 1.0, -W * 0.25, H * 0.5, D / 2 + 0.02, 1);
+			if (H > 4.1)
+			{
+				BarredWindow(HP, -W * 0.25, H > 5.2 ? 3.1 : H * 0.42, D / 2, 0);
+			}
+			else
+			{
+				HP.Piece(SurPart::WindowSmall, -W * 0.25, 1.6, D / 2);
+			}
+			// The other three sides look onto neighbours: one small high window each at most
+			if (Look[0] < 0.6)
+			{
+				HP.Piece(SurPart::WindowSmall, 0, H - 1.6, -D / 2, Back);
+			}
+			if (Look[1] < 0.7)
+			{
+				HP.Piece(SurPart::WindowSmall, Look[1] < 0.35 ? W / 2 : -W / 2, H - 1.6, 0, Look[1] < 0.35 ? ToRight : -ToRight);
+			}
+			HP.Piece(SurPart::Spout, W * 0.38, H + 0.1, -D / 2, Back);
 			// One house in three shades its front with an eave, one in three walls its roof
 			const double Kind = Detail();
-			if (Kind < 0.33)
+			const bool bEave = Kind < 0.33;
+			if (bEave)
 			{
-				Eave(HP, W, 0, H, D / 2, 1);
+				HP.Row(SurPart::Eave, W + 0.2, 0, H, D / 2);
 			}
 			else if (Kind < 0.66)
 			{
-				Parapet(HP, W + 0.2, D + 0.2, Body, 0, H + 0.3, 0);
+				Parapet(HP, W + 0.2, D + 0.2, Body, 0, H + 0.2, 0);
+			}
+			if (bStone)
+			{
+				Cornice(HP, W, D, 0, H, 0, bEave ? ESide::Rear | ESide::Left | ESide::Right : ESide::All);
+			}
+			if (Look[2] < 0.5)
+			{
+				HP.Piece(SurPart::Chimney, -W * 0.3, Top - 0.12, -D * 0.28);
+			}
+			if (Look[3] < 0.3)
+			{
+				HP.Piece(SurPart::RoofRoller, W * 0.12, Top - 0.02, -D * 0.05, Look[3] * 20);
 			}
 			Builder.Mute(false);
 			Occupied.Add({Lot, 4.6});
@@ -1172,18 +1338,20 @@ void ASurCity::Rebuild()
 				// The counter faces the avenue
 				const FVector2D Facing = -Normal * Side;
 				const FSurPlace S = Place(At, FMath::Atan2(Facing.X, Facing.Y));
-				for (const FVector2D Post : {FVector2D(-1.6, -1), FVector2D(1.6, -1), FVector2D(-1.6, 1), FVector2D(1.6, 1)})
+				S.Piece(SurPart::Awning, 0, 2.72, 0, 0, FVector::OneVector, Mat::Awnings[Stalls % 4]);
+				for (const FVector2D Post : {FVector2D(-1.72, -1.15), FVector2D(1.72, -1.15), FVector2D(-1.72, 1.15), FVector2D(1.72, 1.15)})
 				{
-					S.Box(0.12, 2.7, 0.12, Mat::Wood, Post.X, 0, Post.Y);
+					S.Blocker(0.12, 2.6, 0.12, Post.X, 0, Post.Y);
 				}
-				S.Box(3.7, 0.05, 2.6, Mat::Awnings[Stalls++ % 4], 0, 2.72, 0);
-				S.Box(3.1, 0.85, 0.95, Mat::Wood, 0, 0, -0.4);
-				S.Box(1.7, 0.02, 0.95, Mat::Kilim, 0, 0.86, -0.4);
-				for (int32 Pot = 0; Pot < 3; ++Pot)
+				S.Piece(SurPart::Counter, 0, 0, -0.4);
+				S.Blocker(3.1, 0.86, 1, 0, 0, -0.4);
+				S.Piece(SurPart::Sack, 1.25, 0, 0.5, Stalls * 1.3);
+				S.Blocker(0.6, 0.6, 0.6, 1.25, 0, 0.5);
+				if (Stalls % 2)
 				{
-					S.Ball(0.44, 0.35, 0.44, Pot == 1 ? Mat::Plaster : Mat::Copper, -0.9 + Pot * 0.9, 1.02, -0.4);
+					S.Piece(SurPart::Sack, 0.62, 0, 0.45, Stalls * 2.1, FVector(0.85, 0.85, 0.8));
 				}
-				S.Cyl(0.33, 0.6, Mat::Kilim, 1.25, 0, 0.5);
+				++Stalls;
 			}
 		}
 	}
@@ -1247,11 +1415,24 @@ void ASurCity::Rebuild()
 	Lamps.Append({Well + FVector2D(-6, -5), Plan.CitadelGate + FVector2D(-3.2, 3), Plan.CitadelGate + FVector2D(3.2, 3)});
 	for (const FVector2D& L : Lamps)
 	{
-		Ground.Cyl(0.09, 3.6, Mat::Iron, L.X, 0, L.Y);
-		Ground.Box(0.5, 0.08, 0.08, Mat::Iron, L.X, 3.56, L.Y);
-		Ground.Box(0.34, 0.46, 0.34, Mat::Lamp, L.X, 3.12, L.Y);
+		Ground.Piece(SurPart::LampPost, L.X, 0, L.Y);
+		Ground.Blocker(0.18, 3.4, 0.18, L.X, 0, L.Y);
 	}
 
 	Builder.Finish();
+	BuiltFrom = Recipe;
 	MarkPackageDirty();
+}
+
+void ASurCity::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	const UWorld* World = GetWorld();
+	// One that was only just spawned has no plan yet: whoever spawned it builds it
+	if (BuiltFrom != Recipe && Plan.OuterWall.Num() > 0 && World && World->IsGameWorld())
+	{
+		const double Start = FPlatformTime::Seconds();
+		Rebuild();
+		UE_LOG(LogTemp, Display, TEXT("%s: laid out again from recipe %d in %.0f ms"), *GetName(), Recipe, (FPlatformTime::Seconds() - Start) * 1000);
+	}
 }

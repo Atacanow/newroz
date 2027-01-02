@@ -141,7 +141,8 @@ Her yer ve karakter üç durumdan biriyle işaretlenir. Kurallar ve neyin kaynak
 | Keçi Burcu, Evli Beden, Yedi Kardeş | ❓ | |
 | Burçlardaki kartal ve aslan kabartmaları | ❓ 🎭 | Kabartmalar gerçek; oyundakiler stilize çizim |
 | Burçlardaki kitabe kuşakları | 🎭 | Kûfî tarzı süsleme; gerçek yazıtların metni değil |
-| Avlulu, eyvanlı bazalt evler | ❓ | |
+| Avlulu, eyvanlı bazalt evler | ✅ 🎭 | Avlu, eyvan, bazaltla almaşık kireçtaşı, cumba ve toprak dam [25, 26]; süsleme ayrıntıları oyun için, bkz. [Evler ve sokaklar](#evler-ve-sokaklar) |
+| Kabaltılar | ✅ | Karşılıklı evlerin sokağın üstünde birleşen odaları [25, 26] |
 | On Gözlü Köprü (1065), Gazi Köşkü, Kırklar Dağı | ❓ | Köprünün tarihi için kaynak bekleniyor |
 | Şahmaran Kuyusu | 🎭 | Kurgusal |
 | Zerzevan'daki yer altı tapınağı | ✅ 🎭 | Tapınak gerçek, Roma döneminden [5]; oyundaki oda, taş kapıyla gidilmesi ve çekicin orada kutsanması uyarlama |
@@ -233,6 +234,20 @@ Oyundaki kıyı (`Veri/dicleKiyisi.json`) ve dayandığı bilgiler:
 10. İ. Koca ve D. T. Kejanlı, "Geçmişten günümüze Diyarbakır'da su yapılarının gelişimi", *DÜMF Mühendislik Dergisi* 9:2 (2018), s. 983-998, https://dergipark.org.tr/en/download/article-file/532634
 11. Daily Sabah, "Historical mill in Turkey's Diyarbakır to grind wheat after decades", https://www.dailysabah.com/life/historical-mill-in-turkeys-diyarbakir-to-grind-wheat-after-decades/news
 12. "Osmanlı Diyarbakır'ında Kelekçilerin Örgütlenme Yapısı ve İlişki Ağları", *Belleten* 85/302 (Nisan 2021), https://belleten.gov.tr/ozet/3648/tur
+
+### Evler ve sokaklar
+
+Oyundaki evler ve dayandığı bilgiler:
+
+- **Duvar.** Evlerin ana malzemesi siyah bazalttır, yanında almaşık olarak kireçtaşı kullanılır (25). Oyunda duvarlar bazalt; söveler, kemer taşları ve saçak silmeleri iki taşı sırayla kullanır.
+- **Avlu ve eyvan.** Odalar avlunun çevresine dizilir. Eyvan üç yanı kapalı, avluya kemerle açılan, yazın en çok oturulan yerdir (25, 26).
+- **Dam.** Ahşap kirişlerin üstüne tahta, yonga ya da hasır serilir, üstüne gelen toprak sulanıp loğlanır; bütün damlar düzdür (25, 26). Damlardaki taş silindirler bu loğlardır.
+- **Cumba ve kabaltı.** Üst kat odaları sokağa cumbayla taşar. Karşılıklı odalar birleşince altında gölgeli bir geçit, kabaltı oluşur (25, 26).
+
+Gerçekten ayrıldığımız yerler: sokağa bakan avlu duvarı gerçekte moloz taştır (25), oyunda düzgün kesme taş. Cumbaların sokağa bakan yüzünde genellikle pencere olmaz, pencereler yanlardadır (26); oyunda önde de pencere var. Dam tahtları, tandır, avlu kuyusu, çeşmelerin biçimi, sokak fenerleri ve tezgâhlar **oyun için tasarlandı**, kaynağı yok. Çeşmedeki rozet yalnızca süstür.
+
+25. M. Yıldırım, "Diyarbakır Suriçi Geleneksel Evlerinde Koruma Sorunları ve Çözüm Önerileri", *Tasarım Kuram* 5 (Aralık 2006), s. 87 vd., https://dergipark.org.tr/en/download/article-file/209209
+26. Ş. Ergin Oruç, "Diyarbakır Suriçi bölgesindeki geleneksel konut mimarisinde iklimsel faktörlerin rolü", *DÜMF Mühendislik Dergisi* 8:2 (2017), s. 383-394, https://dergipark.org.tr/en/download/article-file/432209
 
 Notlar:
 

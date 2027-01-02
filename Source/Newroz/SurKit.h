@@ -26,6 +26,44 @@ namespace SurPart
 	/** Tree crown: a ball roughened by noise, its origin at its centre. */
 	inline const FName Crown("Crown");
 
+	/**
+	 * Modelled pieces (Araclar/yapi_parcalari.py), in their real size in metres and with surfaces of their own.
+	 * One that hangs on a wall has its back at local Z 0 and its front towards +Z; its opening stands on its origin.
+	 */
+	inline const FName Quoin("Quoin");             // eight corner stones, 2.055 m; the corner at the origin, the building towards -X and -Z
+	inline const FName Cornice("Cornice");         // these three are a metre long and may be stretched along X
+	inline const FName Plinth("Plinth");
+	inline const FName Corbels("Corbels");
+	inline const FName Coping("Coping");           // a metre along X, a metre across; laid in rows
+	inline const FName Eave("Eave");               // a metre along X; laid in rows
+	inline const FName ArchRing("ArchRing");       // voussoirs around an ArchHead a metre wide, standing on the springing line
+	inline const FName Window("Window");           // opening 0.9 by 1.35
+	inline const FName WindowBars("WindowBars");   // the grille of Window, on its own so that it can stop drawing early
+	inline const FName WindowSmall("WindowSmall"); // 0.55 by 0.75, barred
+	inline const FName WindowTall("WindowTall");   // 1.0 by 2.3 with its arch
+	inline const FName Door("Door");               // 1.5 by 2.7, pointed, 3.2 to the top of its moulding
+	inline const FName DoorFrame("DoorFrame");     // the stone of Door alone, for one that stands open
+	inline const FName DoorLeaf("DoorLeaf");       // 1.4 by 2.4
+	inline const FName DoorSmall("DoorSmall");     // 1.1 by 2.1, 2.8 with its relieving arch
+	inline const FName BayWindow("BayWindow");     // 4.4 wide, 2.8 tall, reaching 1.05 out, its brackets 0.95 below
+	inline const FName Spout("Spout");
+	inline const FName EarthRoof("EarthRoof");     // a metre square, stretched over the roof
+	inline const FName RoofRoller("RoofRoller");
+	inline const FName Chimney("Chimney");
+	inline const FName RoofBed("RoofBed");
+	inline const FName Bench("Bench");
+	inline const FName CourtWell("CourtWell");
+	inline const FName Tandir("Tandir");
+	inline const FName Awning("Awning");           // 3.8 by 2.8, its cloth at the origin, its posts 2.72 down
+	inline const FName Counter("Counter");
+	inline const FName Sack("Sack");
+	inline const FName Fountain("Fountain");
+	inline const FName LampPost("LampPost");
+	inline const FName CopperShelf("CopperShelf"); // 3.2 wide, for a shop's back wall
+
+	/** Height of one Quoin piece (m): eight courses of the cut basalt. */
+	constexpr double QuoinHeight = 2.055;
+
 	/** Height of the arch head over its width. */
 	constexpr double ArchRise = 0.625;
 
@@ -39,7 +77,10 @@ struct NEWROZ_API FSurKitSettings
 {
 	GENERATED_BODY()
 
-	/** Kit meshes by the part names in SurPart. */
+	/**
+	 * Kit meshes by the part names in SurPart. One that is not listed comes from Content/Modeller/Yapi,
+	 * and a surface that is not listed from Content/Malzemeler/Yapi, so a new one needs no change to the map.
+	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kit")
 	TMap<FName, TObjectPtr<UStaticMesh>> Parts;
 
@@ -76,7 +117,7 @@ struct NEWROZ_API FSurKitSettings
 /**
  * Lays a structure out as instances of the kit meshes: one instanced component per part,
  * surface and cell, so a whole district costs a handful of draw calls. The components are
- * saved with the level; nothing is generated while the game runs.
+ * saved with the level; a builder whose recipe is newer than the saved one lays them out again on load.
  */
 class NEWROZ_API FSurKit
 {
@@ -86,6 +127,9 @@ public:
 
 	/** Adds one instance. Transform is relative to the owner; its scale is the part's size in metres. */
 	void Add(FName Part, FName Material, const FTransform& Transform, bool bSolid);
+
+	/** Blocks movement in the unit cube under Transform without drawing anything: modelled pieces have no collision of their own. */
+	void Block(const FTransform& Transform);
 
 	/**
 	 * While muted, nothing is added. A builder can leave a building out this way and still draw the same
@@ -106,14 +150,17 @@ public:
 	void Finish();
 
 private:
-	/** How far a part is drawn and whether it casts a shadow, by its size. */
-	enum class ETier : uint8 { Body, Detail, Fine };
+	/** How far a part is drawn and whether it casts a shadow, by its size. A piece is modelled: it casts one even when it is small. */
+	enum class ETier : uint8 { Body, Piece, Detail, Fine };
 
 	/** Part, surface, cell, tier. */
 	using FPool = TTuple<FName, FName, FIntPoint, ETier>;
 	/** Part, cell. */
 	using FBlock = TTuple<FName, FIntPoint>;
 
+	/** The mesh of a part: the builder's own, or the modelled piece of that name. */
+	UStaticMesh* Mesh(FName Part) const;
+	UMaterialInterface* Surface(FName Material) const;
 	UInstancedStaticMeshComponent* Component(FName Part, const TCHAR* Suffix, const TArray<FTransform>& Instances) const;
 
 	AActor* Owner;
@@ -131,6 +178,10 @@ private:
 	 * parts of a mixed one go to a hidden collision-only component shared by its cell.
 	 */
 	TMap<FPool, FInstances> Pools;
+	/** Collision without a drawn part of its own. */
+	TMap<FBlock, TArray<FTransform>> Blocks;
+	/** Found once per build; the map's own references keep them loaded until its components hold them. */
+	mutable TMap<FName, UStaticMesh*> Meshes;
 
 	struct FLamp
 	{
@@ -140,6 +191,8 @@ private:
 	};
 	TArray<FLamp> Lamps;
 	bool bMuted = false;
+	/** Built for the mobile renderer. */
+	bool bPhone = false;
 };
 
 /**
@@ -183,6 +236,13 @@ struct NEWROZ_API FSurPlace
 	 */
 	void Arches(double Width, double Height, double Depth, double ArchW, double ArchH, int32 Count, FName Material,
 		double LX, double LY, double LZ, double Ry = 0) const;
+
+	/** A modelled piece standing on LY, in its own surfaces; Material replaces the first of them. */
+	void Piece(FName Name, double LX, double LY, double LZ, double Ry = 0, const FVector& Scale = FVector::OneVector, FName Material = NAME_None) const;
+	/** Pieces a metre long side by side along local X (turned by Ry), squeezed to fill Length. Across scales them in depth. */
+	void Row(FName Name, double Length, double LX, double LY, double LZ, double Ry = 0, double Across = 1) const;
+	/** Invisible box standing on LY that blocks movement. */
+	void Blocker(double W, double H, double D, double LX, double LY, double LZ, double Ry = 0) const;
 
 private:
 	/** Places a part whose mesh origin sits Lift above its base. */

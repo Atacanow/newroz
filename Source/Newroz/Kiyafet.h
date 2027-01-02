@@ -28,6 +28,9 @@ namespace Kiyafet
 	/** Katalogdaki bütün parça adları. */
 	NEWROZ_API TArray<FString> Parcalar();
 
+	/** Giyilmez, elde taşınır: baston, tespih (UEldekiEsya). */
+	NEWROZ_API bool Elde(const FString& Parca);
+
 	/** Parçanın modelinin yolu; böyle bir parça yoksa boş. */
 	NEWROZ_API FString ModelYolu(const FString& Parca);
 
@@ -35,5 +38,5 @@ namespace Kiyafet
 	 * Hazır halk kitini giymiş birinin (halk_erkek, halk_kadin) kıyafetini çıkarıp seçilenleri giydirir; yüzü, elleri kalır.
 	 * Ana model değiştiği için oynayan hareketi çağıran yeniden başlatır. Giydiremezse dokunmaz, false döner.
 	 */
-	NEWROZ_API bool Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Secim, const FRandomStream& Rastgele);
+	NEWROZ_API bool Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Takim, const FRandomStream& Rastgele);
 }

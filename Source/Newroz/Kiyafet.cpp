@@ -4,6 +4,7 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/SkeletalMesh.h"
+#include "EldekiEsya.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "PlanData.h"
@@ -18,6 +19,11 @@ namespace KiyafetIci
 		TMap<FString, FString> YanIcin;
 		float Uzak = 0.f;
 		bool bSac = false;
+		/** Yalnız bunlardan biriyle giyilen: küpe, kulağı açık bırakan başlıkla. Boşsa hepsiyle. */
+		TArray<FString> Yalniz;
+		bool bAksesuar = false;
+		/** Giyilmez, elde taşınır. */
+		bool bElde = false;
 	};
 
 	/** Bir yere konabilecekler ve ağırlıkları; "yok" yeri boş bırakır. */
@@ -32,6 +38,7 @@ namespace KiyafetIci
 	struct FKatalog
 	{
 		FString Klasor;
+		FString AksesuarKlasoru;
 		TMap<FString, FParca> Parcalar;
 		// 0 erkek, 1 kadın
 		TArray<FTakim> Takimlar[2];
@@ -58,6 +65,7 @@ namespace KiyafetIci
 			return K;
 		}
 		K.Klasor = Veri->GetStringField(TEXT("klasor"));
+		Veri->TryGetStringField(TEXT("aksesuarKlasoru"), K.AksesuarKlasoru);
 		TArray<FString> Saclar;
 		Veri->TryGetStringArrayField(TEXT("sacRenkleri"), Saclar);
 		for (const FString& S : Saclar) K.SacRenkleri.Add(Renk(S));
@@ -74,6 +82,9 @@ namespace KiyafetIci
 			}
 			O.TryGetStringField(TEXT("renkOrtagi"), P.RenkOrtagi);
 			O.TryGetBoolField(TEXT("sac"), P.bSac);
+			O.TryGetBoolField(TEXT("aksesuar"), P.bAksesuar);
+			O.TryGetBoolField(TEXT("elde"), P.bElde);
+			O.TryGetStringArrayField(TEXT("yalniz"), P.Yalniz);
 			double Uzak = 0.0;
 			if (O.TryGetNumberField(TEXT("uzak"), Uzak)) P.Uzak = float(Uzak * 100.0);
 			const TSharedPtr<FJsonObject>* Yan = nullptr;
@@ -172,6 +183,12 @@ TArray<FKiyafetSecimi> Kiyafet::RastgeleTakim(bool bKadin, const FRandomStream& 
 		S.Parca = Ad;
 		S.Renk = Rastgele.RandRange(0, P->Renkler.Num() - 1);
 	}
+	const TArray<FKiyafetSecimi> Hepsi = Secim;
+	Secim.RemoveAll([&K, &Hepsi](const FKiyafetSecimi& S)
+	{
+		const TArray<FString>& Yalniz = K.Parcalar[S.Parca].Yalniz;
+		return !Yalniz.IsEmpty() && !Hepsi.ContainsByPredicate([&Yalniz](const FKiyafetSecimi& O) { return Yalniz.Contains(O.Parca); });
+	});
 	for (const FKiyafetSecimi& S : TArray<FKiyafetSecimi>(Secim))
 	{
 		for (const TPair<FString, FString>& Yan : K.Parcalar[S.Parca].YanIcin)
@@ -201,13 +218,23 @@ TArray<FString> Kiyafet::Parcalar()
 FString Kiyafet::ModelYolu(const FString& Parca)
 {
 	const KiyafetIci::FKatalog& K = KiyafetIci::Katalog();
-	return K.Parcalar.Contains(Parca) ? FString::Printf(TEXT("%s/%s.%s"), *K.Klasor, *Parca, *Parca) : FString();
+	const KiyafetIci::FParca* P = K.Parcalar.Find(Parca);
+	// Tespih tek model değildir: tanesi ve imamesi ayrıdır
+	const FString Model = Parca == TEXT("tespih") ? FString(TEXT("tespih_imame")) : Parca;
+	return P ? FString::Printf(TEXT("%s/%s.%s"), *(P->bAksesuar ? K.AksesuarKlasoru : K.Klasor), *Model, *Model) : FString();
 }
 
-bool Kiyafet::Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Secim, const FRandomStream& Rastgele)
+bool Kiyafet::Elde(const FString& Parca)
+{
+	const KiyafetIci::FParca* P = KiyafetIci::Katalog().Parcalar.Find(Parca);
+	return P && P->bElde;
+}
+
+bool Kiyafet::Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Takim, const FRandomStream& Rastgele)
 {
 	using namespace KiyafetIci;
 	const FKatalog& K = Katalog();
+	const TArray<FKiyafetSecimi> Secim = Takim.FilterByPredicate([](const FKiyafetSecimi& S) { return !Elde(S.Parca); });
 
 	// Önce hepsi yüklensin: bir model eksikse yarı giyinik kalmasın
 	TArray<USkeletalMesh*> Modeller;
@@ -290,5 +317,15 @@ bool Kiyafet::Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Se
 		SaciBoya(*B, Sac);
 	}
 	for (USkeletalMeshComponent* B : Bos) B->SetSkeletalMesh(nullptr);
+
+	// Yeniden giyinen, elindekini de değiştirir
+	TArray<UEldekiEsya*> Eskiler;
+	Kisi.GetComponents(Eskiler);
+	for (UEldekiEsya* E : Eskiler) E->DestroyComponent();
+	for (const FKiyafetSecimi& S : Takim)
+	{
+		const FParca* P = K.Parcalar.Find(S.Parca);
+		if (P && P->bElde && P->Renkler.IsValidIndex(S.Renk)) UEldekiEsya::Ver(Kisi, *Ana, S.Parca, K.AksesuarKlasoru, P->Renkler[S.Renk]);
+	}
 	return true;
 }

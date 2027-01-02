@@ -4,6 +4,7 @@
 
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Misc/AutomationTest.h"
 #include "ReferenceSkeleton.h"
 
@@ -23,6 +24,11 @@ bool FKiyafetKatalogTest::RunTest(const FString&)
 	for (const FString& Ad : Parcalar)
 	{
 		TestTrue(Ad + TEXT(": birden çok renk"), Kiyafet::RenkSayisi(Ad) > 1);
+		if (Kiyafet::Elde(Ad))
+		{
+			TestNotNull(Ad + TEXT(": model"), LoadObject<UStaticMesh>(nullptr, *Kiyafet::ModelYolu(Ad)));
+			continue;
+		}
 		const USkeletalMesh* Model = LoadObject<USkeletalMesh>(nullptr, *Kiyafet::ModelYolu(Ad));
 		if (!TestNotNull(Ad + TEXT(": model"), Model)) continue;
 		TestTrue(Ad + TEXT(": uzak için LOD"), Model->GetLODNum() > 1);
@@ -55,16 +61,19 @@ bool FKiyafetTakimTest::RunTest(const FString&)
 		{
 			const TArray<FKiyafetSecimi> Secim = Kiyafet::RastgeleTakim(c == 1, FRandomStream(i));
 			FString Imza;
-			bool bCizme = false, bUzunSalvar = false;
+			bool bCizme = false, bUzunSalvar = false, bYazma = false, bYazmaTakisi = false;
 			for (const FKiyafetSecimi& S : Secim)
 			{
 				TestTrue(S.Parca + TEXT(": rengi katalogda"), S.Renk >= 0 && S.Renk < Kiyafet::RenkSayisi(S.Parca));
 				bCizme |= S.Parca == TEXT("cizme_erkek");
 				bUzunSalvar |= S.Parca == TEXT("salvar");
+				bYazma |= S.Parca == TEXT("yazma");
+				bYazmaTakisi |= S.Parca == TEXT("kupe") || S.Parca == TEXT("alin_altini");
 				Imza += FString::Printf(TEXT("%s%d "), *S.Parca, S.Renk);
 			}
 			TestTrue(TEXT("üst, kuşak, başlık ve ayakkabı var"), Secim.Num() >= 4);
 			TestFalse(TEXT("çizmeyle uzun paça giyilmez"), bCizme && bUzunSalvar);
+			TestTrue(TEXT("küpe ve alın altını yalnız yazmayla"), bYazma || !bYazmaTakisi);
 			// Ana parça halkın hareketlerini oynatabilmeli
 			const USkeletalMesh* Ana = Secim.IsEmpty() ? nullptr : LoadObject<USkeletalMesh>(nullptr, *Kiyafet::ModelYolu(Secim[0].Parca));
 			TestTrue(TEXT("ana parça halkın iskeletinde"), Ana && Kit && Ana->GetSkeleton() == Kit->GetSkeleton());

@@ -13,7 +13,7 @@ Diyarbakır ve çevresinden fotoğraf, müze kaydı ya da aile büyüğünün an
 | ![sapik](gorseller/kiyafet/sapik.webp) | **Şapik (şal û şapik üstü)**<br>`sapik` | ✅ | Önü düğmesiz açık, uzun kollu, kalçaya inen üst. Çizgili dokuma kumaştan; yakası, önü ve kol ağzı işlemeli. | [1], [2], [3] | Çizgilerin sıklığı ve işleme deseni bizim; belirli bir örneğin kopyası değil 🎭 | 7 |
 | ![salvar](gorseller/kiyafet/salvar.webp) | **Şal (şalvar)**<br>`salvar` | ✅ | Şapikle aynı kumaştan, bol, paçası dar. Çizmeyle giyilince paçası dizin altında biten hâli kullanılır (`salvar_cizme`). | [1], [2] | Çizmeye giren hâlinin kaynağı yok ❓ | 4 |
 | ![gomlek](gorseller/kiyafet/gomlek.webp) | **Gömlek**<br>`gomlek` | ✅ | Hâkim yakalı, uzun kollu düz gömlek. Şapiğin altında yalnız önü görünür. | [1] |  | 4 |
-| ![yelek](gorseller/kiyafet/yelek.webp) | **Yelek**<br>`yelek` | ✅ | Yakasız, kolsuz, önü açık. | [1] | Kaynaktaki yeleklerin kumaşı başka (gej, kutnu); bizimki çizgili 🎭 | 5 |
+| ![yelek](gorseller/kiyafet/yelek.webp) | **Yelek**<br>`yelek` | ✅ | Yakasız, kolsuz, önü açık. | [1] | Kaynaktaki yeleklerin kumaşı başka (gej, kutnu); bizimki çizgili 🎭 | 6 |
 | ![kusak_erkek](gorseller/kiyafet/kusak_erkek.webp) | **Kuşak (erkek)**<br>`kusak_erkek` | ✅ | Bele birkaç kat dolanan, üçgen ucu sağ bacağın üstüne sarkan püsküllü şal. | [1] | Siyah, sarı, kahverengi takım Bitlis kuşağının renkleridir; öbür renkler bizim 🎭 | 5 |
 | ![pusi](gorseller/kiyafet/pusi.webp) | **Puşi**<br>`pusi` | ✅ | Başa dolanan püsküllü ince örtü; ucu arkadan sarkar, püskülleri alında görünür. Diyarbakır'da ipek puşi dokunduğunu [6] anlatır. | [1], [6] | Baklavalı desen bizim çizimimiz 🎭 | 4 |
 | ![cemedani](gorseller/kiyafet/cemedani.webp) | **Cemedanî**<br>`cemedani` | ❓ | Benekli, puşiden kalın baş örtüsü. Bugün Hakkâri Yüksekova'da şal û şapikle giyildiğine dair yalnız bir haber bulduk [7]; Diyarbakır için ve eski biçimi için kaynağımız yok. | [7] | Deseni ve sarılışı bizim 🎭 | 3 |
@@ -75,10 +75,25 @@ Kurmancî adlar (şal û şapik, pûşî, kofî, fîstan) için: [SOZLUK.md](SOZ
 9. Türk Patent ve Marka Kurumu, "Diyarbakır Hasır Bileziği" coğrafi işareti, No 1386, 13.06.2023; [CNN Türk haberi](https://cnnturk.com/turkiye/diyarbakir-hasir-bilezigi-cografi-isaretle-tescillendi) ve [KÜRE Ansiklopedi](https://kureansiklopedi.com/tr/detay/diyarbakir-hasir-bilezigi-5a4f4).
 10. Süleyman Demirel Üniversitesi açık erişim arşivinde Hakkâri'de heybe dokumacılığını ("hurçik") anlatan kayıt, [SDÜ](https://acikerisim.sdu.edu.tr/handle/123456789/101281). Sayfası açılmadı, bilgi arama sonucundan ❓.
 
+## Demirci Kawa
+
+Kawa da halkın parçalarından giyinir, üstüne yalnız onun giydiği üç iş parçası gelir (#2). Hepsi efsanenin çağına değil, yukarıdaki kaynakların anlattığı yakın döneme dayanır 🎭.
+
+| Parça | Durum | Ne olduğu |
+| --- | --- | --- |
+| Puşi, kuşak, yelek, şalvar, çizme | ✅ / ❓ | Katalogdaki parçalar: siyah-beyaz `pusi`, kırmızı ve altın renkli `kusak_onluk` (erkek kuşağının önlük üstüne sarılan hâli), koyu `yelek`, kahverengi `salvar_cizme`, `cizme_erkek`. Durumları yukarıdaki tablolarda |
+| Kolu sıvalı gömlek, `gomlek_sivali` | 🎭 | Katalogdaki gömleğin kolu dirseğe kıvrılmış hâli |
+| Deri önlük, `deri_onluk` | 🎭 | Sancak olan önlük efsaneden gelir; kesimi, dikişi ve yanık izleri bizim |
+| Deri bileklik, `deri_bileklik` | ❓ | Kaynak bulamadık, işi gereği kondu |
+| Çekiç, `demirci_cekici_sapi` ve `demirci_cekici_basi` | 🎭 | Dövme demir baş, ahşap sap, deri sarılı tutamak. Belirli bir örneğin kopyası değil |
+| Yüz ve sakal, `yuz_e_kawa` ve `sakal_kawa_gur` | 🎭 | Halkın yüzleri gibi hazır modelden türetildi, kimseye bakılarak yapılmadı |
+
+Giydikleri, renkleri, yüzü ve boyu [`Veri/kiyafetler.json`](../Veri/kiyafetler.json) içindeki `kisiler` bölümünde yazar. Hikâyede adı olan başka birini giydirmek için oraya bir kayıt eklemek ve karakterin `Kilik` alanına adını yazmak yeter.
+
 ## Oyunda nasıl çalışıyor?
 
 - Her parça halkın iskeletini paylaşan ayrı bir modeldir. Hangi parçanın kime uyduğu, renkler ve ağırlıklar [`Veri/kiyafetler.json`](../Veri/kiyafetler.json)'da; yeni bir renk eklemek için yalnız o dosyaya bir üçlü yazmak yeter.
-- Seçen ve giydiren işlevler `Source/Newroz/Kiyafet.h`'de: `RastgeleTakim` halkın takımını seçer, `Giydir` verilen listeyi giydirir. Oyunda karakter oluşturucu ekranı henüz yok; yapılınca (#88) oyuncunun seçtiği listeyi `Giydir`'e verecek.
+- Seçen ve giydiren işlevler `Source/Newroz/Kiyafet.h`'de: `RastgeleTakim` halkın takımını seçer, `Giydir` verilen listeyi, `KilikGiydir` adı verilen kişinin kılığını giydirir. Oyunda karakter oluşturucu ekranı henüz yok; yapılınca (#88) oyuncunun seçtiği listeyi `Giydir`'e verecek.
 - Modeller ve dokular `Araclar/kiyafet_parcalari.py` ile kurulur, `Araclar/kiyafet_aktar.py` ile Unreal'a aktarılır. Takılar ve taşınanlar için aynı işi `Araclar/aksesuar_parcalari.py` ve `Araclar/aksesuar_aktar.py` yapar.
 - Elde taşınanları `Source/Newroz/EldekiEsya.h` yönetir: el sapı kavrar, değneğin ucu adım boyunca yerde kalır, tespihin taneleri ipte sallanır. Halay gibi ellerin dolu olduğu hareketlerde eşya görünmez.
 

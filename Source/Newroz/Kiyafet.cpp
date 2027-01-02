@@ -8,6 +8,7 @@
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "PlanData.h"
+#include "Yuz.h"
 
 namespace KiyafetIci
 {
@@ -165,7 +166,7 @@ namespace KiyafetIci
 	}
 }
 
-TArray<FKiyafetSecimi> Kiyafet::RastgeleTakim(bool bKadin, const FRandomStream& Rastgele)
+static TArray<FKiyafetSecimi> TakimSec(bool bKadin, const FRandomStream& Rastgele)
 {
 	using namespace KiyafetIci;
 	const FKatalog& K = Katalog();
@@ -202,6 +203,36 @@ TArray<FKiyafetSecimi> Kiyafet::RastgeleTakim(bool bKadin, const FRandomStream& 
 	return Secim;
 }
 
+TArray<FKiyafetSecimi> Kiyafet::RastgeleTakim(bool bKadin, const FRandomStream& Rastgele, EYas Yas)
+{
+	using namespace KiyafetIci;
+	const FKatalog& K = Katalog();
+	TArray<FKiyafetSecimi> Secim = TakimSec(bKadin, Rastgele);
+	auto Var = [&Secim](const TCHAR* Parca) { return Secim.ContainsByPredicate([Parca](const FKiyafetSecimi& S) { return S.Parca == Parca; }); };
+	if (Yas == EYas::Cocuk)
+	{
+		Secim.RemoveAll([&K](const FKiyafetSecimi& S) { const FParca* P = K.Parcalar.Find(S.Parca); return P && P->bAksesuar && S.Parca != TEXT("gumus_kemer"); });
+		for (FKiyafetSecimi& S : Secim)
+		{
+			if (S.Parca == TEXT("gumus_kemer")) S.Parca = TEXT("kusak_kadin");
+			else if (S.Parca == TEXT("fistan")) S.Parca = TEXT("fistan_cocuk");
+		}
+	}
+	else if (Yas == EYas::Yasli && !bKadin)
+	{
+		// Yaşlı erkek çoğunlukla şal û şapik ve klaw giyer, yarıya yakını bastonludur
+		for (int32 i = 0; i < 12 && !(Var(TEXT("sapik")) && Var(TEXT("klaw"))); ++i) Secim = TakimSec(bKadin, Rastgele);
+		const bool bEliBos = !Secim.ContainsByPredicate([](const FKiyafetSecimi& S) { return Elde(S.Parca); });
+		if (bEliBos && K.Parcalar.Contains(TEXT("baston")) && Rastgele.FRand() < 0.45f)
+		{
+			FKiyafetSecimi& Baston = Secim.AddDefaulted_GetRef();
+			Baston.Parca = TEXT("baston");
+			Baston.Renk = Rastgele.RandRange(0, RenkSayisi(Baston.Parca) - 1);
+		}
+	}
+	return Secim;
+}
+
 int32 Kiyafet::RenkSayisi(const FString& Parca)
 {
 	const KiyafetIci::FParca* P = KiyafetIci::Katalog().Parcalar.Find(Parca);
@@ -230,7 +261,7 @@ bool Kiyafet::Elde(const FString& Parca)
 	return P && P->bElde;
 }
 
-bool Kiyafet::Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Takim, const FRandomStream& Rastgele)
+bool Kiyafet::Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Takim, const FRandomStream& Rastgele, const FYuzSecimi* Yuzu)
 {
 	using namespace KiyafetIci;
 	const FKatalog& K = Katalog();
@@ -256,13 +287,13 @@ bool Kiyafet::Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Ta
 	}
 	if (!Ana || Modeller.IsEmpty()) return false;
 
-	const FLinearColor Sac = K.SacRenkleri.IsEmpty() ? FLinearColor(0.01f, 0.007f, 0.005f) : K.SacRenkleri[Rastgele.RandRange(0, K.SacRenkleri.Num() - 1)];
+	const FLinearColor Sac = Yuzu && !Yuzu->Yuz.IsEmpty() ? Yuzu->Sac : K.SacRenkleri.IsEmpty() ? FLinearColor(0.01f, 0.007f, 0.005f) : K.SacRenkleri[Rastgele.RandRange(0, K.SacRenkleri.Num() - 1)];
 	TArray<USkeletalMeshComponent*> Bos;
 	for (USkeletalMeshComponent* B : Bilesenler)
 	{
 		if (B == Ana || B->LeaderPoseComponent.Get() != Ana || !B->GetSkeletalMeshAsset()) continue;
 		const FString Ad = B->GetSkeletalMeshAsset()->GetName();
-		if (K.Kalan[bKadin ? 1 : 0].Contains(Ad) || (bSac && Ad.StartsWith(TEXT("Hair"))))
+		if (K.Kalan[bKadin ? 1 : 0].Contains(Ad) || Yuz::Parcasi(Ad) || (bSac && Ad.StartsWith(TEXT("Hair"))))
 		{
 			B->bUseAttachParentBound = true;
 			SaciBoya(*B, Sac);
@@ -317,6 +348,8 @@ bool Kiyafet::Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Ta
 		SaciBoya(*B, Sac);
 	}
 	for (USkeletalMeshComponent* B : Bos) B->SetSkeletalMesh(nullptr);
+	if (Yuzu) Yuz::Tak(Kisi, *Ana, bKadin, *Yuzu);
+	else Yuz::ElleriBoya(Kisi, bKadin);
 
 	// Yeniden giyinen, elindekini de değiştirir
 	TArray<UEldekiEsya*> Eskiler;

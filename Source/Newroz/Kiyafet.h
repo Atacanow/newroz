@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Yuz.h"
 
 class AActor;
 
@@ -19,8 +20,8 @@ struct NEWROZ_API FKiyafetSecimi
 
 namespace Kiyafet
 {
-	/** Birbirine uyan parçalar ve renkler; ilki ana parçadır. Katalog okunamazsa boş döner. */
-	NEWROZ_API TArray<FKiyafetSecimi> RastgeleTakim(bool bKadin, const FRandomStream& Rastgele);
+	/** Birbirine uyan parçalar ve renkler; ilki ana parçadır. Yaşlı erkek şal û şapik ve klaw giyer, çocuk takı takmaz. Katalog okunamazsa boş döner. */
+	NEWROZ_API TArray<FKiyafetSecimi> RastgeleTakim(bool bKadin, const FRandomStream& Rastgele, EYas Yas = EYas::Genc);
 
 	/** Bir parçanın kaç renk takımı var; böyle bir parça yoksa 0. */
 	NEWROZ_API int32 RenkSayisi(const FString& Parca);
@@ -36,7 +37,7 @@ namespace Kiyafet
 
 	/**
 	 * Hazır halk kitini giymiş birinin (halk_erkek, halk_kadin) kıyafetini çıkarıp seçilenleri giydirir; yüzü, elleri kalır.
-	 * Ana model değiştiği için oynayan hareketi çağıran yeniden başlatır. Giydiremezse dokunmaz, false döner.
+	 * Ana model değiştiği için oynayan hareketi çağıran yeniden başlatır. Yuzu verilirse yüzü de değişir (Yuz::Tak). Giydiremezse dokunmaz, false döner.
 	 */
-	NEWROZ_API bool Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Takim, const FRandomStream& Rastgele);
+	NEWROZ_API bool Giydir(AActor& Kisi, bool bKadin, const TArray<FKiyafetSecimi>& Takim, const FRandomStream& Rastgele, const FYuzSecimi* Yuzu = nullptr);
 }

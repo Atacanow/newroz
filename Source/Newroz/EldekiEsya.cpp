@@ -9,6 +9,7 @@
 #include "Engine/World.h"
 #include "KitKarakter.h"
 #include "TwoBoneIK.h"
+#include "Yuz.h"
 
 namespace EldekiIci
 {
@@ -88,7 +89,9 @@ bool UEldekiEsya::Kur(USkeletalMeshComponent& Govde, const FString& Ad, const FS
 		Taneler->AddInstances(Bos, false);
 	}
 	Goster(false);
-	Bag = Mesh->RegisterOnBoneTransformsFinalizedDelegate(FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this, &UEldekiEsya::HareketBitti));
+	// Yaşın duruşu kolları da oynatır: sap ondan sonra kavranır
+	if (UBeden* Beden = GetOwner()->FindComponentByClass<UBeden>()) Beden->Ardindan.BindUObject(this, &UEldekiEsya::HareketBitti);
+	else Bag = Mesh->RegisterOnBoneTransformsFinalizedDelegate(FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this, &UEldekiEsya::HareketBitti));
 	return true;
 }
 

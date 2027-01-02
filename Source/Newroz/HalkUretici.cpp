@@ -55,7 +55,9 @@ void AHalkUretici::BeginPlay()
 		if (!Kisi) continue;
 		Kisi->Kit = Kiyafet.Kit;
 		Kisi->bKadin = Kiyafet.bKadin;
-		Kisi->bSohbetci = FMath::FRand() < SohbetOrani;
+		// Çocuklar hep dolaşır; sohbete büyükler durur
+		if (FMath::FRand() < CocukOrani) Kisi->Yas = EYas::Cocuk;
+		Kisi->bSohbetci = Kisi->Yas != EYas::Cocuk && FMath::FRand() < SohbetOrani;
 		Kisi->DolasmaYaricapi = Yaricap;
 		Kisi->FinishSpawning(Yer);
 		++Konan;

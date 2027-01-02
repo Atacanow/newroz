@@ -187,15 +187,37 @@ float rock = saturate((0.85 - N.z) * 4);
 # The avenues are laid in larger setts than the lanes
 TERRAIN_PAVED = "lerp(Paving.SampleGrad(PavingSampler, uv * 2, gx * 2, gy * 2).rgb, Paving.SampleGrad(PavingSampler, uv, gx, gy).rgb AVENUE_GAIN, avenue)"
 
-TERRAIN_COLOR = TERRAIN_BLEND + """
+# Smooth noise from the position alone
+TERRAIN_NOISE = """
+struct Noise
+{
+    float at(float2 p) { float3 q = frac(p.xyx * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
+    float smooth(float2 p)
+    {
+        float2 i = floor(p), f = frac(p);
+        f = f * f * (3 - 2 * f);
+        return lerp(lerp(at(i), at(i + float2(1, 0)), f.x), lerp(at(i + float2(0, 1)), at(i + float2(1, 1)), f.x), f.y);
+    }
+} noise;
+float2 metres = Flat.xy / 100;
+float tufts = noise.smooth(metres * 0.21);
+float cover = noise.smooth(metres * 0.045) * 0.5 + tufts * 0.32 + noise.smooth(metres * 1.1) * 0.18;
+"""
+
+TERRAIN_COLOR = TERRAIN_BLEND + TERRAIN_NOISE + """
 float3 ground = Ground.SampleGrad(GroundSampler, uv, gx, gy).rgb * GAIN;
 // A much larger, blurred sample of the same texture breaks up the repeat over open country.
 // A small mip keeps it to soft patches: at full sharpness its clumps show as boulders from the air.
 float macro = dot(Ground.SampleLevel(GroundSampler, uv / 23, 5).rgb, 1.0 / 3) * GAIN * 2;
-float3 tint = lerp(lerp(Earth, Grass, grass), Rock, rock);
+// Spring grass comes up in patches over open country, and bare earth shows through where it is thick
+grass = lerp(0.6 * smoothstep(0.47, 0.62, cover), lerp(0.45, 1, smoothstep(0.34, 0.52, cover)), grass);
+float3 green = lerp(Grass, float3(0.22, 0.19, 0.09), 0.45 + 0.4 * smoothstep(0.35, 0.75, tufts));
+float3 tint = lerp(lerp(Earth, green, grass), Rock, rock);
 float3 open = dot(ground, 1.0 / 3) * tint * lerp(1, macro, 0.6) * 2;
 // The avenues' basalt is darker as well
 float3 stone = PAVED * Stone;
+// Trodden earth lies on the paving here and there
+stone = lerp(stone, Earth * 0.55, 0.4 * smoothstep(0.48, 0.66, cover));
 return lerp(open, stone, paving);
 """.replace("PAVED", TERRAIN_PAVED.replace("AVENUE_GAIN", "* 0.5")).replace("GAIN", str(GROUND_GAIN))
 
